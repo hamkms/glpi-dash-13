@@ -1,0 +1,17 @@
+{
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "files.exclude": {
+        "**/*.bak": true,
+        "**/*.bak.*": true,
+        "**/*.BACKUP.*": true
+    },
+    "search.exclude": {
+        "**/*.bak": true,
+        "**/*.bak.*": true,
+        "**/*.BACKUP.*": true
+    }
+}

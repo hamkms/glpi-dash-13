@@ -1,0 +1,69 @@
+dashboard-13 1.1.0
+==================
+
+Date: 2026-12-16
+GLPI target: 12.0.x (tested on GLPI 12.0.3)
+Maintainer: Ham.Hameleon <ham.kms@gmail.com>
+Repository: https://github.com/hamkms/glpi-dash-13
+License: GPLv2+
+
+Project history
+---------------
+dashboard-13 is the logical community-maintained continuation of the original
+GLPI Dashboard plugin created by Stevenes Donato. Original authors and
+contributors retain credit for their work.
+
+Release 1.1.0
+-------------
+- Moved Server Info out of the ticket-growth chart into an independent hideable
+  widget in both dashboard layouts.
+- Updated displayed plugin name, maintainer/contact, homepage, GLPI requirements,
+  and version metadata for the dashboard-13 project.
+- Kept the technical GLPI directory/callback key `dashboard` to preserve
+  compatibility with installed plugin tables and settings.
+- Updated the legacy GLPI plugin menu title to dashboard-13.
+- Reworked the Info page with project history, compatibility, maintainer contact,
+  GitHub repository, and community acknowledgements; removed the previous
+  maintainer's donation form/account.
+- Replaced the bundled Highcharts export fallback URL containing localhost with
+  the reserved `example.invalid` domain.
+- Added Git ignore rules for local secrets, runtime configs, logs, dumps,
+  archives, backups, and IDE metadata.
+- Replaced the ten asset-type thumbnail images with the corresponding symbols
+  from GLPI's public SVG illustration sprite.
+- Removed the text shadow from the Assets section heading.
+- Reduced asset picker SVG icon width by 75%, preserving the SVG aspect ratio and button hit area.
+- Increased the reduced asset picker SVG width and height from 0.875rem to 1.75rem at the user's request; buttons retain their larger hit targets.
+- Kept all ten asset selectors/counts in one row, removed the legacy blue rectangle, and made count links dark/readable.
+- Loaded the GLPI visual override after the selected legacy theme so the compact SVG dimensions win the cascade.
+- Added a scoped `!important` SVG size override because selected skin styles still overrode the initial compact icon size.
+- Preview deployment was tested on the GLPI 12.0.x staging environment.
+- Final icon sizing uses CSS cache revision `20261216.4`.
+
+Maintenance changes carried forward from the previous community build
+---------------------------------------------------------------------
+- GLPI 12 compatibility fixes for settings, asset reports, global reports,
+  and the location map.
+- On-demand asset-section loading, additional inventory tables, and reduced
+  repeated SQL queries.
+- Moved Server Info out of the ticket-growth chart into a standalone widget that
+  can be independently hidden/restored from the Widgets controls in both layouts.
+- Server Info respects the existing per-user visibility setting and is omitted on
+  environments without the expected host file.
+- Removed the border, outline, and background from the Server Info widget close
+  icon to match the close controls on other widgets.
+- Kept top-level navigation link text, icons, and dropdown arrows white on hover,
+  focus, and active states over the blue navigation background.
+- Fixed the dashboard disappearing after first paint when stale/localStorage widget
+  state moved the Ticket Growth container into the widgets grid.
+- GLPI 12 navy default theme, Highcharts palette, and consistent summary cards.
+- Fixed left-edge overflow of the home dashboard grid by removing conflicting
+  Bootstrap row/column sizing and constraining the content to the viewport.
+- Removed the legacy 220px sidebar margin from the dashboard content inside the
+  iframe and reset the summary grid row offsets.
+- The embedded software inventory is limited to 1,000 rows.
+
+Acknowledgements
+----------------
+Thanks to the Russian-speaking GLPI community for active collaboration, testing,
+and support: https://t.me/glpi_ru
