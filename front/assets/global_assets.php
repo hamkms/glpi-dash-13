@@ -53,7 +53,7 @@ $(function () {
                 pie: {
                     allowPointSelect: true,
                     cursor: 'pointer',
-                    //size: '85%',
+                    size: '72.25%',
  					dataLabels: {
 								format: '{point.y} - ( {point.percentage:.1f}% )',
                    		style: {
