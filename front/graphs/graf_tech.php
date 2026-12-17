@@ -49,7 +49,7 @@ global $DB;
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.1">
+<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.2">
 <?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
 
  <!-- odometer -->
@@ -327,7 +327,7 @@ $pend = $DB->result($result_stat,0,'pend') + 0;
 $solve = $DB->result($result_stat,0,'solve') + 0;
 $close = $DB->result($result_stat,0,'close') + 0;
 
-echo '<div id="entidade2" class="col-md-12 fluid" style="margin-bottom: 15px;">';
+echo '<div id="entidade2" class="col-md-12 fluid my-dashboard-counters" style="margin-bottom: 15px;">';
 echo '<div id="name"  style="margin-top: 15px;">
 <span><img class="avatar2" width="43px" height="45px" src="'.User::getURLForPicture($tec_name["picture"]).'"></img>&nbsp;&nbsp;</span>
 <span>'.$tec_name['name'].' '.$tec_name['sname'].'</span> - <span class="total_tech"> '.$total_cham['total'].' '.__('Tickets','dashboard').'</span></div>

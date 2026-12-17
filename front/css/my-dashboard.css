@@ -8,6 +8,10 @@
   background: var(--tblr-bg-surface-secondary, #f5f6f8);
 }
 
+.my-dashboard-page #charts {
+  margin-top: 0 !important;
+}
+
 .my-dashboard-page #head {
   width: 100%;
   height: auto;
@@ -57,6 +61,10 @@
   color: var(--tblr-body-color, #252b36);
   font-size: 0.95rem;
   font-weight: 600;
+}
+
+.my-dashboard-page #entidade2.my-dashboard-counters {
+  margin-top: 0 !important;
 }
 
 .my-dashboard-page #entidade2 > .row {
