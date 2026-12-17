@@ -232,11 +232,8 @@ foreach($arr_assets as $asset) {
 </head>
 
 <body class="dashboard-assets-page">
-<div id='content' style="float:none; margin: <?php echo margins(); ?> ;">
-	  	 	
-		<div id="head" class="fluid head-asset" style="min-height: 100px;">
-		<!--</div>-->
-         <div id="tabela_assets" class="tab_assets">  
+	<div id='content' style="float:none; margin: <?php echo margins(); ?> ;">
+		<div id="tabela_assets" class="tab_assets">
 	        <table id="assets" class="assets" border="0" cellpadding="3" style="font-size:14px;">
 	          <tbody>	         
 			  <tr>
@@ -301,9 +298,8 @@ foreach($arr_assets as $asset) {
 	            </tr>                                 
 	          </tbody>
 	        </table>
-			</div>  
-		</div>
-	</div>	  
+			</div>
+	</div>
 
 <div id='container-fluid' style="margin: 0; float:none;"> 
 	<div id='charts_assets' style="col-md-12 fluid">		    	    	   		 	      		 	

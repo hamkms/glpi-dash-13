@@ -1,5 +1,9 @@
-dashboard-13 1.1.6
+dashboard-13 1.1.7
 ==================
+
+Release 1.1.7
+-------------
+- Remove the empty Assets header wrapper so the asset type icons stay in the top selector block.
 
 Release 1.1.6
 -------------
