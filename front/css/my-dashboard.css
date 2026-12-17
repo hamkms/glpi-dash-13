@@ -1,29 +1,11 @@
 .my-dashboard-body,
 .my-dashboard-page {
   background: var(--tblr-bg-surface-secondary, #f5f6f8) !important;
-  color: var(--tblr-body-color, #252b36);
-  font-family: var(--tblr-font-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
 }
 
 #content.my-dashboard-page {
   min-height: 0;
   background: var(--tblr-bg-surface-secondary, #f5f6f8);
-}
-
-.my-dashboard-page #container-fluid {
-  box-sizing: border-box;
-  width: 90% !important;
-  max-width: 90rem;
-  margin: 0 auto !important;
-}
-
-.my-dashboard-page #charts {
-  margin-top: 0 !important;
-  padding: 1rem !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .my-dashboard-page #head {
@@ -167,15 +149,6 @@
 }
 
 @media (max-width: 768px) {
-  .my-dashboard-page #container-fluid {
-    margin-right: 0.5rem !important;
-    margin-left: 0.5rem !important;
-  }
-
-  .my-dashboard-page #charts {
-    padding: 0.5rem !important;
-  }
-
   .my-dashboard-page #entidade2 > .row > [class*="col-"] {
     width: 50%;
   }
