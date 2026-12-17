@@ -1,5 +1,9 @@
-dashboard-13 1.1.5
+dashboard-13 1.1.6
 ==================
+
+Release 1.1.6
+-------------
+- Removed the duplicate Assets heading from the asset type selector block.
 
 Release 1.1.5
 -------------

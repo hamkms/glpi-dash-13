@@ -235,7 +235,6 @@ foreach($arr_assets as $asset) {
 <div id='content' style="float:none; margin: <?php echo margins(); ?> ;">
 	  	 	
 		<div id="head" class="fluid head-asset" style="min-height: 100px;">
-			<div id="titulo_graf" class="asset-title"> <?php echo __('Assets'); ?> </div>
 		<!--</div>-->
          <div id="tabela_assets" class="tab_assets">  
 	        <table id="assets" class="assets" border="0" cellpadding="3" style="font-size:14px;">
