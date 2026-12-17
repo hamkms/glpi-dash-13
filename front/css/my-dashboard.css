@@ -68,17 +68,25 @@
 }
 
 .my-dashboard-page #entidade2 > .row {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   height: auto !important;
-  margin: 0 -0.5rem 1rem !important;
+  margin: 0 0 1rem !important;
+}
+
+.my-dashboard-page #entidade2 .my-dashboard-counter-grid {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
 }
 
 .my-dashboard-page #entidade2 > .row > [class*="col-"] {
   display: flex;
   align-items: stretch;
-  margin: 0 0 0.75rem;
-  padding: 0 0.5rem;
+  width: auto;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0;
 }
 
 .my-dashboard-page #entidade2 .dashbox {
@@ -157,7 +165,7 @@
 }
 
 @media (max-width: 768px) {
-  .my-dashboard-page #entidade2 > .row > [class*="col-"] {
-    width: 50%;
+  .my-dashboard-page #entidade2 .my-dashboard-counter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

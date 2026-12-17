@@ -331,8 +331,8 @@ echo '<div id="entidade2" class="col-md-12 fluid my-dashboard-counters" style="m
 echo '<div id="name"  style="margin-top: 15px;">
 <span><img class="avatar2" width="43px" height="45px" src="'.User::getURLForPicture($tec_name["picture"]).'"></img>&nbsp;&nbsp;</span>
 <span>'.$tec_name['name'].' '.$tec_name['sname'].'</span> - <span class="total_tech"> '.$total_cham['total'].' '.__('Tickets','dashboard').'</span></div>
-<div class="row" style="margin: 10px 0px 0 0;" >
-<div style="margin-top: 20px; height: 45px;">
+	<div class="row my-dashboard-counter-row">
+		<div class="my-dashboard-counter-grid">
 		<!-- COLUMN 1 -->															
 		  <div class="col-sm-3 col-md-3 stat" >
 			 <div class="dashbox shad panel panel-default db-blue">
@@ -392,6 +392,7 @@ echo '<div id="name"  style="margin-top: 15px;">
 				</div>
 			 </div>
 		  </div>																	                          				                           							
+		</div>
 		</div>
 	</div>
 </div>';
