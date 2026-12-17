@@ -49,7 +49,7 @@ global $DB;
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.5">
+<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.6">
 <?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
 
  <!-- odometer -->
