@@ -45,7 +45,11 @@ global $DB;
 
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">'; ?>
+<?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
+<link rel="stylesheet" type="text/css" href="../css/style-default.css">
+<?php } ?>
+<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.1">
 <?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
 
  <!-- odometer -->
@@ -54,7 +58,7 @@ global $DB;
 
 </head>
 
-<body style="background-color: #e5e5e5; margin-left:0%;">
+<body class="my-dashboard-body" style="margin-left:0%;">
 
 <?php
 
@@ -146,7 +150,7 @@ while ($row_result = $DB->fetchAssoc($result_tec))
 
 ?>
 
-<div id='content' >
+<div id='content' class="my-dashboard-page">
 <div id='container-fluid' style="margin: 0px 5% 0px 5%;">
 
 <div id="pad-wrapper" >
