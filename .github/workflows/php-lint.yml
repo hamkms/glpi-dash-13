@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -25,6 +25,26 @@ jobs:
       - name: Lint PHP files
         shell: bash
         run: |
-          set -o pipefail
-          find . -type f -name '*.php' -not -path './.git/*' -print0 \
-            | xargs -0 -n 1 php -l
+          php -r '
+          $iterator = new RecursiveIteratorIterator(
+              new RecursiveDirectoryIterator(".", FilesystemIterator::SKIP_DOTS)
+          );
+          $count = 0;
+          foreach ($iterator as $file) {
+              if (!$file->isFile() || $file->getExtension() !== "php") {
+                  continue;
+              }
+              $path = $file->getPathname();
+              if (str_contains($path, DIRECTORY_SEPARATOR . ".git" . DIRECTORY_SEPARATOR)) {
+                  continue;
+              }
+              try {
+                  token_get_all(file_get_contents($path), TOKEN_PARSE);
+              } catch (ParseError $error) {
+                  fwrite(STDERR, $path . ": " . $error->getMessage() . PHP_EOL);
+                  exit(1);
+              }
+              $count++;
+          }
+          echo "Linted {$count} PHP files." . PHP_EOL;
+          '
