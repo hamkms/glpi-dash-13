@@ -1,5 +1,10 @@
-dashboard-13 1.1.1
+dashboard-13 1.1.2
 ==================
+
+Release 1.1.2
+-------------
+- Show complete event messages and escape them safely for HTML.
+- Preserve Cyrillic characters by removing byte-based truncation from the Last Events widgets.
 
 Release 1.1.1
 -------------

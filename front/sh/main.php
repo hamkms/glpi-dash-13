@@ -515,7 +515,7 @@ setTimeout(function(){
 								
 								echo "<tr><td style='text-align: left;'>". tipo($type) ."</td>
 										<td style='text-align: left;'>" . date_format($date, 'Y-m-d H:i:s') . "</td>					
-										<td style='text-align: left;'>". substr($message,0,50) ."</td></tr>
+										<td style='text-align: left; overflow-wrap:anywhere;'>" . htmlescape($message) . "</td></tr>
 								";
 								++$i;													
 								}

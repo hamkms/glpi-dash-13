@@ -814,7 +814,7 @@ $info = $DB->result($result_info,0,'value');
 								
 									echo "<tr><td style='text-align: center;'>". tipo($type) ."</td>
 											<td style='text-align: center;'>" . date_format($date, $dataf.' H:i:s') . "</td>					
-											<td style='text-align: left;'>". substr($message,0,50) ."</td></tr>
+										<td style='text-align: left; overflow-wrap:anywhere;'>" . htmlescape($message) . "</td></tr>
 									";
 									++$i;													
 								}												
