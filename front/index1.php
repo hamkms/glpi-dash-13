@@ -183,17 +183,52 @@ else {
 	
 <script type="text/javascript">
 	function setIframeHeight(iframe) {
-	    if (iframe) {
-	        var iframeWin = iframe.contentWindow || iframe.contentDocument.parentWindow;
-	        if (iframeWin.document.body) {
-	            iframe.height = iframeWin.document.documentElement.scrollHeight + 3000 || iframeWin.document.body.scrollHeight + 3000;
-	        }
-	    }
-	};
-	
-	$(window).load(function () {
+		if (!iframe) {
+			return;
+		}
+
+		var contentObserver;
+		var resizeFrame = function () {
+			try {
+				var frameDocument = iframe.contentDocument;
+				if (!frameDocument || !frameDocument.documentElement) {
+					return;
+				}
+
+				// Reset before measuring so a previous tall page cannot become the next page's minimum height.
+				iframe.style.height = '600px';
+				window.requestAnimationFrame(function () {
+					var body = frameDocument.body;
+					var height = Math.max(frameDocument.documentElement.scrollHeight, body ? body.scrollHeight : 0);
+					iframe.style.height = Math.max(Math.ceil(height + 12), 600) + 'px';
+				});
+			} catch (error) {
+				// Ignore cross-origin frames.
+			}
+		};
+
+		iframe.addEventListener('load', resizeFrame);
+		iframe.addEventListener('load', function () {
+			var frameDocument = iframe.contentDocument;
+			if (frameDocument && frameDocument.body) {
+				if (contentObserver) {
+					contentObserver.disconnect();
+				}
+				contentObserver = new MutationObserver(resizeFrame);
+				contentObserver.observe(frameDocument.body, {
+					childList: true,
+					subtree: true,
+					attributes: true,
+					attributeFilter: ['style', 'class']
+				});
+			}
+		});
+		resizeFrame();
+	}
+
+	$(window).on('load', function () {
 		setIframeHeight(document.getElementById('iframe1'));
-	});	
+	});
 		
 
 	$(function($) {

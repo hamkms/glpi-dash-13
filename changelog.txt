@@ -1,5 +1,9 @@
-dashboard-13 1.1.4
+dashboard-13 1.1.5
 ==================
+
+Release 1.1.5
+-------------
+- Remove the fixed 3000px iframe overflow and reset frame height before each page measurement.
 
 Release 1.1.4
 -------------
