@@ -49,7 +49,7 @@ global $DB;
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.3">
+<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.5">
 <?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
 
  <!-- odometer -->
@@ -183,56 +183,45 @@ $selected = 0;
 ?>
 
 <div id="datas-tec" class="fluid" >
-<form id="form1" name="form1" class="form1" method="post" action="?date1=<?php echo $data_ini ?>&date2=<?php echo $data_fin ?>&con=1">
-
-	<table border="0" cellspacing="0" cellpadding="1" bgcolor="#efefef">
-		<tr>
-			<td>
-			<?php
-				echo'
-						<table>
-							<tr>
-								<td>
-								   <div class="input-group date" id="dp1" data-date="'.$data_ini.'" data-date-format="yyyy-mm-dd">
-								    	<input class="col-md-9 form-control" size="13" type="text" name="date1" value="'.$data_ini.'" >
-								    	<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
-							    	</div>
-								</td>
-								<td>&nbsp;</td>
-								<td>
-							   	<div class="input-group date" id="dp2" data-date="'.$data_fin.'" data-date-format="yyyy-mm-dd">
-								    	<input class="col-md-9 form-control" size="13" type="text" name="date2" value="'.$data_fin.'" >
-								    	<span class="input-group-addon add-on"><i class="fa fa-calendar"></i></span>
-							    	</div>
-								</td>
-								<td>&nbsp;</td>
-							</tr>
-						</table> ';
-				?>
-			
-			<script language="Javascript">
-				$('#dp1').datepicker('update');
-				$('#dp2').datepicker('update');
-			</script>
-			</td>
-			<td style="margin-top:2px;"></td>
-		</tr>
-		<tr><td height="15px"></td></tr>
-		<tr>
-			<td colspan="2" align="center" style="">
-			<button class="btn btn-primary btn-sm" type="submit" name="submit" value="Atualizar" ><i class="fa fa-search"></i>&nbsp; <?php echo __('Consult','dashboard'); ?></button>
-			<button class="btn btn-primary btn-sm" type="button" name="Limpar" value="Limpar" onclick="location.href='graf_tech.php'" > <i class="fa fa-trash-o"></i>&nbsp; <?php echo __('Clean','dashboard'); ?> </button></td>
-			</td>
-		</tr>
-	</table>
-<?php Html::closeForm(); ?>
+<form id="form1" name="form1" class="form1" method="post" action="graf_tech.php?con=1">
+	<div class="my-dashboard-date-fields">
+		<div class="my-dashboard-date-field">
+			<label for="dp1"><?php echo htmlescape(__('Opening date', 'dashboard')); ?></label>
+			<span class="input-group">
+				<input id="dp1" class="form-control" type="text" name="date1" value="<?php echo htmlescape($data_ini); ?>" autocomplete="off">
+				<button class="input-group-addon my-dashboard-calendar-button" type="button" data-datepicker-target="#dp1" aria-label="<?php echo htmlescape(__('Opening date', 'dashboard')); ?>"><i class="fa fa-calendar" aria-hidden="true"></i></button>
+			</span>
+		</div>
+		<div class="my-dashboard-date-field">
+			<label for="dp2"><?php echo htmlescape(__('Close date', 'dashboard')); ?></label>
+			<span class="input-group">
+				<input id="dp2" class="form-control" type="text" name="date2" value="<?php echo htmlescape($data_fin); ?>" autocomplete="off">
+				<button class="input-group-addon my-dashboard-calendar-button" type="button" data-datepicker-target="#dp2" aria-label="<?php echo htmlescape(__('Close date', 'dashboard')); ?>"><i class="fa fa-calendar" aria-hidden="true"></i></button>
+			</span>
+		</div>
+	</div>
+	<div class="my-dashboard-date-actions">
+		<button class="btn btn-primary btn-sm" type="submit" name="submit" value="1"><i class="fa fa-search" aria-hidden="true"></i>&nbsp; <?php echo __('Consult','dashboard'); ?></button>
+		<button class="btn btn-default btn-sm" type="button" onclick="location.href='graf_tech.php'"><i class="fa fa-trash-o" aria-hidden="true"></i>&nbsp; <?php echo __('Clean','dashboard'); ?></button>
+	</div>
+</form>
 
 </div>
 </div>
 
 <!-- DIV's -->
 <script type="text/javascript" >
-	$(document).ready(function() { $("#sel_tec").select2({dropdownAutoWidth : true}); });
+	$(function () {
+		$("#sel_tec").select2({dropdownAutoWidth: true});
+		$('#dp1, #dp2').datepicker({
+			format: 'yyyy-mm-dd',
+			autoclose: true,
+			weekStart: 1
+		});
+		$('.my-dashboard-calendar-button').on('click', function () {
+			$($(this).data('datepicker-target')).datepicker('show');
+		});
+	});
 </script>
 
 <?php
@@ -341,7 +330,7 @@ echo '<div id="name"  style="margin-top: 15px;">
 						<i class="fa fa-tags fa-3x fa2"></i>
 				   </div>
 				   <div class="panel-right">
-				     <div id="odometer1" class="odometer" style="font-size: 22px; margin-top: 1px;">  </div><p></p>
+<div id="odometer1" class="odometer" style="font-size: 25px; margin-top: 1px;">  </div><p></p>
       				<span class="chamado">'. __('Tickets','dashboard').'</span><br>
       				<span class="date" style="font-size: 16px;"><b>'. _x('status', 'New').' + '.__('Assigned').'</b></span>												
 				   </div>
@@ -356,7 +345,7 @@ echo '<div id="name"  style="margin-top: 15px;">
 						<i class="fa fa-clock-o fa-3x fa2"></i>
 				   </div>
 				   <div class="panel-right">										 
-					<div id="odometer2" class="odometer" style="font-size: 22px; margin-top: 1px;">   </div><p></p>
+<div id="odometer2" class="odometer" style="font-size: 25px; margin-top: 1px;">   </div><p></p>
       				<span class="chamado">'. __('Tickets','dashboard').'</span><br>
       				<span class="date"><b>'. __('Pending').'</b></span>
 				   </div>
@@ -371,7 +360,7 @@ echo '<div id="name"  style="margin-top: 15px;">
 						<i class="fa fa-check-square fa-3x fa2"></i>
 				   </div>
 				   <div class="panel-right">
-						<div id="odometer3" class="odometer" style="font-size: 22px; margin-top: 1px;">   </div><p></p>
+<div id="odometer3" class="odometer" style="font-size: 25px; margin-top: 1px;">   </div><p></p>
       				<span class="chamado">'. __('Tickets','dashboard').'</span><br>
       				<span class="date"><b>'. __('Solved','dashboard').'</b></span>
 				   </div>										   
@@ -385,7 +374,7 @@ echo '<div id="name"  style="margin-top: 15px;">
 						<i class="fa fa-times-circle fa-3x fa2"></i>
 				   </div>
 		   		<div class="panel-right">
-						<div id="odometer4" class="odometer" style="font-size: 22px; margin-top: 1px;">   </div><p></p>
+<div id="odometer4" class="odometer" style="font-size: 25px; margin-top: 1px;">   </div><p></p>
       				<span class="chamado">'. __('Tickets','dashboard').'</span><br>
       				<span class="date"><b>'. __('Closed','dashboard').'</b></span>
 				   </div>

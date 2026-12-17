@@ -37,6 +37,12 @@
 }
 
 .my-dashboard-page #datas-tec {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
   width: fit-content;
   max-width: 100%;
   min-width: 0;
@@ -54,6 +60,70 @@
   width: auto;
   margin: 0;
   text-align: left;
+}
+
+.my-dashboard-page .my-dashboard-date-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.my-dashboard-page .my-dashboard-date-field {
+  display: grid;
+  min-width: min(100%, 14rem);
+  gap: 0.35rem;
+  color: var(--tblr-body-color, #252b36);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.my-dashboard-page .my-dashboard-date-field > label {
+  margin: 0;
+}
+
+.my-dashboard-page .my-dashboard-date-field .input-group {
+  width: 100%;
+}
+
+.my-dashboard-page .my-dashboard-date-field .input-group-addon {
+  font: inherit;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.my-dashboard-page .my-dashboard-date-field .form-control {
+  width: 100%;
+  height: 2.375rem;
+  border-color: var(--tblr-border-color, #dce1e7);
+  background: var(--tblr-bg-surface, #fff);
+  color: var(--tblr-body-color, #252b36);
+}
+
+.my-dashboard-page .my-dashboard-calendar-button {
+  display: table-cell;
+  appearance: none;
+  cursor: pointer;
+  border-left: 0;
+  border-radius: 0 var(--tblr-border-radius, 4px) var(--tblr-border-radius, 4px) 0;
+  border-color: var(--tblr-border-color, #dce1e7);
+  background: var(--tblr-bg-surface-secondary, #f1f3f5);
+  color: var(--tblr-primary, #1f3b73);
+}
+
+.my-dashboard-body > .datepicker {
+  position: absolute;
+  z-index: 1080;
+}
+
+.my-dashboard-page .my-dashboard-date-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.my-dashboard-page .my-dashboard-date-actions .btn {
+  min-height: 2.25rem;
 }
 
 .my-dashboard-page #entidade2 > #name {
