@@ -1,11 +1,22 @@
 # dashboard-13
 
+[![Download release](https://img.shields.io/github/v/release/hamkms/glpi-dash-13?display_name=tag&label=Download%20plugin&logo=github)](https://github.com/hamkms/glpi-dash-13/releases/latest)
+[![Official GLPI Docker image](https://img.shields.io/badge/Official%20Docker%20image-glpi%2Fglpi-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/glpi/glpi)
+
 **Plugin version:** 1.1.1<br>
-**GLPI plugin directory/key:** `dashboard` (retained for upgrade compatibility)  
-**GLPI target:** 12.0.x (tested on 12.0.3)  
-**License:** GPLv2+ (`GPL-2.0-or-later`)  
-**Maintainer:** Ham.Hameleon · [ham.kms@gmail.com](mailto:ham.kms@gmail.com)  
+**GLPI plugin directory/key:** `dashboard` (retained for upgrade compatibility)<br>
+**GLPI target:** 12.0.x (tested on 12.0.3)<br>
+**License:** GPLv2+ (`GPL-2.0-or-later`)<br>
+**Maintainer:** Ham.Hameleon · [ham.kms@gmail.com](mailto:ham.kms@gmail.com)<br>
 **Project:** <https://github.com/hamkms/glpi-dash-13>
+
+Download the ready-to-install `dashboard` plugin ZIP from [GitHub Releases](https://github.com/hamkms/glpi-dash-13/releases/latest). The official GLPI container image is maintained separately by the GLPI project at [glpi/glpi on Docker Hub](https://hub.docker.com/r/glpi/glpi).
+
+## Screenshots
+
+![Dashboard overview](docs/screenshots/Screenshot-001.png)
+
+![Asset inventory](docs/screenshots/Screenshot-002.png)
 
 ## Project history
 

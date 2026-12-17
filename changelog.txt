@@ -6,6 +6,10 @@ Release 1.1.1
 - Corrected the Russian asset label to "Картриджи".
 - Removed dashboard home links from Assets, My Dashboard, and ticket entity/group selectors.
 - Removed heading text shadows from My Dashboard and ticket summary views.
+- Fixed asset reports appearing below the visible area in GLPI's iframe layout.
+- Fixed the ticket summary PHP block so entity/status filters execute instead of being printed as text.
+- Resolved ticket entity filters through the user's GLPI ticket rights and avoided empty entity SQL lists.
+- Fixed the assets page minimum-height interaction with the tall dashboard iframe.
 
 Release 1.1.0
 -------------
