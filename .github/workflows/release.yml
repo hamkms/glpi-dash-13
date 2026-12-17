@@ -1,12 +1,19 @@
 name: GitHub release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish (for example v1.2.0)
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-release
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -14,6 +21,33 @@ jobs:
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Enforce one release per UTC day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must use vMAJOR.MINOR.PATCH format." >&2
+            exit 1
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG already exists." >&2
+            exit 1
+          fi
+
+          today=$(date -u +%F)
+          releases=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100")
+          latest_date=$(jq -r '.[].published_at // empty' <<<"$releases" | cut -dT -f1 | sort -r | head -n 1)
+          if [[ "$latest_date" == "$today" ]]; then
+            echo "A release was already published today (UTC). Try again tomorrow." >&2
+            exit 1
+          fi
 
       - name: Set up PHP 8.4
         uses: shivammathur/setup-php@v2
@@ -24,7 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          tag="${{ inputs.tag }}"
           version="${tag#v}"
           asset="dashboard-${version}.zip"
           notes="docs/releases/${tag}.md"
@@ -41,7 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          tag="${{ inputs.tag }}"
           version="${tag#v}"
           gh release create "$tag" "dashboard-${version}.zip" "dashboard-${version}.zip.sha256" \
             --verify-tag \
