@@ -179,7 +179,9 @@
 
 .my-dashboard-page #entidade2 .dashbox {
   display: flex;
+  align-items: stretch;
   width: 100%;
+  height: 100%;
   min-height: 6.25rem;
   border: 1px solid var(--tblr-border-color, #dce1e7) !important;
   border-radius: var(--tblr-border-radius, 4px) !important;
@@ -190,9 +192,10 @@
 .my-dashboard-page #entidade2 .panel-body_2 {
   display: flex;
   width: 100%;
-  height: auto;
+  height: 100%;
   min-height: 6.25rem;
   align-items: stretch;
+  flex: 1 1 auto;
 }
 
 .my-dashboard-page #entidade2 .panel-body_2::before,
@@ -202,12 +205,17 @@
 
 .my-dashboard-page #entidade2 .panel-left {
   display: flex;
+  box-sizing: border-box;
   width: 30%;
   min-width: 3.5rem;
+  min-height: 6.25rem;
+  height: 100%;
   flex: 0 0 30%;
+  align-self: stretch;
   align-items: center;
   justify-content: center;
   padding: 0.75rem;
+  margin: 0 !important;
   border: 0;
   border-right: 1px solid var(--tblr-border-color, #dce1e7);
   border-radius: var(--tblr-border-radius, 4px) 0 0 var(--tblr-border-radius, 4px);
@@ -217,7 +225,7 @@
 
 .my-dashboard-page #entidade2 .panel-left .fa {
   color: inherit !important;
-  font-size: 1.75rem;
+  font-size: 2em;
 }
 
 .my-dashboard-page #entidade2 .panel-right {
