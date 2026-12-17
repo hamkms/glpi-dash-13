@@ -1,5 +1,9 @@
-dashboard-13 1.1.7
+dashboard-13 1.1.8
 ==================
+
+Release 1.1.8
+-------------
+- Restore a bordered selector card and spacing before asset reports without restoring the duplicate heading.
 
 Release 1.1.7
 -------------

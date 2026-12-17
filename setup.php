@@ -20,7 +20,7 @@ function plugin_version_dashboard(){
 
    return [
       "name"      => "dashboard-13",
-      "version"   => "1.1.7",
+      "version"   => "1.1.8",
       "author"    => "Ham.Hameleon",
       "license"   => "GPLv2+",
       "homepage"  => "https://github.com/hamkms/glpi-dash-13",

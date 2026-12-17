@@ -103,6 +103,24 @@ body > .site-holder {
   margin-top: 0 !important;
 }
 
+.dashboard-assets-page .asset-selector-card {
+  position: relative;
+  display: flow-root;
+  box-sizing: border-box;
+  margin: 0 0 1rem !important;
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  border: 1px solid var(--dashboard-border);
+  border-radius: var(--dashboard-radius);
+  background: var(--dashboard-surface) !important;
+  box-shadow: var(--dashboard-shadow);
+}
+
+.dashboard-assets-page #container-fluid {
+  position: relative;
+  clear: both;
+  margin-top: 1rem !important;
+}
+
 .dashboard-assets-page #head > a {
   display: inline-flex;
   min-width: 2.25rem;

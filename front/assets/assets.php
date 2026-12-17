@@ -225,7 +225,7 @@ foreach($arr_assets as $asset) {
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.5">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.6">
 <script src="../js/glpi12-bridge.js"></script>
 <script src="../js/assets.js?v=20261216.4" defer></script>
 
@@ -233,7 +233,7 @@ foreach($arr_assets as $asset) {
 
 <body class="dashboard-assets-page">
 	<div id='content' style="float:none; margin: <?php echo margins(); ?> ;">
-		<div id="tabela_assets" class="tab_assets">
+		<div id="tabela_assets" class="tab_assets asset-selector-card">
 	        <table id="assets" class="assets" border="0" cellpadding="3" style="font-size:14px;">
 	          <tbody>	         
 			  <tr>
