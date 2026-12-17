@@ -1,5 +1,9 @@
-dashboard-13 1.1.8
+dashboard-13 1.1.9
 ==================
+
+Release 1.1.9
+-------------
+- Center the asset type selector card and the buttons/counts inside it.
 
 Release 1.1.8
 -------------
