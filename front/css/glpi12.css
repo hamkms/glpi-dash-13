@@ -47,6 +47,10 @@ body > .site-holder {
   background: var(--dashboard-bg);
 }
 
+.dashboard-assets-page #content {
+  min-height: 0;
+}
+
 .dashboard-assets-page #head,
 .dashboard-config-page #head-tic,
 .dashboard-map-page #head-map {
