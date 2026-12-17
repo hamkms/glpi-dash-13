@@ -1162,8 +1162,13 @@ $total_users = $DB->fetchAssoc($result_users);
 		var resizeFrame = function () {
 			try {
 				var frameDocument = frame.contentDocument;
-				if (frameDocument && frameDocument.documentElement) {
-					frame.style.height = Math.max(frameDocument.documentElement.scrollHeight + 32, 600) + 'px';
+				var content = frameDocument && frameDocument.querySelector('.dashboard-iframe-content');
+				if (content) {
+					var contentBottom = content.getBoundingClientRect().bottom + frameDocument.defaultView.scrollY;
+					var height = Math.max(Math.ceil(contentBottom + 12), 600);
+					if (frame.style.height !== height + 'px') {
+						frame.style.height = height + 'px';
+					}
 				}
 			} catch (error) {
 				// Ignore cross-origin frames.
