@@ -95,6 +95,14 @@ body > .site-holder {
   padding: 0 !important;
 }
 
+.dashboard-assets-page #tabela_assets {
+  margin-top: 0 !important;
+}
+
+.dashboard-assets-page .tab_assets {
+  margin-top: 0 !important;
+}
+
 .dashboard-assets-page #head > a {
   display: inline-flex;
   min-width: 2.25rem;

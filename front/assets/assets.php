@@ -225,7 +225,7 @@ foreach($arr_assets as $asset) {
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.2">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.5">
 <script src="../js/glpi12-bridge.js"></script>
 <script src="../js/assets.js?v=20261216.4" defer></script>
 
