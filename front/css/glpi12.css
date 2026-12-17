@@ -72,7 +72,7 @@ body > .site-holder {
   min-height: 0;
 }
 
-.dashboard-assets-page #charts_assets > div::after {
+.dashboard-assets-page .asset-section-content::after {
   display: table;
   clear: both;
   content: "";
