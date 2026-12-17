@@ -1147,11 +1147,42 @@ $total_users = $DB->fetchAssoc($result_users);
 </div>   
   <iframe id="iframe1" name="iframe1" class="iframe iframe-side" src="main2.php" scrolling="no"></iframe>
 
-	<script>
+<script>
 	function scrollWin()
 	{
 		$('html, body').animate({ scrollTop: 0 }, 'slow');
 	}
+
+	(function () {
+		var frame = document.getElementById('iframe1');
+		if (!frame) {
+			return;
+		}
+
+		var resizeFrame = function () {
+			try {
+				var frameDocument = frame.contentDocument;
+				if (frameDocument && frameDocument.documentElement) {
+					frame.style.height = Math.max(frameDocument.documentElement.scrollHeight + 32, 600) + 'px';
+				}
+			} catch (error) {
+				// Ignore cross-origin frames.
+			}
+		};
+
+		frame.addEventListener('load', function () {
+			resizeFrame();
+			var frameDocument = frame.contentDocument;
+			if (frameDocument && frameDocument.body) {
+				new MutationObserver(resizeFrame).observe(frameDocument.body, {
+					childList: true,
+					subtree: true,
+					attributes: true,
+					attributeFilter: ['style', 'class']
+				});
+			}
+		});
+	}());
 	</script> 
 
 	<div id="go-top" class="go-top" onclick="scrollWin()">
