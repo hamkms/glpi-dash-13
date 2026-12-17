@@ -371,7 +371,7 @@ body > .site-holder {
 #panels .dashbox .panel-right .odometer {
   margin: 0 0 0.25rem;
   color: var(--dashboard-text) !important;
-  font-size: 2.5rem !important;
+  font-size: 1.65rem !important;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -392,7 +392,7 @@ body > .site-holder {
   display: inline;
   color: var(--dashboard-text) !important;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.75rem;
   font-style: normal;
   font-weight: 500;
   line-height: 1.35;

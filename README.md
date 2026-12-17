@@ -3,7 +3,7 @@
 [![Download release](https://img.shields.io/github/v/release/hamkms/glpi-dash-13?display_name=tag&label=Download%20plugin&logo=github)](https://github.com/hamkms/glpi-dash-13/releases/latest)
 [![Official GLPI Docker image](https://img.shields.io/badge/Official%20Docker%20image-glpi%2Fglpi-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/glpi/glpi)
 
-**Plugin version:** 1.1.2<br>
+**Plugin version:** 1.1.3<br>
 **GLPI plugin directory/key:** `dashboard` (retained for upgrade compatibility)<br>
 **GLPI target:** 12.0.x (tested on 12.0.3)<br>
 **License:** GPLv2+ (`GPL-2.0-or-later`)<br>

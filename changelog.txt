@@ -1,5 +1,10 @@
-dashboard-13 1.1.2
+dashboard-13 1.1.3
 ==================
+
+Release 1.1.3
+-------------
+- Restore the dashboard panel font sizes to their previous values.
+- Preserve the separate legacy dashboard template alongside the complete event message fix.
 
 Release 1.1.2
 -------------
