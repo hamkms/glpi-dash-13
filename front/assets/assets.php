@@ -235,10 +235,8 @@ foreach($arr_assets as $asset) {
 <div id='content' style="float:none; margin: <?php echo margins(); ?> ;">
 	  	 	
 		<div id="head" class="fluid head-asset" style="min-height: 100px;">
-			<a href="../index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:25px;"></i><span></span></a>
-<div id="titulo_graf" class="asset-title"> <?php echo __('Assets'); ?> </div>
+			<div id="titulo_graf" class="asset-title"> <?php echo __('Assets'); ?> </div>
 		<!--</div>-->
-      
          <div id="tabela_assets" class="tab_assets">  
 	        <table id="assets" class="assets" border="0" cellpadding="3" style="font-size:14px;">
 	          <tbody>	         
@@ -253,7 +251,7 @@ foreach($arr_assets as $asset) {
 					['phone', _n('Phone', 'Phones', 2), 'asset-phone'],
 					['peripheral', _n('Device', 'Devices', 2), 'asset-lost'],
 					['soft', _n('Software', 'Softwares', 2), 'gantt'],
-					['cart', _n('Cartridge', 'Cartridges', 2), 'items-export'],
+					['cart', __('Cartridges', 'dashboard'), 'items-export'],
 					['consum', _n('Consumable', 'Consumables', 2), 'inventory-numbers'],
 					['global', __('Global'), 'generic-objects'],
 				];
@@ -279,7 +277,7 @@ foreach($arr_assets as $asset) {
 					['phone', __('Phones'), conta('phones', $sel_ent)],
 					['peripheral', __('Devices'), conta('peripherals', $sel_ent)],
 					['soft', __('Softwares'), conta('softwares', $sel_ent)],
-					['cart', __('Cartridges'), conta1('cartridgeitems', $sel_ent)],
+					['cart', __('Cartridges', 'dashboard'), conta1('cartridgeitems', $sel_ent)],
 					['consum', __('Consumables'), conta1('consumableitems', $sel_ent)],
 					['global', __('Global'), $global],
 				];

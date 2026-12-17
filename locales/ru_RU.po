@@ -321,6 +321,9 @@ msgstr "Топ 10 установок ПО"
 msgid "Cartridges by Manufacturer"
 msgstr "Картриджи по производителю"
 
+msgid "Cartridges"
+msgstr "Картриджи"
+
 msgid "Used"
 msgstr "Использовано"
 

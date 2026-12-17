@@ -153,9 +153,7 @@ while ($row_result = $DB->fetchAssoc($result_tec))
 <div id="charts" class="fluid chart">
 <div id="head" class="fluid">
 
-<a href="../index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:8%;"></i><span></span></a>
-
-<div id="titulo_graf" >
+<div id="titulo_graf" style="text-shadow: none !important;">
 
 <?php echo __('My Dashboard','dashboard') ; ?>
 <span style="color:#8b1a1a; font-size:35pt; font-weight:bold;">  </span> </div>

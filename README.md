@@ -1,6 +1,6 @@
 # dashboard-13
 
-**Plugin version:** 1.1.0  
+**Plugin version:** 1.1.1<br>
 **GLPI plugin directory/key:** `dashboard` (retained for upgrade compatibility)  
 **GLPI target:** 12.0.x (tested on 12.0.3)  
 **License:** GPLv2+ (`GPL-2.0-or-later`)  

@@ -25,6 +25,7 @@ Session::checkRight("profile", READ);
 	<script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 	
 	<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?> 
+	<style>#titulo_graf { text-shadow: none !important; }</style>
 
 </head>
 <body style="background-color: #e5e5e5; margin-left:0%;">
@@ -117,7 +118,6 @@ $selected = "0";
 
 	<div id="charts" class="fluid chart"> 
 		<div id="head" class="fluid">		
-		<a href="../index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:25px;"></i><span></span></a>		
 		<div id="titulo_graf"> <?php echo __('Tickets', 'dashboard') .'  '. __('by Group', 'dashboard') ?> </div>		
 			<div id="datas-cham" class="col-md-12 fluid" >	
 				<form id="form1" name="form1" class="form_rel" method="post" action="select_grupo.php?sel=1">			
@@ -177,4 +177,3 @@ $selected = "0";
 </html>
 
 <?php } ?>
-

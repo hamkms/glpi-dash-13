@@ -1,5 +1,14 @@
-dashboard-13 1.1.0
+dashboard-13 1.1.1
 ==================
+
+Release 1.1.1
+-------------
+- Corrected the Russian asset label to "Картриджи".
+- Removed dashboard home links from Assets, My Dashboard, and ticket entity/group selectors.
+- Removed heading text shadows from My Dashboard and ticket summary views.
+
+Release 1.1.0
+-------------
 
 Date: 2026-12-16
 GLPI target: 12.0.x (tested on GLPI 12.0.3)
