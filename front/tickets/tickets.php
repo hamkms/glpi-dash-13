@@ -83,8 +83,13 @@ Session::checkRight("profile", READ);
 			//get user entities
 			//$entities = Profile_User::getUserEntities($_SESSION['glpiID'], true);
 			//$entities = $_SESSION['glpiactive_entity'];
-			$entities = $_SESSION['glpiactiveentities'];
-			//$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);
+			$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+			$entities = array_values(array_unique(array_map('intval', $entities)));
+			if (!$entities) {
+				http_response_code(403);
+				echo '<div class="alert alert-danger" role="alert">' . htmlescape(__('No accessible entities found for tickets.')) . '</div>';
+				exit;
+			}
 			$ent = implode(",",$entities);		
 			//$ent = $entities;		
 			$entidade = "AND glpi_tickets.entities_id IN (".$ent.")";	
