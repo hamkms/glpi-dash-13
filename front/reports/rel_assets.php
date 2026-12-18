@@ -236,6 +236,8 @@ else {
 if(!isset($_POST["sel_item"])) { $id_item = 0; }
 else { $id_item = (int) $_REQUEST["sel_item"]; }
 
+$type = '';
+
 if(isset($_POST['itemtype'])) {
 	$type = '';
 	$allowed_types = array('computer', 'monitor', 'software', 'networkequipment', 'peripheral', 'printer', 'phone');
