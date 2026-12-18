@@ -517,14 +517,18 @@ function chart(theme) {
 			echo "</td>\n";
 			echo "</tr>\n";				
 			
-			if(isset($_POST['up']))  {	      	
-				
-					$update = $_POST['up'];												
-					
-					$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-								  VALUES ('update', '".$update."', 'x') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$update."' ";																
-					$result = $DB->doQuery($query);																																					
-				}																	
+			if(isset($_POST['up']) && $can_edit )  {
+				$update = $_POST['up'];
+				if (!in_array($update, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+
+				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('update', '".$DB->escape($update)."', 'x') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
+				$result = $DB->doQuery($query);
+			}
 
 					
 			// index layout
@@ -554,13 +558,17 @@ function chart(theme) {
 			echo "</td>\n";			
 			echo "</tr>\n";				
 			
-			if(isset($_POST['layout']))  {	      	
-							
-								$update = $_POST['layout'];																				
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('layout', '".$update."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$update."' ";																
-								$result = $DB->doQuery($query);																																					
-					}					
+			if(isset($_POST['layout']))  {
+				$update = $_POST['layout'];
+				if (!in_array($update, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('layout', '".$DB->escape($update)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
+				$result = $DB->doQuery($query);
+			}
 
 					
 			// server info
@@ -589,13 +597,17 @@ function chart(theme) {
 			echo "</td>\n";			
 			echo "</tr>\n";				
 			
-			if(isset($_POST['info']))  {	      	
-							
-								$info = $_POST['info'];																				
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('info', '".$info."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$info."' ";																
-								$result = $DB->doQuery($query);																																					
-					}	
+			if(isset($_POST['info']))  {
+				$info = $_POST['info'];
+				if (!in_array($info, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('info', '".$DB->escape($info)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($info)."' ";
+				$result = $DB->doQuery($query);
+			}
 					
 					
 			// Tickets page settings
@@ -712,50 +724,70 @@ function chart(theme) {
 			echo "</td>\n";			
 			echo "</tr>\n";				
 			
-			if(isset($_POST['due']))  {	      	
-							
-								//Update duedate value
-								$up_due = $_POST['due'];																				
-								$query_due = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('duedate', '".$up_due."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$up_due."' ";																
-								$result_due = $DB->doQuery($query_due);																																																			
-					}	
+			if(isset($_POST['due']))  {
+				//Update duedate value
+				$up_due = $_POST['due'];
+				if (!in_array($up_due, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query_due = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('duedate', '".$DB->escape($up_due)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_due)."' ";
+				$result_due = $DB->doQuery($query_due);
+			}
 
-			if(isset($_POST['entity']))  {	      	
-														
-								//Update entity value
-								$up_ent = $_POST['entity'];																				
-								$query_ent = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('entity_cham', '".$up_ent."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$up_ent."' ";																
-								$result_ent = $DB->doQuery($query_ent);																																																				
-					}
+			if(isset($_POST['entity']))  {
+				//Update entity value
+				$up_ent = $_POST['entity'];
+				if (!in_array($up_ent, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query_ent = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('entity_cham', '".$DB->escape($up_ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_ent)."' ";
+				$result_ent = $DB->doQuery($query_ent);
+			}
 					
-			if(isset($_POST['loc']))  {	      	
-														
-								//Update location value
-								$up_loc = $_POST['loc'];																				
-								$query_loc = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('location', '".$up_loc."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$up_loc."' ";																
-								$result_loc = $DB->doQuery($query_loc);																																																				
-					}	
+			if(isset($_POST['loc']))  {
+				//Update location value
+				$up_loc = $_POST['loc'];
+				if (!in_array($up_loc, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query_loc = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('location', '".$DB->escape($up_loc)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_loc)."' ";
+				$result_loc = $DB->doQuery($query_loc);
+			}
 					
-			if(isset($_POST['pop']))  {	      	
-														
-								//Update popup value
-								$up_pop = $_POST['pop'];																				
-								$query_pop = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('popup', '".$up_pop."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$up_pop."' ";																
-								$result_pop = $DB->doQuery($query_pop);																																																				
-					}	
+			if(isset($_POST['pop']))  {
+				//Update popup value
+				$up_pop = $_POST['pop'];
+				if (!in_array($up_pop, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query_pop = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('popup', '".$DB->escape($up_pop)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_pop)."' ";
+				$result_pop = $DB->doQuery($query_pop);
+			}
 					
-			if(isset($_POST['tit']))  {	      	
-														
-								//Update title value
-								$up_tit = $_POST['tit'];																				
-								$query_tit = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('title', '".$up_tit."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$up_tit."' ";																
-								$result_tit = $DB->doQuery($query_tit);																																																				
-					}										
+			if(isset($_POST['tit']))  {
+				//Update title value
+				$up_tit = $_POST['tit'];
+				if (!in_array($up_tit, ['0', '1'])) {
+				    http_response_code(400);
+				    echo htmlescape(__('Invalid value.'));
+				    exit;
+				}
+				$query_tit = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+							  VALUES ('title', '".$DB->escape($up_tit)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_tit)."' ";
+				$result_tit = $DB->doQuery($query_tit);
+			}
 			
 			//index widgets
 			echo "<tr>\n";
