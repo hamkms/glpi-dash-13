@@ -29,8 +29,7 @@ Session::checkRight("profile", READ);
 <link href="../css/font-awesome.css" type="text/css" rel="stylesheet" />
 <script src="../js/jquery.js" type="text/javascript" ></script>
 
-<!--<script src="./js/markerclusterer.js" type="text/javascript" ></script>
-<link href="css/google_api.css" rel="stylesheet" type="text/css" />  -->   
+
 
 <script src="../js/bootstrap.min.js" type="text/javascript" ></script>  
 
