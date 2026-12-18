@@ -73,46 +73,35 @@ Session::checkRight("profile", READ);
 			$status1 = "AND glpi_tickets.status NOT IN ".$status."";
 		}		
 		
-		$ent = $_REQUEST['ent'];
-		
+		$ent = isset($_REQUEST['ent']) ? (int) $_REQUEST['ent'] : 0;
+
+		// Validate entity access
+		$user_entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+		$user_entities = array_map('intval', $user_entities);
+
+		if (!in_array($ent, $user_entities)) {
+			http_response_code(403);
+			echo htmlescape(__('Access denied to this entity.'));
+			exit;
+		}
+
 		// contar chamados abertos
 		$sql = "SELECT COUNT(glpi_tickets.id) AS total
 		FROM glpi_tickets
 		WHERE glpi_tickets.is_deleted = 0
 		".$status1."
 		AND glpi_tickets.entities_id IN (".$ent.")" ;
-		
+
 		$result = $DB->doQuery($sql);
 		$data = $DB->fetchAssoc($result);
-		
-		$abertos = $data['total']; 
-		
-		//insert if not exist entity
-		$query_i = "
-		INSERT IGNORE INTO glpi_plugin_dashboard_count (type, id, quant) 
-		VALUES ('2','". $ent ."', '" . $abertos ."')  ";
-		
-		$result_i = $DB->doQuery($query_i);
-		
-		// get quantity
-		$query = "SELECT quant 
-		FROM glpi_plugin_dashboard_count
-		WHERE id = ".$ent." 
-		AND type = 2 ";
-		
-		$result = $DB->doQuery($query);
-		$quant = $DB->fetchAssoc($result);
-		
-		$atual = $quant['quant']; 
-		
-		//update tickets count
-		$query_up = "UPDATE glpi_plugin_dashboard_count 
-		SET quant=".$data['total']."
-		WHERE id = ".$ent." 
-		AND type = 2 ";
-		
-		$result_up = $DB->doQuery($query_up);
-		
+
+		$abertos = $data['total'];
+
+		// Compare with session value for new ticket detection
+		$session_key = 'dashboard_cham_entidades_count_' . $ent;
+		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
+		$_SESSION[$session_key] = $abertos;
+
 		//contar chamados de hoje - today tickets
 		$datahoje = date("Y-m-d");
 		

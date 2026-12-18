@@ -78,11 +78,9 @@ Session::checkRight("profile", READ);
 		$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
 		$result_e = $DB->doQuery($sql_e);
 		$sel_ent = $DB->result($result_e,0,'value');
-		
+
 		if($sel_ent == '' || $sel_ent == -1) {
 			//get user entities
-			//$entities = Profile_User::getUserEntities($_SESSION['glpiID'], true);
-			//$entities = $_SESSION['glpiactive_entity'];
 			$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
 			$entities = array_values(array_unique(array_map('intval', $entities)));
 			if (!$entities) {
@@ -90,60 +88,50 @@ Session::checkRight("profile", READ);
 				echo '<div class="alert alert-danger" role="alert">' . htmlescape(__('No accessible entities found for tickets.')) . '</div>';
 				exit;
 			}
-			$ent = implode(",",$entities);		
-			//$ent = $entities;		
-			$entidade = "AND glpi_tickets.entities_id IN (".$ent.")";	
+			$ent = implode(",",$entities);
+			$entidade = "AND glpi_tickets.entities_id IN (".$ent.")";
 			$ent_problem = "AND glpi_problems.entities_id IN (".$ent.")";
 		}
-		
+
 		else {
-			$ent = $sel_ent;
-			$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.")";
-			$ent_problem =  "AND glpi_problems.entities_id IN (".$sel_ent.")";
+			// Validate and filter entities from user config
+			$sel_ent_array = array_map('intval', explode(',', $sel_ent));
+			$user_entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+			$user_entities = array_map('intval', $user_entities);
+			$valid_entities = array_intersect($sel_ent_array, $user_entities);
+
+			if (empty($valid_entities)) {
+				http_response_code(403);
+				echo '<div class="alert alert-danger" role="alert">' . htmlescape(__('No accessible entities found for tickets.')) . '</div>';
+				exit;
+			}
+
+			$ent = implode(",", $valid_entities);
+			$entidade = "AND glpi_tickets.entities_id IN (".$ent.")";
+			$ent_problem =  "AND glpi_problems.entities_id IN (".$ent.")";
 		}
 		
 		//var_dump($entities);
-		
+
 		// contar chamados abertos
 		$sql = "SELECT COUNT(glpi_tickets.id) AS total
 		FROM glpi_tickets
 		WHERE glpi_tickets.is_deleted = 0
 		".$status1."
 		AND glpi_tickets.entities_id IN (".$ent.")" ;
-		
-		
+
+
 		$result = $DB->doQuery($sql);
 		$data = $DB->fetchAssoc($result);
-		
-		$abertos = $data['total']; 
-		
-		//insert if not exist entity
-		$query_i = "
-		INSERT IGNORE INTO glpi_plugin_dashboard_count (type, id, quant) 
-		VALUES ('1','". $ent ."', '" . $abertos ."')  ";
-		
-		$result_i = $DB->doQuery($query_i);
-		
-		// get quantity
-		$query = "SELECT quant 
-		FROM glpi_plugin_dashboard_count
-		WHERE id IN (".$ent.")
-		AND type = 1 ";
-		
-		$result = $DB->doQuery($query);
-		$quant = $DB->fetchAssoc($result);
-		
-		$atual = $quant['quant']; 
-		
-		//update tickets count
-		$query_up = "UPDATE glpi_plugin_dashboard_count 
-		SET quant=".$data['total']."
-		WHERE id IN (".$ent.") 
-		AND type = 1 ";
-		
-		$result_up = $DB->doQuery($query_up);
-		
-		?> 
+
+		$abertos = $data['total'];
+
+		// Compare with session value for new ticket detection
+		$session_key = 'dashboard_tickets_count_' . md5($ent . '_' . $res_status);
+		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
+		$_SESSION[$session_key] = $abertos;
+
+		?>
 	</head>
 <?php
 

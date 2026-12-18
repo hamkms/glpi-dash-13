@@ -72,9 +72,23 @@ Session::checkRight("profile", READ);
 			$status1 = "AND glpi_tickets.status NOT IN ".$status."";
 		}
 		
-		$id_grp = $_REQUEST['grp'];
+		$id_grp = isset($_REQUEST['grp']) ? (int) $_REQUEST['grp'] : 0;
+
+		if ($id_grp <= 0) {
+			http_response_code(400);
+			echo htmlescape(__('Invalid group ID.'));
+			exit;
+		}
+
+		// Check if group exists and user has access
+		if (!Group::getFromDB($id_grp)) {
+			http_response_code(404);
+			echo htmlescape(__('Group not found.'));
+			exit;
+		}
+
 		$grp = $id_grp;
-		
+
 		$sql =
 		"SELECT count(glpi_tickets.id) AS total
 		FROM `glpi_groups_tickets` , glpi_tickets, glpi_groups
@@ -84,18 +98,16 @@ Session::checkRight("profile", READ);
 		AND glpi_tickets.is_deleted = 0
 		AND glpi_groups_tickets.type = 2
 		".$status1."";
-		
+
 		$result = $DB->doQuery($sql);
 		$data = $DB->fetchAssoc($result);
-		
-		$abertos = $data['total']; 
-		
-		//insert if not exist Group
-		$query_i = "
-		INSERT IGNORE INTO glpi_plugin_dashboard_count (type, id, quant) 
-		VALUES ('3','". $id_grp ."', '" . $abertos ."')  ";
-		
-		$result_i = $DB->doQuery($query_i);
+
+		$abertos = $data['total'];
+
+		// Compare with session value for new ticket detection
+		$session_key = 'dashboard_cham_grupos_count_' . $id_grp;
+		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
+		$_SESSION[$session_key] = $abertos;
 		
 		// get quantity
 		$query = "SELECT quant 

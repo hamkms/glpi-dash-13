@@ -71,7 +71,21 @@ Session::checkRight("profile", READ);
 			$status1 = "AND glpi_tickets.status NOT IN ".$status."";
 		}
 		
-		$id_grp = $_REQUEST['grp'];
+		$id_grp = isset($_REQUEST['grp']) ? (int) $_REQUEST['grp'] : 0;
+
+		if ($id_grp <= 0) {
+			http_response_code(400);
+			echo htmlescape(__('Invalid group ID.'));
+			exit;
+		}
+
+		// Check if group exists and user has access
+		if (!Group::getFromDB($id_grp)) {
+			http_response_code(404);
+			echo htmlescape(__('Group not found.'));
+			exit;
+		}
+
 		$grp = $id_grp;
 		
 		$sql =
@@ -87,35 +101,14 @@ Session::checkRight("profile", READ);
 		$result = $DB->doQuery($sql);
 		$data = $DB->fetchAssoc($result);
 		
-		$abertos = $data['total']; 
-		
-		//insert if not exist Group
-		$query_i = "
-		INSERT IGNORE INTO glpi_plugin_dashboard_count (type, id, quant) 
-		VALUES ('3','". $id_grp ."', '" . $abertos ."')  ";
-		
-		$result_i = $DB->doQuery($query_i);
-		
-		// get quantity
-		$query = "SELECT quant 
-		FROM glpi_plugin_dashboard_count
-		WHERE id = ".$id_grp." 
-		AND type = 3 ";
-		
-		$result = $DB->doQuery($query);
-		$quant = $DB->fetchAssoc($result);
-		
-		$atual = $quant['quant']; 
-		
-		//update tickets count
-		$query_up = "UPDATE glpi_plugin_dashboard_count 
-		SET quant=".$data['total']."
-		WHERE id = ".$id_grp." 
-		AND type = 3 ";
-		
-		$result_up = $DB->doQuery($query_up);
-		
-		//contar chamados do dia 
+		$abertos = $data['total'];
+
+		// Compare with session value for new ticket detection
+		$session_key = 'dashboard_tickets_count_group_' . $id_grp;
+		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
+		$_SESSION[$session_key] = $abertos;
+
+		//contar chamados do dia
 		$datahoje = date("Y-m-d");
 		
 		$sql = "
