@@ -77,8 +77,8 @@ if (($showServerInfo == 1 || $showServerInfo === '' || $showServerInfo === null)
         if (!window.JustGage || !memory || !disk || memory.dataset.ready === 'true') return;
         memory.dataset.ready = 'true';
         disk.dataset.ready = 'true';
-        new JustGage({id: 'server_mem_gauge', value: <?php echo $gaugeUsedmem; ?>, min: 0, max: <?php echo $gaugeTotalmem; ?>, title: '<?php echo htmlspecialchars($gaugeTitlem, ENT_QUOTES, 'UTF-8'); ?>', label: '<?php echo $gaugeUmem; ?> %'});
-        new JustGage({id: 'server_disk_gauge', value: <?php echo $gaugeUsedd; ?>, min: 0, max: <?php echo $gaugeTotald; ?>, title: '<?php echo htmlspecialchars($gaugeTitled, ENT_QUOTES, 'UTF-8'); ?>', label: '<?php echo $gaugeUdisk; ?> %'});
+        new JustGage({id: 'server_mem_gauge', value: <?php echo $gaugeUsedmem; ?>, min: 0, max: <?php echo $gaugeTotalmem; ?>, title: '<?php echo htmlspecialchars($gaugeTitlem, ENT_QUOTES, 'UTF-8'); ?>', label: '<?php echo $gaugeUmem; ?> %', levelColors: ['#87CEFA', '#87CEFA', '#87CEFA'], levelColorsGradient: false});
+        new JustGage({id: 'server_disk_gauge', value: <?php echo $gaugeUsedd; ?>, min: 0, max: <?php echo $gaugeTotald; ?>, title: '<?php echo htmlspecialchars($gaugeTitled, ENT_QUOTES, 'UTF-8'); ?>', label: '<?php echo $gaugeUdisk; ?> %', levelColors: ['#87CEFA', '#87CEFA', '#87CEFA'], levelColorsGradient: false});
     }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', renderServerInfoGauges, {once: true});
