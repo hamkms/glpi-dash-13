@@ -40,7 +40,7 @@ else {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link href="../css/bootstrap.css" rel="stylesheet">
-    <link href="controlfrog.css" rel="stylesheet" media="screen">   
+    <link href="controlfrog.css?v=20261218.1" rel="stylesheet" media="screen">
 	<link rel="icon" href="../img/dash.ico" type="image/x-icon" />
    <link rel="shortcut icon" href="../img/dash.ico" type="image/x-icon" />
 	
@@ -71,7 +71,7 @@ else {
 	<script>
 		var themeColour = 'white';
 	</script>
-   <script src="controlfrog.js"></script>
+   <script src="controlfrog.js?v=20261218.1"></script>
     
 <style type="text/css">.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}</style></head>
 
@@ -187,7 +187,7 @@ else {
 		</div>
 	</div> <!-- fim row1 -->
 
-<div class="row" style="margin-top: 10px;">	
+	<div class="row metrics-content-row" style="margin-top: 10px;">
 		<div style="" class="col-lg-3 cf-item">
 				<!--Display the time and date. For 12hr clock add class 'cf-td-12' to the 'cf-td' div -->
 			<header>
@@ -292,7 +292,7 @@ else {
 			</div> <!-- //end cf-item -->										
 		</div> <!-- //end row 1 -->
 	
-	<div class="row row-fluid" style="margin-top:40px;">														
+	<div class="row row-fluid metrics-content-row" style="margin-top:40px;">
 						
 			<div style="" class="col-lg-3 cf-item">
 				<header>
@@ -359,9 +359,11 @@ else {
 			</div> <!-- //end cf-item -->		
 			
 
-		<!-- interval selector -->
-		<div class="col-xs-3 col-sm-4 col-md-4 col-lg-1 form-group pull-right" style="float: right; width:125px;">
-			<select id="reload_selecter" class="form-control pull-right">
+	</div> <!-- //end row -->
+
+	<div class="metrics-controls">
+		<div class="form-group">
+			<select id="reload_selecter" class="form-control">
 				<option value="30">30s</option>						
 				<option value="45">45s</option>			
 				<option value="60">60s</option>
@@ -369,16 +371,11 @@ else {
 				<option value="240">240s</option>
 				<option value="300">300s</option>
 			</select>
-		</div>	
-		<div>
-			<button id="reload_page" type="button" class="btn btn-default pull-right">
-				<i class="glyphicon glyphicon-refresh"></i><text id="countDownTimer"></text>
-			</button>
-		</div>		
-		<!-- interval selector -->			
-					
-			
-	</div> <!-- //end row -->
+		</div>
+		<button id="reload_page" type="button" class="btn btn-default">
+			<i class="glyphicon glyphicon-refresh"></i><text id="countDownTimer"></text>
+		</button>
+	</div>
 </div> <!-- //end main -->  	
 </div> <!-- //end row -->				
 </div> <!-- //end container -->

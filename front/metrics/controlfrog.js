@@ -963,57 +963,19 @@ function rSVP(element, options){
 *	Size modules 
 */
 function cfSizeItems(){
-	var width = $(window).height();
+	var contentHeight = $('.cf-container').height() || window.innerHeight || $(window).height();
+	var fixedVerticalSpace = parseFloat($('.cf-container > .row-fluid').first().css('margin-top')) || 0;
+	fixedVerticalSpace += 10;
+	$('.metrics-content-row').each(function(){
+		fixedVerticalSpace += parseFloat($(this).css('margin-top')) || 0;
+	});
+	fixedVerticalSpace += $('.metrics-controls').outerHeight(true) || 0;
+	var availableHeight = Math.max(0, contentHeight - fixedVerticalSpace);
+	var statusHeight = Math.floor(availableHeight * 0.2);
+	var contentRowHeight = Math.floor(availableHeight * 0.4);
 
-$('.cf-item').each(function(){
-		if(width > 750 ){
-			//$(this).height($(this).width());
-			//$(this).height(430);
-			$(this).height((width-130)/2.5);
-			//$('.donut').css('margin-bottom','20% !important');		
-		}
-		else{
-			//$(this).height('auto');
-			$(this).height((width-60)/2.5);	
-		}
-	});
-	
-	$('.row').each(function(){
-		if(width > 750 ){
-			//$(this).height($(this).width());
-			//$(this).height(400);
-			$(this).height((width-100)/2.5);
-		}
-		else{
-			//$(this).height('auto');
-			$(this).height((width-70)/2.5);
-		}
-	});
-	
-	$('.cf-item-status').each(function(){
-		if(width > 750 ){
-			//$(this).height($(this).width());
-			//$(this).height(430);
-			$(this).height((width-250)/4);
-			//$('.donut').css('margin-bottom','20% !important');		
-		}
-		else{
-			//$(this).height('auto');
-			$(this).height((width-350)/3);	
-		}
-	});
-	
-	$('.row-status').each(function(){
-		if(width > 750 ){
-			//$(this).height($(this).width());
-			//$(this).height(400);
-			$(this).height((width-250)/4);
-		}
-		else{
-			//$(this).height('auto');
-			$(this).height((width-350)/3);
-		}
-	});
+	$('.cf-item, .metrics-content-row').height(contentRowHeight);
+	$('.cf-item-status, .row-status').height(statusHeight);
 }
 // Call the resize function on window resize
 $(window).resize(function(){
@@ -1060,5 +1022,3 @@ function prettyNumber (number) {
 	}
 	return prettyNumber_rec(number, 0);
 }
-
-

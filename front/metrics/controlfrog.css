@@ -1458,7 +1458,21 @@ body.white {
   padding: 10px 0;
   height: 90%;
   position: relative; }
-  
+
+.metrics-controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  clear: both;
+  margin-top: 8px;
+}
+
+.metrics-controls .form-group {
+  width: 125px;
+  margin: 0;
+}
+
  body.black .cf-item-status header {
  border-bottom-color: #4f4f4f; }
  body.black .cf-item-status header p span {
@@ -1468,5 +1482,3 @@ body.white {
  border-bottom-color: darkgrey; }
  body.white .cf-item-status header p span {
    background-color: darkgrey; }
-   
-   
