@@ -28,7 +28,6 @@ Session::checkRight("profile", READ);
 		<link href="../js/media/css/dataTables.bootstrap.css" type="text/css" rel="stylesheet" />  
 		<script src="../js/media/js/dataTables.bootstrap.js"></script> 
 		
-		<script src="../js/extensions/ColVis/css/dataTables.colVis.min.css"></script>
 		<script src="../js/extensions/ColVis/js/dataTables.colVis.min.js"></script>
 		
 		<script src="../lib/sweet-alert.min.js"></script>
