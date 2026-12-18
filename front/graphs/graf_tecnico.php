@@ -2,7 +2,7 @@
 
 
 Session::checkLoginUser();
-include_once "../inc/functions.php";
+require_once __DIR__ . '/../inc/sanitize_dates.php';
 Session::checkRight("profile", READ);
 
 global $DB;
