@@ -10,11 +10,15 @@ else {
 $datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
 }
 
+$limite = 25;
 if(isset($_REQUEST['limite'])) {
-	$limit = $_REQUEST['limite'];
-}
-else {
-	$limite = 25;
+	$limite = (int) $_REQUEST['limite'];
+	if ($limite < 1) {
+		$limite = 1;
+	}
+	if ($limite > 100) {
+		$limite = 100;
+	}
 }
 
 # entity

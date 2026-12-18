@@ -2,6 +2,8 @@
 
 
 Session::checkLoginUser();
+Session::checkRight("profile", READ);
+include_once "../inc/functions.php";
 
 global $DB;
     switch (date("m")) {
@@ -66,8 +68,12 @@ global $DB;
 
 if(!empty($_POST['submit']))
 {
-	$data_ini =  $_POST['date1'];
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-01-01"),
+		date("Y-m-d")
+	);
 }
 
 else {

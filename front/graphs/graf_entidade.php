@@ -2,6 +2,7 @@
 
 
 Session::checkLoginUser();
+include_once "../inc/functions.php";
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -64,8 +65,12 @@ global $DB;
 
 if(!empty($_POST['submit']))
 {
-	$data_ini =  $_POST['date1'];
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-01-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -75,11 +80,11 @@ else {
 
 
 if(!isset($_POST["sel_ent"])) {
-	$id_ent = $_GET["sel_ent"];
+	$id_ent = isset($_GET["sel_ent"]) ? (int) $_GET["sel_ent"] : 0;
 }
 
 else {
-	$id_ent = $_POST["sel_ent"];
+	$id_ent = (int) $_POST["sel_ent"];
 }
 
 $ano = date("Y");
@@ -241,7 +246,7 @@ $selected = $id_ent;
 			}
 
 
-			if($id_ent == " ") {
+			if($id_ent <= 0) {
 				echo '<script language="javascript"> alert(" ' . __('Select a entity','dashboard') . ' "); </script>';
 				echo '<script language="javascript"> location.href="graf_entidade.php"; </script>';
 			}

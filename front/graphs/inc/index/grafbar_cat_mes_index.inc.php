@@ -1,10 +1,16 @@
 
 <?php
 
+require_once __DIR__ . '/../../../inc/functions.php';
+
 if(!empty($_POST['submit']))
-{	
-	$data_ini =  $_POST['date1'];	
-	$data_fin = $_POST['date2'];
+{
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-01-01"),
+		date("Y-m-d")
+	);
 }
 
 else {

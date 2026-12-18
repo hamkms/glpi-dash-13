@@ -2,6 +2,7 @@
 
 
 Session::checkLoginUser();
+include_once "../inc/functions.php";
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -59,9 +60,13 @@ switch (date("m")) {
 global $DB;
 
 if(!empty($_POST['submit']))
-{	
-	$data_ini =  $_POST['date1'];	
-	$data_fin = $_POST['date2'];
+{
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -71,11 +76,11 @@ else {
 
 //group
 if(!isset($_POST["sel_type"])) {
-	$id_tip = $_GET["sel_type"];	
+	$id_tip = isset($_GET["sel_type"]) ? (int) $_GET["sel_type"] : 0;
 }
 
 else {
-	$id_tip = $_POST["sel_type"];
+	$id_tip = (int) $_POST["sel_type"];
 }
 
 $ano = date("Y");
@@ -228,27 +233,35 @@ else { $con = ''; }
 if($con == "1") {
 	
 if(!isset($_POST["sel_type"])) {
-	$id_tip = $_GET["sel_type"];	
+	$id_tip = isset($_GET["sel_type"]) ? (int) $_GET["sel_type"] : 0;
 }
 
 else {
-	$id_tip = $_POST["sel_type"];
+	$id_tip = (int) $_POST["sel_type"];
 }	
 
-if($id_tip == "0") {
+if($id_tip <= 0) {
 	echo '<script language="javascript"> alert(" ' . __('Select a type','dashboard') . ' "); </script>';
 	echo '<script language="javascript"> location.href="graf_tipo.php"; </script>';
 }
 
 if(!isset($_POST['date1']))
 {	
-	$data_ini2 = $_GET['date1'];	
-	$data_fin2 = $_GET['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_GET['date1']) ? $_GET['date1'] : '',
+		isset($_GET['date2']) ? $_GET['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {	
-	$data_ini2 = $_POST['date1'];	
-	$data_fin2 = $_POST['date2'];	
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }  
 
 

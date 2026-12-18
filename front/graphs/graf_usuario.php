@@ -2,6 +2,7 @@
 
 
 Session::checkLoginUser();
+include_once "../inc/functions.php";
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -64,9 +65,13 @@ global $DB;
 global $DB;
 
 if(!empty($_POST['submit']))
-{	
-	$data_ini =  $_POST['date1'];	
-	$data_fin = $_POST['date2'];
+{
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -76,11 +81,11 @@ else {
 
 //tech
 if(!isset($_POST["sel_tec"])) {
-	$id_tec = $_REQUEST["tec"];	
+	$id_tec = isset($_REQUEST["tec"]) ? (int) $_REQUEST["tec"] : 0;
 }
 
 else {
-	$id_tec = $_POST["sel_tec"];
+	$id_tec = (int) $_POST["sel_tec"];
 }
 
 $ano = date("Y");

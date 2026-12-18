@@ -2,6 +2,7 @@
 
 
 Session::checkLoginUser();
+include_once "../inc/functions.php";
 Session::checkRight("profile", READ);
 
 $mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
@@ -46,8 +47,12 @@ $mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
 
 if(!empty($_POST['submit']))
 {
-	$data_ini =  $_POST['date1'];
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -131,9 +136,11 @@ $datahoje = date("Y-m-d");
 <div id="graf1" class="fluid">
 <?php
 
+$type = '';
+
 if(isset($_REQUEST['con']) && $_REQUEST['con'] == 1 ) {
 
-	if(isset($_REQUEST['sel_item']) && $_REQUEST['sel_item'] == '0' ) {
+	if(!isset($_REQUEST['sel_item']) || $_REQUEST['sel_item'] == '0' ) {
 		//$type = $_REQUEST['itemtype'];
 		echo '<script language="javascript"> alert(" ' . __('Select a asset','dashboard') . ' "); </script>';
 
@@ -155,7 +162,9 @@ if(isset($_REQUEST['con']) && $_REQUEST['con'] == 1 ) {
 }
 
 
-include ("./inc/grafbar_ativo_mes.inc.php");
+if ($type !== '') {
+	include ("./inc/grafbar_ativo_mes.inc.php");
+}
 
 }
 ?>

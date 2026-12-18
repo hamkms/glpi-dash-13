@@ -2,6 +2,7 @@
 
 
 Session::checkLoginUser();
+include_once "../inc/functions.php";
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -61,8 +62,12 @@ global $DB;
 
 if(!empty($_POST['submit']))
 {
-	$data_ini =  $_POST['date1'];
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -76,11 +81,11 @@ $datahoje = date("Y-m-d");
 
 //cat
 if(!isset($_POST["sel_cat"])) {
-	$id_cat = $_GET["sel_cat"];
+	$id_cat = isset($_GET["sel_cat"]) ? (int) $_GET["sel_cat"] : 0;
 }
 
 else {
-	$id_cat = $_POST["sel_cat"];
+	$id_cat = (int) $_POST["sel_cat"];
 }
 
 # sons categories
@@ -90,7 +95,7 @@ if(!isset($_POST["sons"])) {
 }
 
 else {
-	$sons_cat = $_POST["sons"];
+	$sons_cat = (int) $_POST["sons"];
 }
 
 
@@ -262,7 +267,7 @@ if($con == "1") {
 			$data_fin2 = $_POST['date2'];
 		}
 		
-		if($id_cat == "") {
+		if($id_cat <= 0) {
 			echo '<script language="javascript"> alert(" ' . __('Select a category','dashboard') . ' "); </script>';
 			echo '<script language="javascript"> location.href="graf_categoria.php"; </script>';
 		}
@@ -277,11 +282,11 @@ if($con == "1") {
 		
 		# sons categories
 		if(!isset($_POST["sons"])) {
-			$sons_cat = $_REQUEST["sons"];
+			$sons_cat = isset($_REQUEST["sons"]) ? (int) $_REQUEST["sons"] : 0;
 		}
 
 		else {
-			$sons_cat = $_POST["sons"];
+			$sons_cat = (int) $_POST["sons"];
 		}
 		
 		// nome da categoria
