@@ -16,3 +16,29 @@
 6. Remove the include and library only after all five templates pass, then repeat the full regression checklist and PHP/CI checks.
 
 **Owner validation required:** a maintainer with an authenticated GLPI staging session must perform the interactive checks before removal.
+
+## Complete multimedia audit follow-up
+
+**Status:** Deferred; candidate assets are intentionally retained pending confirmation.
+
+The first multimedia audit was based mainly on exact filename searches and misclassified several resources used through CSS, theme selectors, dynamic paths, or third-party map code. Before removing any further media, verify the following on staging and update the audit inventory:
+
+- `front/img/blank1.gif`, `close.png`, `down1.png`, `down2.png`, `downa.png`, `reset.png`, `up1.png`, `user.png`, `user1.png`, `s.png`, `s0.png` through `s5.png`, `star.png`, `star-d.png`, and `table-img.png`: search all PHP/JS/CSS/HTML plus runtime-generated markup and check their historical/theme-specific role. These were retained during the first safe cleanup.
+- `front/map/images/0.png`, `1.png`, `2.png`, `3.png`, `green1.png`, `green-marker.png`, `red1.png`, `red-marker.png`, and `front/map/css/images/green1.png`/`red1.png`: inspect both map pages, Leaflet plugins, marker-cluster CSS, and browser Network requests with normal and clustered maps.
+- `front/fonts/fontawesome-webfont.svg`, `glyphicons-halflings-regular.svg`, `FontAwesome.otf`, and `front/fonts/josefinsans-regular.eot`: these are font fallbacks; compare supported browser/font formats and inspect failed font requests before removal.
+- `front/img/lens.png`, `skin-nav-bullets.png`, `ico-gallery-trash.png`, `select-bg.png`, and `front/img/jquery-ui/slider-handler.png`/`slider-handler2.png`: CSS references exist but the files are missing. Decide whether to restore the assets or intentionally remove/replace the CSS rules, then verify the affected search, theme navigation, gallery, and slider controls.
+- `front/img/logo_big.png` in PDF reports resolves to the GLPI installation's `pics/` directory, not this plugin's `front/img`; verify on GLPI before changing the fallback.
+- `front/img/green1.png` and `red1.png` plus `front/map/css/images/green1.png` and `red1.png`: inspect the custom Leaflet beautify-marker plugin/default icon lookup and check for 404s in authenticated map pages before removal.
+- `front/img/s.png` and `s0.png` through `s5.png`: filenames may be generated dynamically by legacy status/score code; confirm every historical report and notification path before removal.
+
+Do not delete this list mechanically. The audit must account for exact relative paths, CSS URLs, runtime-generated filenames, library defaults, and GLPI-provided files.
+
+## Broken legacy image references
+
+**Status:** Deferred; references are present but target assets are missing.
+
+- `front/css/elements.css` references `front/img/select-bg.png`, `front/img/jquery-ui/slider-handler.png`, and `front/img/jquery-ui/slider-handler2.png`.
+- `front/css/layout.css` references `front/img/lens.png` and `front/img/skin-nav-bullets.png`.
+- `front/css/icons.css` references `front/img/ico-gallery-trash.png`.
+
+Decide whether to restore compatible assets or remove/replace the obsolete CSS rules. Verify selects, sliders, search input, theme navigation, and gallery delete controls in the affected legacy skins before closing this task.
