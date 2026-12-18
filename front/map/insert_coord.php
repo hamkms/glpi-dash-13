@@ -4,35 +4,64 @@
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-$ent_id =	$_POST["id"];
+$ent_id = isset($_POST["id"]) ? (int) $_POST["id"] : 0;
+
+if ($ent_id <= 0) {
+    http_response_code(400);
+    echo htmlescape(__('Invalid entity ID.'));
+    exit;
+}
+
+if (!Entity::getFromDB($ent_id)) {
+    http_response_code(404);
+    echo htmlescape(__('Entity not found.'));
+    exit;
+}
+
+if (!Session::haveRight(Entity::$rightname, UPDATE)) {
+    http_response_code(403);
+    echo htmlescape(__('You do not have permission to modify this entity.'));
+    exit;
+}
 
 if(isset($_POST["lng"]) && isset($_POST["lat"])) {
 
-	$lng = 	$_POST["lng"]; 
-	$lat =	$_POST["lat"];
-		
-	$query = "SELECT name FROM glpi_entities WHERE id = ".$ent_id;
-	$result = $DB->doQuery($query) or die ("error insert");
-	
-	$location = $DB->result($result,0,'name');
-	
+	$lng = isset($_POST["lng"]) ? (float) $_POST["lng"] : null;
+	$lat = isset($_POST["lat"]) ? (float) $_POST["lat"] : null;
+
+	if ($lng === null || $lat === null || $lng < -180 || $lng > 180 || $lat < -90 || $lat > 90) {
+	    http_response_code(400);
+	    echo htmlescape(__('Invalid coordinates.'));
+	    exit;
+	}
+
+	$entity = new Entity();
+	if (!$entity->getFromDB($ent_id)) {
+	    http_response_code(404);
+	    echo htmlescape(__('Entity not found.'));
+	    exit;
+	}
+	$location = $entity->fields['name'];
+
 	$insert = "
-		INSERT INTO glpi_plugin_dashboard_map (entities_id, location, lat, lng) 
-		VALUES ('$ent_id', '$location', '$lat', '$lng') 
-		ON DUPLICATE KEY UPDATE lat='$lat', lng='$lng'";			 
-	
+		INSERT INTO glpi_plugin_dashboard_map (entities_id, location, lat, lng)
+		VALUES ('$ent_id', '" . $DB->escape($location) . "', '$lat', '$lng')
+		ON DUPLICATE KEY UPDATE lat='$lat', lng='$lng'";
+
 	$DB->doQuery($insert) or die ("error inserting coordinates");
-	
-	echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=".$CFG_GLPI['root_doc']."/front/entity.form.php?id=".$ent_id."'>";
+
+	header('Location: ' . $CFG_GLPI['root_doc'] . '/front/entity.form.php?id=' . $ent_id);
+	exit;
 }
 
 if($_POST["lng"] == "" && $_POST["lat"] == "") {
-	
-	$query = "DELETE FROM glpi_plugin_dashboard_map WHERE entities_id = ".$_POST["id"];
+
+	$query = "DELETE FROM glpi_plugin_dashboard_map WHERE entities_id = " . $ent_id;
 	$DB->doQuery($query) or die ("error removing coordinates");
-	
-	echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=".$CFG_GLPI['root_doc']."/front/entity.form.php?id=".$ent_id."'>";	
-}			
+
+	header('Location: ' . $CFG_GLPI['root_doc'] . '/front/entity.form.php?id=' . $ent_id);
+	exit;
+}
 
 ?>
 

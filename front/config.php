@@ -5,6 +5,9 @@ global $DB;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
+
+$can_edit = Session::haveRight(Config::$rightname, UPDATE);
+
 ?>        
 
 <!DOCTYPE html>
@@ -190,35 +193,33 @@ function chart(theme) {
 				echo "</td>\n";		
 			echo "</tr>\n";
 
-				   if(isset($_REQUEST['conf']) && $_REQUEST['conf'] == 1 ) {					         					
-								
-							$ents_sel = $_REQUEST['sel_ent'];	
-								
-							if(in_array(-1, $ents_sel)) {	
+				   if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
 
-								//$entities = Profile_User::getUserEntities($_SESSION['glpiID'], true);
-								//$entities = $_SESSION['glpiactiveentities'];
-								$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);	
-								$ent = implode(",",$entities);												
-								
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id) VALUES ('entity', '".$ent."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$ent."' ";																
-								$result = $DB->doQuery($query);	
-								
-								//reload page
-								echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";	
+							$ents_sel = isset($_POST['sel_ent']) && is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : [];
+
+							if(in_array(-1, $ents_sel)) {
+
+								$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);
+								$ent = implode(",",array_map('intval', $entities));
+
+								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id) VALUES ('entity', '".$DB->escape($ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($ent)."' ";
+								$result = $DB->doQuery($query);
+
+								header('Location: config.php');
+								exit;
 							}
 							else {
-																					
-								$ent = implode(',',$ents_sel);												
-								
+
+								$ent = implode(',', $ents_sel);
+
 								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('entity', '".$ent."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$ent."' ";																
-								$result = $DB->doQuery($query);	
-								
-								//reload page
-								echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";																						
-							}												
-					}												    
+										  VALUES ('entity', '".$DB->escape($ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($ent)."' ";
+								$result = $DB->doQuery($query);
+
+								header('Location: config.php');
+								exit;
+							}
+						}
 			
 					// years in index
 					$sql_y = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'num_years' AND users_id = ".$_SESSION['glpiID']."";
@@ -243,72 +244,103 @@ function chart(theme) {
 						
 					$count_y = count($arr_years);
 					            
-							      if(isset($_REQUEST['conf']) && $_REQUEST['conf'] == 1 ) {	
-							            	
-										if(isset($_REQUEST['num'])) {				
-												$num = $_REQUEST['num'];																								
+							      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+
+										if(isset($_POST['num'])) {
+												$num = (int) $_POST['num'];
+												if ($num < 1 || $num > 100) {
+												    http_response_code(400);
+												    echo htmlescape(__('Invalid number of years.'));
+												    exit;
+												}
 												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-															  VALUES ('num_years', '".$num."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$num."' ";																
-												$result = $DB->doQuery($query);	
-												
-												//reload page
-												echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";													
-										}								
-									}		
+															  VALUES ('num_years', '".$num."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$num."' ";
+												$result = $DB->doQuery($query);
+
+												header('Location: config.php');
+												exit;
+											}
+									}
 									
-									// color theme  	
-										if(isset($_REQUEST['theme'])) {	
-													
-												$skin = $_REQUEST['theme'];																									
+									// color theme
+										if(isset($_POST['theme']) && $can_edit ) {
+
+												$skin = $_POST['theme'];
+												$allowed_skins = ['default', 'material', 'glpi', 'graphite', 'nature', 'dark', 'trans'];
+												if (!in_array($skin, $allowed_skins)) {
+												    http_response_code(400);
+												    echo htmlescape(__('Invalid theme.'));
+												    exit;
+												}
 												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-															  VALUES ('theme', '".$skin."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$skin."' ";																
-												$result = $DB->doQuery($query);	
-												
+															  VALUES ('theme', '".$DB->escape($skin)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($skin)."' ";
+												$result = $DB->doQuery($query);
+
 												$_SESSION['theme'] = $skin;
 												$_SESSION['style'] = $skin;
-												
-												//reload page
-												echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";
-																																													
-										}	
-										
-										// backgrounds  	
-										if(isset($_REQUEST['back'])) {				
-										
-												$back = $_REQUEST['back'];																									
-												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-															  VALUES ('back', '".$back."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$back."' ";																
-												$result = $DB->doQuery($query);	
-												
-												$_SESSION['back'] = $back;																																													
+
+												header('Location: config.php');
+												exit;
+
 										}
 										
-									// chats colors  	
-										if(isset($_REQUEST['colors'])) {				
+										// backgrounds
+										if(isset($_POST['back']) && $can_edit ) {
+
+												$back = $_POST['back'];
+												$allowed_backs = ['default', 'pattern1', 'pattern2', 'pattern3'];
+												if (!in_array($back, $allowed_backs)) {
+												    http_response_code(400);
+												    echo htmlescape(__('Invalid background.'));
+												    exit;
+												}
+												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+															  VALUES ('back', '".$DB->escape($back)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($back)."' ";
+												$result = $DB->doQuery($query);
+
+												$_SESSION['back'] = $back;
+
+										}
 										
-												$colors = $_REQUEST['colors'];																									
-												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id) 
-															VALUES ('charts_colors', '".$colors."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$colors."' ";																
-												$result = $DB->doQuery($query);	
-												
+									// chats colors
+										if(isset($_POST['colors']) && $can_edit ) {
+
+												$colors = $_POST['colors'];
+												$allowed_colors = ['default', 'dark-unica', 'grid-light', 'grid-night', 'sand-signika', 'gray'];
+												if (!in_array($colors, $allowed_colors)) {
+												    http_response_code(400);
+												    echo htmlescape(__('Invalid chart colors.'));
+												    exit;
+												}
+												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+															VALUES ('charts_colors', '".$DB->escape($colors)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($colors)."' ";
+												$result = $DB->doQuery($query);
+
 												$_SESSION['charts_colors'] = $colors;
-												
-												//reload page
-												echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";																																													
-										}		
+
+												header('Location: config.php');
+												exit;
+
+										}
 										
-									// metricas			
-									if(isset($_REQUEST['met']))  {	      	
-										
-											$metric = $_REQUEST['metric'];																							
+									// metricas
+									if(isset($_POST['met']) && $can_edit ) {
+
+											$metric = isset($_POST['metric']) ? $_POST['metric'] : '';
+											$allowed_metrics = ['tickets', 'assets', 'users', 'time'];
+											if (!in_array($metric, $allowed_metrics)) {
+											    http_response_code(400);
+											    echo htmlescape(__('Invalid metric.'));
+											    exit;
+											}
 											$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-														  VALUES ('metric', '".$metric."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$metric."' ";																
-											$result = $DB->doQuery($query);	
-											
-											//reload page
-											echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>";		
-																																														
-										}			
+														  VALUES ('metric', '".$DB->escape($metric)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($metric)."' ";
+											$result = $DB->doQuery($query);
+
+											header('Location: config.php');
+											exit;
+
+										}
 			
 			//status for tickets page
 			$query_sta = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = ".$_SESSION['glpiID']."";
@@ -356,18 +388,19 @@ function chart(theme) {
 			echo "</tr>\n";
 			
 
-				if(isset($_REQUEST['status']) && $_REQUEST['status'] == 1 ) {	
-				         																												
-								$status = implode(',',$_REQUEST['sel_stat']);												
-								
+				if(isset($_POST['status']) && $_POST['status'] == 1 && $can_edit ) {
+
+								$status_arr = isset($_POST['sel_stat']) && is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : [];
+								$status = implode(',', $status_arr);
+
 								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-											  VALUES ('status', '".$status."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$status."' ";																
-								$result = $DB->doQuery($query);	
-								
-								//reload page
-								echo "<meta HTTP-EQUIV='refresh' CONTENT='0;URL=config.php'>\n";																						
-											
-					}										
+										  VALUES ('status', '".$DB->escape($status)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($status)."' ";
+								$result = $DB->doQuery($query);
+
+								header('Location: config.php');
+								exit;
+
+					}
 																							 
 					                               
 		echo "<tr>\n";
