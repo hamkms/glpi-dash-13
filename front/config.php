@@ -733,24 +733,6 @@ function chart(theme) {
 			
 
 					
-			/*		
-			//file upload				
-			echo "<tr>\n";
-			echo "<td>\n";
-			echo '
-			<form action="upload.php" method="post" enctype="multipart/form-data">
-   		 Select sound to upload:
-    		<input type="file" name="fileToUpload" id="fileToUpload">
-    		<button class="btn btn-primary btn-sm" type="submit">Upload File</button>';
-    		
-    		//<input type="submit" value="Upload File" name="submit"> ';
-    		
-			Html::closeForm();	
-			
-			
-			echo "</td>\n";
-			echo "</tr>\n";				
-			*/						
 			echo "</table>";
 			//end table configs
 												 
