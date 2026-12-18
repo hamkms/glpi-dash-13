@@ -18,6 +18,8 @@ function xmlEscape($string) {
 
 	$itemtype = $_REQUEST['sel_item']; 
 	
+	$type = '';
+
     switch ($itemtype) {
 	    case "1": $type = 'glpi_computers'; break;
 	    case "2": $type = 'glpi_monitors'; break;
@@ -28,6 +30,7 @@ function xmlEscape($string) {
 	    case "7": $type = 'glpi_phones'; break;
     }
 
+	if ($type !== '') {
 	$sql = "SELECT id, name 
 			  FROM glpi_manufacturers
 			  WHERE id IN (SELECT DISTINCT `manufacturers_id` FROM ".$type." )
@@ -38,6 +41,7 @@ function xmlEscape($string) {
 	 while ($row = $DB->fetchAssoc($res)) {
 		echo "<nome id='".$row['id']."'>".xmlEscape($row['name'])."</nome>";    
     }	  
+	}
 
 ?>
 </manufac>

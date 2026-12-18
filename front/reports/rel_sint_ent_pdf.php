@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_REQUEST['submit']))
 {
-    $data_ini =  $_REQUEST['date1'];
-    $data_fin = $_REQUEST['date2'];
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+        isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+        date("Y-m-01"),
+        date("Y-m-d")
+    );
 }
 
 else {
@@ -19,11 +23,11 @@ else {
     }
 
 if(!isset($_REQUEST["sel_date"])) {
-	$id_date = $_REQUEST["date"];
+	$id_date = (int) $_REQUEST["date"];
 }
 
 else {
-	$id_date = $_REQUEST["sel_date"];
+	$id_date = (int) $_REQUEST["sel_date"];
 }
 
 ?>
@@ -62,13 +66,21 @@ else {
 		
 		if(!isset($_REQUEST['date1']))
 		{
-		    $data_ini2 = $_REQUEST['date1'];
-		    $data_fin2 = $_REQUEST['date2'];
+		    list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			    isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+			    isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+			    $data_ini,
+			    $data_fin
+		    );
 		}
 		
 		else {
-		    $data_ini2 = $_REQUEST['date1'];
-		    $data_fin2 = $_REQUEST['date2'];
+		    list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			    isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+			    isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+			    $data_ini,
+			    $data_fin
+		    );
 		}
 		
 		if($data_ini2 == $data_fin2) {
@@ -87,7 +99,7 @@ else {
 		}
 		
 		else {
-		    $sel_date = $_REQUEST["sel_date"];
+		    $sel_date = $datas2;
 		}
 		
 		switch($post_date) {
@@ -117,7 +129,7 @@ else {
 		
 		
 		//selected entity	
-		$id_ent = $_REQUEST["sel_ent"];
+		$id_ent = (int) $_REQUEST["sel_ent"];
 		$entidade = "AND glpi_tickets.entities_id = ".$id_ent."";
 		
 		//entity name

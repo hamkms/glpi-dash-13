@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_REQUEST['date1']))
 {
-    $data_ini = $_REQUEST['date1'];
-    $data_fin = $_REQUEST['date2'];
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+        isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+        date("Y-01-01"),
+        date("Y-m-d")
+    );
 }
 
 else {
@@ -19,11 +23,11 @@ else {
 }
 
 if(!isset($_POST["sel_tec"])) {
-    $id_tec = $_GET["sel_tec"];
+    $id_tec = (int) $_GET["sel_tec"];
 }
 
 else {
-    $id_tec = $_POST["sel_tec"];
+    $id_tec = (int) $_POST["sel_tec"];
 }
 
 ?>
@@ -223,21 +227,29 @@ if($con == "1") {
 	{
 	   //$data_ini = date("Y-01-01");
     	//$data_fin = date("Y-m-d");
-	   $data_ini2 = $_REQUEST['date1'];
-	   $data_fin2 = $_REQUEST['date2'];
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+			isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}
 	
 	else {
-	   $data_ini2 = $_REQUEST['date1'];
-	   $data_fin2 = $_REQUEST['date2'];
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+			isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}
 	
 	if(!isset($_POST["sel_tec"])) {
-		$id_tec = $_GET["sel_tec"];
+		$id_tec = (int) $_GET["sel_tec"];
 	}
 	
 	else {
-		$id_tec = $_POST["sel_tec"];
+		$id_tec = (int) $_POST["sel_tec"];
 	}
 	
 	if($id_tec == 0) {

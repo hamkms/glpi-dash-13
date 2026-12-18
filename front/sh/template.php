@@ -1,5 +1,6 @@
 <?php
 define('GLPI_ROOT', '../../..');
+	require_once __DIR__ . '/../inc/sanitize_dates.php';
 
 global $DB;
 
@@ -561,8 +562,12 @@ echo '<div class="progress" style="height: 5px;">
 
 if(!empty($_POST['submit']))
 {
-    $data_ini = $_POST['date1'];
-    $data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -571,11 +576,11 @@ else {
     }
 
 if(!isset($_POST["sel_tec"])) {
-    $id_tec = $_GET["tec"];
+    $id_tec = (int) $_GET["tec"];
 }
 
 else {
-    $id_tec = $_POST["sel_tec"];
+    $id_tec = (int) $_POST["sel_tec"];
 }
 
 
@@ -765,21 +770,29 @@ if($con == "1") {
 
 if(!isset($_POST['date1']))
 {
-    $data_ini2 = $_GET['date1'];
-    $data_fin2 = $_GET['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_GET['date1']) ? $_GET['date1'] : '',
+		isset($_GET['date2']) ? $_GET['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 else {
-    $data_ini2 = $_POST['date1'];
-    $data_fin2 = $_POST['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 if(!isset($_POST["sel_tec"])) {
-	$id_tec = $_GET["tec"];
+	$id_tec = (int) $_GET["tec"];
 }
 
 else {
-	$id_tec = $_POST["sel_tec"];
+	$id_tec = (int) $_POST["sel_tec"];
 }
 
 if($id_tec == 0) {

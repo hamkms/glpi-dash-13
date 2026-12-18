@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_POST['submit']))
 {
-	$data_ini =  $_POST['date1'];
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-m-01"),
+		date("Y-m-d")
+	);
 }
 
 else {
@@ -212,20 +216,32 @@ if($con == "1") {
 
 if(!isset($_POST['date1']))
 {
-	$data_ini2 = $_GET['date1'];
-	$data_fin2 = $_GET['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_GET['date1']) ? $_GET['date1'] : '',
+		isset($_GET['date2']) ? $_GET['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 else {
-	$data_ini2 = $_POST['date1'];
-	$data_fin2 = $_POST['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 if(!isset($_POST["sel_item"])) { $id_item = 0; }
-else { $id_item = $_REQUEST["sel_item"]; }
+else { $id_item = (int) $_REQUEST["sel_item"]; }
 
 if(isset($_POST['itemtype'])) {
-	$type = $_REQUEST['itemtype'];
+	$type = '';
+	$allowed_types = array('computer', 'monitor', 'software', 'networkequipment', 'peripheral', 'printer', 'phone');
+	if(in_array($_POST['itemtype'], $allowed_types, true)) {
+		$type = $_POST['itemtype'];
+	}
 }
 
 else {
@@ -246,7 +262,7 @@ $itemtype = $id_item;
 
 if(isset($_POST["sel_fab"]) && $_POST["sel_fab"] != '0') {
 
-	$id_fab1 = $_REQUEST["sel_fab"];
+	$id_fab1 = (int) $_REQUEST["sel_fab"];
 	$id_fab = "AND manufacturers_id = ".$id_fab1."";
 	$id_fabgt = "AND gt.manufacturers_id = ".$id_fab1."";
 	$id_fabw = "WHERE id = ".$id_fab1."";
@@ -262,9 +278,10 @@ else {
 
 if(isset($_REQUEST["sel_mod"]) && $_REQUEST["sel_mod"] != '0')
 	{
-		if($_REQUEST["sel_mod"] != '') {
-			 $id_mod = $_REQUEST["sel_mod"]; $model = "AND ".$type."models_id = ".$id_mod."";
+		if($_REQUEST["sel_mod"] != '' && $type !== '') {
+			 $id_mod = (int) $_REQUEST["sel_mod"]; $model = "AND ".$type."models_id = ".$id_mod."";
 		}
+		else { $id_mod = ''; $model = ''; }
 	}
 
 else { $id_mod = ''; $model = '';}

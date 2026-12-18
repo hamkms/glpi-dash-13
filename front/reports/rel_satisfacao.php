@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_POST['submit']))
 {
-    $data_ini =  $_POST['date1'];
-    $data_fin = $_POST['date2'];
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        isset($_POST['date1']) ? $_POST['date1'] : '',
+        isset($_POST['date2']) ? $_POST['date2'] : '',
+        date("Y-m-01"),
+        date("Y-m-d")
+    );
 }
 
 else {
@@ -19,11 +23,11 @@ else {
 }
 
 if(!isset($_POST["sel_ent"])) {
-	$id_ent = $_REQUEST["sel_ent"];	
+	$id_ent = (int) $_REQUEST["sel_ent"];
 }
 
 else {
-	$id_ent = $_POST["sel_ent"];
+	$id_ent = (int) $_POST["sel_ent"];
 }
 
 ?>
@@ -198,13 +202,21 @@ else {
 	
 	if(!isset($_POST['date1']))
 	{
-		$data_ini2 = $_GET['date1'];
-		$data_fin2 = $_GET['date2'];
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_GET['date1']) ? $_GET['date1'] : '',
+			isset($_GET['date2']) ? $_GET['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}
 	
 	else {
-		$data_ini2 = $_POST['date1'];
-		$data_fin2 = $_POST['date2'];
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_POST['date1']) ? $_POST['date1'] : '',
+			isset($_POST['date2']) ? $_POST['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}
 		
 		
@@ -222,7 +234,7 @@ else {
 	}
 	
 	else { 
-		$id_ent = $_REQUEST["sel_ent"]; 
+		$id_ent = (int) $_REQUEST["sel_ent"];
 		$entidade = "AND glpi_tickets.entities_id IN (".$id_ent.") ";
 	}
 	

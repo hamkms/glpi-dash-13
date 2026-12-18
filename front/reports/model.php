@@ -16,10 +16,12 @@ function xmlEscape($string) {
     return str_replace(array('&', '<', '>', '\'', '"'), array('&amp;', '&lt;', '&gt;', '&apos;', '&quot;'), $string);
 }
 
-	$manufac = $_REQUEST['sel_fab']; 
+	$manufac = (int) $_REQUEST['sel_fab'];
 	
 	$itemtype = $_REQUEST['sel_item'];
 	
+	$type = '';
+
     switch ($itemtype) {
 	    case "1": $type = 'computer'; break;
 	    case "2": $type = 'monitor'; break;
@@ -30,6 +32,7 @@ function xmlEscape($string) {
 	    case "7": $type = 'phone'; break;
     }	
 
+	if ($type !== '') {
 if($type != 'software') {	
 
 	$sql = "SELECT id, name
@@ -60,6 +63,7 @@ else {
 		echo "<nome id='".$row['id']."'>" . xmlEscape($row['name']) . "</nome>";    
     }			
 }	
+	}
 
 ?>
 </model>

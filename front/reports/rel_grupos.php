@@ -8,8 +8,12 @@ Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
 if(!empty($_REQUEST['submit'])) {
-   $data_ini =  $_REQUEST['date1'];
-   $data_fin = $_REQUEST['date2'];   	
+   list($data_ini, $data_fin) = dashboard_sanitize_dates(
+      isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+      isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+      date("Y-01-01"),
+      date("Y-m-d")
+   );
 }
 
 else {
@@ -175,8 +179,12 @@ if(isset($_GET['con'])) {
 		}
 		
 		else {	
-			$data_ini2 = $_REQUEST['date1'];	
-			$data_fin2 = $_REQUEST['date2'];	
+			list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+				isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+				isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+				$data_ini,
+				$data_fin
+			);
 		}  
 		
 		if($data_ini2 == $data_fin2) {

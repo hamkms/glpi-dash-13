@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_POST['submit']))
 {
-    $data_ini = $_POST['date1'];
-    $data_fin = $_POST['date2'];
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        isset($_POST['date1']) ? $_POST['date1'] : '',
+        isset($_POST['date2']) ? $_POST['date2'] : '',
+        date("Y-m-01"),
+        date("Y-m-d")
+    );
 }
 
 else {
@@ -19,11 +23,11 @@ else {
 }
 
 if(!isset($_POST["sel_sla"])) {
-	$id_sla = $_GET["sel_sla"];
+	$id_sla = (int) $_GET["sel_sla"];
 }
 
 else {
-	$id_sla = $_POST["sel_sla"];
+	$id_sla = (int) $_POST["sel_sla"];
 }
 
 
@@ -210,21 +214,29 @@ if($con == "1") {
 
 if(!isset($_POST['date1']))
 {
-	$data_ini2 = $_GET['date1'];
-	$data_fin2 = $_GET['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_GET['date1']) ? $_GET['date1'] : '',
+		isset($_GET['date2']) ? $_GET['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 else {
-	$data_ini2 = $_POST['date1'];
-	$data_fin2 = $_POST['date2'];
+	list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		$data_ini,
+		$data_fin
+	);
 }
 
 if(!isset($_POST["sel_sla"])) {
-	$id_sla = $_GET["sel_sla"];
+	$id_sla = (int) $_GET["sel_sla"];
 }
 
 else {
-	$id_sla = $_POST["sel_sla"];
+	$id_sla = (int) $_POST["sel_sla"];
 }
 
 if($id_sla == "" || $id_sla == 0) {

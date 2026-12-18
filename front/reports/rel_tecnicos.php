@@ -3,6 +3,8 @@
 
 global $DB, $con;
 
+require_once __DIR__ . '/../inc/sanitize_dates.php';
+
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
@@ -53,9 +55,13 @@ function margins() {
 
 //if(!empty($_POST['submit'])){
 if(!empty($_REQUEST['date1'])) {	
-  	$data_ini = $_REQUEST['date1'];
-  	$data_fin = $_REQUEST['date2'];
-  	$sel_group = $_REQUEST['sel_group'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+		isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+		date("Y-01-01"),
+		date("Y-m-d")
+	);
+	$sel_group = (int) $_REQUEST['sel_group'];
 }
 
 else {
@@ -257,10 +263,14 @@ if(isset($_GET['con'])) {
 	}
 
 	else {
-			$data_ini2 = $_REQUEST['date1'];
-	    	$data_fin2 = $_REQUEST['date2'];
+			list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+				isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+				isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+				$data_ini,
+				$data_fin
+			);
 	    	//$sel_group = $_REQUEST['sel_group'];
-	    	$id_techs  = $_REQUEST["sel_group"];
+		$id_techs  = (int) $_REQUEST["sel_group"];
 
 	    if($id_techs > 0) {
 		 	$grupo_tec = "AND glpi_groups_users.users_id = glpi_tickets_users.users_id" ;

@@ -3,13 +3,19 @@
 
 global $DB;
 
+require_once __DIR__ . '/../inc/sanitize_dates.php';
+
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
 if(!empty($_POST['submit']))
 {	
-	$data_ini =  $_POST['date1'];	
-	$data_fin = $_POST['date2'];
+	list($data_ini, $data_fin) = dashboard_sanitize_dates(
+		isset($_POST['date1']) ? $_POST['date1'] : '',
+		isset($_POST['date2']) ? $_POST['date2'] : '',
+		date("Y-01-01"),
+		date("Y-m-d")
+	);
 }
 
 else {	
@@ -23,7 +29,7 @@ if(!isset($_POST["sel_ent"])) {
 }
 
 else {
-	$id_ent = $_POST["sel_ent"];
+	$id_ent = (int) $_POST["sel_ent"];
 }
 
 function conv_data($data) {
@@ -226,23 +232,23 @@ function dropdown( $name, array $options, $selected=null )
 					$id_sta = "AND glpi_tickets.status NOT IN ('5','6')"; 
 				}
 				else {
-					$id_sta = "AND glpi_tickets.status = ".$_REQUEST["sel_sta"] ;
+					$id_sta = "AND glpi_tickets.status = ".(int) $_REQUEST["sel_sta"] ;
 				}
 			}
 			else { $id_sta = ''; }
 			
 			//AND glpi_tickets.status LIKE '%".$id_sta."'
 			
-			if(isset($_REQUEST["sel_req"]) && $_REQUEST["sel_req"] != '0') { $id_req = $_REQUEST["sel_req"]; }
+			if(isset($_REQUEST["sel_req"]) && $_REQUEST["sel_req"] != '0') { $id_req = (int) $_REQUEST["sel_req"]; }
 			else { $id_req = ''; }
 			
-			if(isset($_REQUEST["sel_pri"]) && $_REQUEST["sel_pri"] != '0') { $id_pri = $_REQUEST["sel_pri"]; }
+			if(isset($_REQUEST["sel_pri"]) && $_REQUEST["sel_pri"] != '0') { $id_pri = (int) $_REQUEST["sel_pri"]; }
 			else { $id_pri = ''; }
 			
-			if(isset($_REQUEST["sel_cat"]) && $_REQUEST["sel_cat"] != '0') { $id_cat = $_REQUEST["sel_cat"]; }
+			if(isset($_REQUEST["sel_cat"]) && $_REQUEST["sel_cat"] != '0') { $id_cat = (int) $_REQUEST["sel_cat"]; }
 			else { $id_cat = ''; }
 			
-			if(isset($_REQUEST["sel_tip"]) && $_REQUEST["sel_tip"] != '0') { $id_tip = $_REQUEST["sel_tip"]; }
+			if(isset($_REQUEST["sel_tip"]) && $_REQUEST["sel_tip"] != '0') { $id_tip = (int) $_REQUEST["sel_tip"]; }
 			else { $id_tip = ''; }
 			
 			if(isset($_REQUEST["sel_due"]) && $_REQUEST["sel_due"] != '0') {
@@ -449,13 +455,21 @@ if($con == "1") {
 
 	if(!isset($_POST['date1']))
 	{	
-		$data_ini2 = $_GET['date1'];	
-		$data_fin2 = $_GET['date2'];
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_GET['date1']) ? $_GET['date1'] : '',
+			isset($_GET['date2']) ? $_GET['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}
 	
 	else {	
-		$data_ini2 = $_POST['date1'];	
-		$data_fin2 = $_POST['date2'];	
+		list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+			isset($_POST['date1']) ? $_POST['date1'] : '',
+			isset($_POST['date2']) ? $_POST['date2'] : '',
+			$data_ini,
+			$data_fin
+		);
 	}  
 	
 	//entity
@@ -466,7 +480,7 @@ if($con == "1") {
 	}
 	
 	else { 
-		$id_ent = $_REQUEST["sel_ent"]; 
+		$id_ent = (int) $_REQUEST["sel_ent"];
 		$entidade = "AND glpi_tickets.entities_id = ".$id_ent." ";
 	}
 	
@@ -852,4 +866,6 @@ else {
 
 </body> 
 </html>
+
+tml>
 

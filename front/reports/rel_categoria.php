@@ -9,8 +9,12 @@ Session::checkRight("profile", READ);
 
 if(!empty($_POST['submit']))
 {
-    $data_ini = $_REQUEST['date1'];
-    $data_fin = $_REQUEST['date2'];
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+        isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+        date("Y-m-01"),
+        date("Y-m-d")
+    );
 }
 
 else {
@@ -20,11 +24,11 @@ else {
 
 # categories
 if(!isset($_POST["sel_cat"])) {
-	$id_cat = $_GET["sel_cat"];
+	$id_cat = (int) $_GET["sel_cat"];
 }
 
 else {
-	$id_cat = $_POST["sel_cat"];
+	$id_cat = (int) $_POST["sel_cat"];
 }
 
 # sons categories
@@ -33,7 +37,7 @@ if(!isset($_POST["sons"])) {
 }
 
 else {
-	$sons_cat = $_POST["sons"];
+	$sons_cat = (int) $_POST["sons"];
 }
 
 # entity
@@ -57,8 +61,8 @@ if($sel_ent == '' || $sel_ent == -1) {
 }
 
 else {
-	$sel_ent = $_REQUEST['sel_ent'];
-	$id_ent = $_REQUEST['sel_ent'];
+	$sel_ent = (int) $_REQUEST['sel_ent'];
+	$id_ent = (int) $_REQUEST['sel_ent'];
 	$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.") ";
 	$entidade_c = "AND entities_id IN (".$sel_ent.") ";
 	$entidade_cw = "WHERE (entities_id IN (".$sel_ent.") OR is_recursive = 1)";
@@ -216,31 +220,39 @@ else {
 
 			if(!isset($_POST['date1']))
 			{
-				$data_ini2 = $_REQUEST['date1'];
-				$data_fin2 = $_REQUEST['date2'];
+				list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+					isset($_REQUEST['date1']) ? $_REQUEST['date1'] : '',
+					isset($_REQUEST['date2']) ? $_REQUEST['date2'] : '',
+					$data_ini,
+					$data_fin
+				);
 			}
 
 			else {
-				$data_ini2 = $_POST['date1'];
-				$data_fin2 = $_POST['date2'];
+				list($data_ini2, $data_fin2) = dashboard_sanitize_dates(
+					isset($_POST['date1']) ? $_POST['date1'] : '',
+					isset($_POST['date2']) ? $_POST['date2'] : '',
+					$data_ini,
+					$data_fin
+				);
 			}
 
 			# categories
 			if(!isset($_POST["sel_cat"])) {
-				$id_cat = $_REQUEST["cat"];
+				$id_cat = (int) $_REQUEST["cat"];
 			}
 
 			else {
-				$id_cat = $_POST["sel_cat"];
+				$id_cat = (int) $_POST["sel_cat"];
 			}
 			
 			# sons categories
 			if(!isset($_POST["sons"])) {
-				$sons_cat = $_REQUEST["sons"];
+				$sons_cat = (int) $_REQUEST["sons"];
 			}
 
 			else {
-				$sons_cat = $_POST["sons"];
+				$sons_cat = (int) $_POST["sons"];
 			}
 						
 			#dates
