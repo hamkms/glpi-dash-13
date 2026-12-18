@@ -1,5 +1,11 @@
-dashboard-13 1.1.9
+dashboard-13 1.1.10
 ==================
+
+Release 1.1.10
+-------------
+- Security hardening: stricter authorization, CSRF-safe request methods, and validated inputs on write endpoints, ticket pages, graph filters, and report filters.
+- Removed unused Google Maps API key, file upload, and notification features.
+- Dashboard layout and style fixes for the My Dashboard tiles and metrics controls.
 
 Release 1.1.9
 -------------
