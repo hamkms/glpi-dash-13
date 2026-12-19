@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 global $DB;
 
@@ -31,7 +32,7 @@ $can_edit = Session::haveRight(Config::$rightname, UPDATE);
 <script src="./inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.$_SESSION['style'].'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
 <link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261215.3">
 <script src="./js/glpi12-bridge.js"></script>
 

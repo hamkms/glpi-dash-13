@@ -29,8 +29,8 @@ $mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
 <script src="../js/modules/exporting.js"></script>
 <script src="../js/bootstrap-datepicker.js"></script>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
-<?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
 </head>
 

@@ -4,6 +4,7 @@
 global $DB;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -139,7 +140,7 @@ function margins() {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
    
 </head>
 

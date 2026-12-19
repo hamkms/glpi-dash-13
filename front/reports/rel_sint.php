@@ -36,7 +36,7 @@ Session::checkRight("profile", READ);
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
 
 </head>
 

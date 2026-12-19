@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 define('GLPI_ROOT', '../../..');
 
@@ -26,7 +27,7 @@ Session::checkRight("profile", READ);
 <script src="./inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.$_SESSION['style'].'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
 
 <script type="text/javascript">
 function reload() {	

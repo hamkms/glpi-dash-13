@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/sanitize_dates.php';
+require_once __DIR__ . '/sanitize_settings.php';
 
 function conv_data($data) {
     if($data != "") {

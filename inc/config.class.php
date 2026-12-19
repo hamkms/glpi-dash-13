@@ -44,13 +44,15 @@ class PluginDashboardConfig extends CommonDBTM {
          return false;
       }
 
-      if(isset($_GET['id'])) {
-         $query_coo = "SELECT * FROM glpi_plugin_dashboard_map WHERE entities_id = ".$_GET['id'];
+      $ent_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+      if ($ent_id > 0) {
+         $query_coo = "SELECT * FROM glpi_plugin_dashboard_map WHERE entities_id = ".$ent_id;
          $result_coo = $DB->doQuery($query_coo) or die ("erro");
          $ent_info = $DB->fetchAssoc($result_coo);
 
-         $LNG = $ent_info['lng'];
-         $LAT = $ent_info['lat'];
+         $LNG = isset($ent_info['lng']) ? $ent_info['lng'] : '';
+         $LAT = isset($ent_info['lat']) ? $ent_info['lat'] : '';
       }
       else {
          $LNG = '';
@@ -74,17 +76,17 @@ class PluginDashboardConfig extends CommonDBTM {
 
       echo "<tr class='tab_bg_2'>";
       echo "<td>". __('Latitude') ."</td>";
-      echo "<td><input type='text' class='form-control' id='lat' name='lat' value=".$LAT."></td>";
+      echo "<td><input type='text' class='form-control' id='lat' name='lat' value='". htmlescape((string) $LAT) ."'></td>";
       echo "</tr>";
 
       echo "<tr class='tab_bg_2'>";
       echo "<td width='110px'>". __('Longitude') ."</td>";
-      echo "<td><input type='text' class='form-control' id='lng' name='lng' value=".$LNG."></td>";
+      echo "<td><input type='text' class='form-control' id='lng' name='lng' value='". htmlescape((string) $LNG) ."'></td>";
       echo "</tr>";
 
       echo "<tr class='tab_bg_2'><td>&nbsp;</td></tr>";
 
-      echo "<td><input type='hidden' id='id' name='id' value=".$_GET['id']."></td>";
+      echo "<td><input type='hidden' id='id' name='id' value='". htmlescape((string) $ent_id) ."'></td>";
 
       if ($canedit) {
          echo "<tr class='tab_bg_2'>";

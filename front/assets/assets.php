@@ -192,10 +192,12 @@ foreach($arr_assets as $asset) {
 <script src="../js/jquery.min.js" type="text/javascript"></script>
 <script>window.jQuery && (window.$ = window.jQuery);</script>
 <script src="../js/highcharts.js"></script>
-<?php if (basename((string) $_SESSION['charts_colors']) === 'default.js') { ?>
-<script src="../js/themes/default.js"></script>
-<?php } else { ?>
-<?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
+<?php $chartTheme = dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>
+<script src="../js/themes/<?php echo $chartTheme; ?>"></script>
+<?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$styleName.'">';  ?>
+<?php if ($styleName === 'default.css') { ?>
+<link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
 <script src="../js/glpi12-theme.js"></script>
 <script src="../js/modules/exporting.js"></script>
@@ -221,10 +223,6 @@ foreach($arr_assets as $asset) {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
-<?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
-<link rel="stylesheet" type="text/css" href="../css/style-default.css">
-<?php } ?>
 <link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.7">
 <script src="../js/glpi12-bridge.js"></script>
 <script src="../js/assets.js?v=20261216.4" defer></script>

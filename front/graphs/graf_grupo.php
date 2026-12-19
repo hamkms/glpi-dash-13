@@ -3,6 +3,7 @@
 
 Session::checkLoginUser();
 require_once __DIR__ . '/../inc/sanitize_dates.php';
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -50,8 +51,8 @@ global $DB;
 <script src="../js/bootstrap-datepicker.js"></script>    
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
-<?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
 </head>
 

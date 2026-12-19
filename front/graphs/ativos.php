@@ -33,8 +33,8 @@ $mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
 <link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
-<?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
 <style type="text/css">
 	#select2-chosen-1 { color: #555; }

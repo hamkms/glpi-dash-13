@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 if (!defined('GLPI_ROOT')) {
 	define('GLPI_ROOT', '../../../..');
@@ -33,7 +34,7 @@ Session::checkRight("profile", READ);
 
 <script src="../js/bootstrap.min.js" type="text/javascript" ></script>  
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
 <link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261215.3">
 <script src="../js/glpi12-bridge.js"></script>
 

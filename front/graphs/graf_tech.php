@@ -4,6 +4,7 @@
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 require_once __DIR__ . '/../inc/sanitize_dates.php';
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 global $DB;
     switch (date("m")) {
@@ -47,12 +48,12 @@ global $DB;
 
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">'; ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
 <link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.6">
-<?php echo '<script src="../js/themes/'.$_SESSION['charts_colors'].'"></script>'; ?>
+<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
  <!-- odometer -->
 <link href="../css/odometer.css" rel="stylesheet">

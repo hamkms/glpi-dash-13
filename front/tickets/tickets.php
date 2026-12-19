@@ -56,7 +56,7 @@ Session::checkRight("profile", READ);
 		    
 		</style>
 		
-		<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">'; ?>
+		<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
 		<style>.titulo_cham { text-shadow: none !important; }</style>
 		
 		<?php

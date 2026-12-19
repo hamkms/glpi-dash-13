@@ -4,6 +4,8 @@ global $CFG_GLPI;
 
 global $DB;
 
+require_once __DIR__ . '/inc/sanitize_settings.php';
+
 Session::checkLoginUser();
 
 $userID = $_SESSION['glpiID'];
@@ -56,6 +58,8 @@ if($theme == '' || substr($theme,0,5) == 'skin-' ) {
 	$theme = 'material.css';
 	$style = 'material.css';
 }
+$theme = dashboard_allowed_theme($theme);
+$style = dashboard_allowed_theme($style);
 $_SESSION['theme'] = $theme;
 $_SESSION['style'] = $theme;
 
@@ -68,6 +72,7 @@ $back = $DB->result($result_back,0,'value');
 if($back == '') {
 	$back = 'bg1.jpg';	
 }
+$back = dashboard_allowed_background($back);
 $_SESSION['back'] = $back;
 
 
@@ -79,6 +84,8 @@ $colors = $DB->result($result_colors,0,'value');
 if($colors == '') {
 	$colors = 'default.js';	
 }
+
+$colors = dashboard_allowed_chart_theme($colors);
 
 $_SESSION['charts_colors'] = $colors;
 

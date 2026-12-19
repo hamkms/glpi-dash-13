@@ -4,6 +4,7 @@
 global $DB, $con;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
+require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -144,7 +145,7 @@ else {
 	}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$_SESSION['style'].'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
 </head>
 
 <body style="background-color: #e5e5e5;" >
