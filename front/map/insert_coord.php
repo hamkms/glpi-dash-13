@@ -4,6 +4,9 @@
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
+global $DB;
+global $CFG_GLPI;
+
 $ent_id = isset($_POST["id"]) ? (int) $_POST["id"] : 0;
 
 if ($ent_id <= 0) {

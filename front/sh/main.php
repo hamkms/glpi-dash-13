@@ -2,6 +2,7 @@
 define('GLPI_ROOT', '../../..');
 
 global $DB;
+global $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -541,7 +542,7 @@ setTimeout(function(){
 				$arr_arq = array();
 				$arquivos = array();    
 				       
-				   while($arquivo = readdir($diretorio)){   
+				   while($diretorio !== false && $arquivo = readdir($diretorio)){   
 				      
 				     $arr_arq[] = $path.$arquivo;           
 				   }
