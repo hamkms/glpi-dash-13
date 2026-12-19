@@ -8,7 +8,6 @@ global $DB;
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-$can_edit = Session::haveRight(Config::$rightname, UPDATE);
 ?>        
 
 <html> 
@@ -123,7 +122,7 @@ function submitPreset(kind, value) {
 			$selected = "0";
 	   }			
 		            
-				      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+				      if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
 							if(isset($_POST['sel_ent'])) {
 									$ent = (int) $_POST['sel_ent'];
 
@@ -175,7 +174,7 @@ function submitPreset(kind, value) {
 			
 		$count_y = count($arr_years);
 		            
-				      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+				      if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
 							if(isset($_POST['num'])) {
 									$num = (int) $_POST['num'];
 									if ($num < 0 || $num > 100) {
@@ -193,7 +192,7 @@ function submitPreset(kind, value) {
 						}		
 						
 						// color theme / background / chart colors (preset forms)
-							if(isset($_POST['preset_kind'], $_POST['preset_value']) && $can_edit ) {
+							if(isset($_POST['preset_kind'], $_POST['preset_value']) ) {
 
 									$preset_kind = $_POST['preset_kind'];
 									$preset_value = $_POST['preset_value'];

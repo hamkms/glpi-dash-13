@@ -2,6 +2,7 @@
 global $DB;
 
 Session::checkLoginUser();
+Session::checkRight("profile", READ);
 
 $query_lay = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'layout' AND users_id = ".$_SESSION['glpiID']." ";																
 $result_lay = $DB->doQuery($query_lay);					

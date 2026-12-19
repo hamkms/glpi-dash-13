@@ -7,7 +7,7 @@ global $DB;
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-$can_edit = Session::haveRight(Config::$rightname, UPDATE);
+$can_toggle_update = Session::haveRight(Config::$rightname, UPDATE);
 
 ?>        
 
@@ -205,7 +205,7 @@ function chart(theme) {
 				echo "</td>\n";		
 			echo "</tr>\n";
 
-				   if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+				   if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
 
 							$ents_sel = isset($_POST['sel_ent']) && is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : [];
 
@@ -256,7 +256,7 @@ function chart(theme) {
 						
 					$count_y = count($arr_years);
 					            
-							      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+							      if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
 
 										if(isset($_POST['num'])) {
 												$num = (int) $_POST['num'];
@@ -275,7 +275,7 @@ function chart(theme) {
 									}
 									
 									// color theme / background / chart colors (preset forms)
-										if(isset($_POST['preset_kind'], $_POST['preset_value']) && $can_edit ) {
+										if(isset($_POST['preset_kind'], $_POST['preset_value']) ) {
 
 												$preset_kind = $_POST['preset_kind'];
 												$preset_value = $_POST['preset_value'];
@@ -341,7 +341,7 @@ function chart(theme) {
 										}
 										
 									// metricas
-									if(isset($_POST['met']) && $can_edit ) {
+									if(isset($_POST['met']) ) {
 
 											$metric = isset($_POST['metric']) ? $_POST['metric'] : '';
 											$allowed_metrics = ['tickets', 'assets', 'users', 'time'];
@@ -405,7 +405,7 @@ function chart(theme) {
 			echo "</tr>\n";
 			
 
-				if(isset($_POST['status']) && $_POST['status'] == 1 && $can_edit ) {
+				if(isset($_POST['status']) && $_POST['status'] == 1 ) {
 
 								$status_arr = isset($_POST['sel_stat']) && is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : [];
 								$status = implode(',', $status_arr);
@@ -507,6 +507,7 @@ function chart(theme) {
 
 		
 		//get update option
+		if ($can_toggle_update) {
 		$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update'";																
 		$result_up = $DB->doQuery($query_up);
 		
@@ -534,7 +535,14 @@ function chart(theme) {
 			echo "</td>\n";
 			echo "</tr>\n";				
 			
-			if(isset($_POST['up']) && $can_edit )  {
+			}
+
+			if(isset($_POST['up']))  {
+				if (!$can_toggle_update) {
+				    http_response_code(403);
+				    echo htmlescape(__('You are not allowed to change this setting.'));
+				    exit;
+				}
 				$update = $_POST['up'];
 				if (!in_array($update, ['0', '1'])) {
 				    http_response_code(400);
