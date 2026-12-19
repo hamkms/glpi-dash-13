@@ -2,7 +2,7 @@
 
 include "../inc/functions.php";
 
-global $DB, $row_count, $type;
+global $DB, $CFG_GLPI, $row_count, $type;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -323,7 +323,7 @@ if($type !== '' && $id_fab == '' && $id_mod == '') {
 
 		else {
 			$sql_cham =
-			"SELECT DISTINCT id, name
+			"SELECT id, name
 			FROM glpi_softwares
 			WHERE is_deleted = 0
 			".$entidade."
@@ -363,7 +363,7 @@ if($type !== '' && $id_fab != '' && $id_mod == '') {
 
 		else {
 			$sql_cham =
-			"SELECT DISTINCT  id, name
+			"SELECT id, name
 			FROM glpi_softwares
 			WHERE is_deleted = 0
 			".$id_fab."
@@ -403,7 +403,7 @@ if($type !== '' && $id_fab != '' && $id_mod != '') {
 
 		else {
 			$sql_cham =
-			"SELECT DISTINCT id, name
+			"SELECT id, name
 			FROM glpi_softwares
 			WHERE id = ".$id_mod."
 			".$entidade."
@@ -574,8 +574,8 @@ $(document).ready(function() {
         deferRender: true,     
         pagingType: "full_numbers",
         sorting: [[0,'asc'],[1,'desc'],[2,'desc'],[3,'desc']],
-		  displayLength: 25,
-        lengthMenu: [[25, 50, 75, 100], [25, 50, 75, 100]],        
+		  pageLength: 10,
+        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "<?php echo __('All','dashboard'); ?>"]],
         buttons: [
         	    {
                  extend: "copyHtml5",

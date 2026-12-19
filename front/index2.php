@@ -1170,12 +1170,26 @@ $total_users = $DB->fetchAssoc($result_users);
 		var resizeFrame = function () {
 			try {
 				var frameDocument = frame.contentDocument;
-				var content = frameDocument && frameDocument.querySelector('.dashboard-iframe-content');
+				if (!frameDocument || !frameDocument.documentElement) {
+					return;
+				}
+				var content = frameDocument.querySelector('.dashboard-iframe-content');
 				if (content) {
 					var contentBottom = content.getBoundingClientRect().bottom + frameDocument.defaultView.scrollY;
 					var height = Math.max(Math.ceil(contentBottom + 12), 600);
 					if (frame.style.height !== height + 'px') {
 						frame.style.height = height + 'px';
+					}
+				} else {
+					// Pages without the dashboard content marker (reports, graphs, config)
+					// are sized by their full document height so nothing is clipped.
+					var body = frameDocument.body;
+					var fullHeight = Math.max(frameDocument.documentElement.scrollHeight, body ? body.scrollHeight : 0);
+					if (fullHeight > 0) {
+						var newHeight = Math.max(Math.ceil(fullHeight + 12), 600);
+						if (frame.style.height !== newHeight + 'px') {
+							frame.style.height = newHeight + 'px';
+						}
 					}
 				}
 			} catch (error) {
