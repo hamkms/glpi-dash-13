@@ -1,19 +1,22 @@
 <?php
 
 function plugin_dashboard_install(){
-	
+
 	global $DB;
 
 	if (! $DB->tableExists("glpi_plugin_dashboard_count")) {
-        $query = "CREATE TABLE `glpi_plugin_dashboard_count` 
+        $query = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_count`
         (`type` INTEGER, `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT, `quant` INTEGER, PRIMARY KEY (`id`))
 				ENGINE = InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; ";
 
-        $DB->doQuery($query) or die("error creating glpi_plugin_dashboard_count " . $DB->error());
-        
+        if (! $DB->doQuery($query)) {
+            Toolbox::logInFile('install', 'dashboard-13: error creating table glpi_plugin_dashboard_count', true, false);
+            return false;
+        }
+
         $insert = "INSERT INTO glpi_plugin_dashboard_count (type,quant) VALUES ('1','1')";
         $DB->doQuery($insert);
-     } 	
+     }
 
 //map
    if (! $DB->tableExists("glpi_plugin_dashboard_map")) {
@@ -23,18 +26,21 @@ function plugin_dashboard_install(){
 	  `location` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 	  `lat` float NOT NULL,
 	  `lng` float NOT NULL,
-	  PRIMARY KEY (`id`,`entities_id`)) 
+	  PRIMARY KEY (`id`,`entities_id`))
 	  ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=1;";
 
-		$DB->doQuery($query_map) or die("error creating table glpi_plugin_dashboard_map " . $DB->error());
-		
-	}	
-	
-	
+		if (! $DB->doQuery($query_map)) {
+			Toolbox::logInFile('install', 'dashboard-13: error creating table glpi_plugin_dashboard_map', true, false);
+			return false;
+		}
+
+	}
+
+
 	//configs
-	
+
 	if (! $DB->tableExists("glpi_plugin_dashboard_config")) {
-		
+
 		$query_conf = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_config` (
 	  `id` int(4) NOT NULL AUTO_INCREMENT,
 	  `name` varchar(50) NOT NULL,
@@ -42,57 +48,151 @@ function plugin_dashboard_install(){
 	  `users_id` varchar(25) NOT NULL DEFAULT '',
 	  PRIMARY KEY (`id`,`name`,`value`,`users_id`),
 	  UNIQUE KEY `name` (`name`,`users_id`),
-	  KEY `name_2` (`name`,`users_id`)) 
+	  KEY `name_2` (`name`,`users_id`))
 	  ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=1 ; ";
 
-	  $DB->doQuery($query_conf) or die("error creating table glpi_plugin_dashboard_config " . $DB->error());
-	 
-	}	
+		if (! $DB->doQuery($query_conf)) {
+			Toolbox::logInFile('install', 'dashboard-13: error creating table glpi_plugin_dashboard_config', true, false);
+			return false;
+		}
 
+	}
 
-	if ($DB->tableExists("glpi_plugin_dashboard_count")) {
-		
-		$query_alt = "ALTER TABLE `glpi_plugin_dashboard_count` DROP PRIMARY KEY, ADD PRIMARY KEY(`type`,`id`); ";		
-		$DB->doQuery($query_alt) or die("error update table glpi_plugin_dashboard_count primary key " . $DB->error());	
-	}
-	
-	
-	if ($DB->tableExists("glpi_plugin_dashboard_config")) {
-		
-		$query_ent = "SELECT users_id FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND value = '-1' ";		
-		$result = $DB->doQuery($query_ent) or die("error alter table glpi_plugin_dashboard_config value size" . $DB->error());		
-		
-		while ($row = $DB->fetchAssoc($result)) {
-			$query = "UPDATE glpi_plugin_dashboard_config SET value = '' WHERE name = 'entity' AND users_id = ".$row['users_id']." ";
-			$DB->doQuery($query) or die("error updating table glpi_plugin_dashboard_config entity value" . $DB->error());
-		}				
-	}
-	
-	if ($DB->tableExists("glpi_plugin_dashboard_map")) {	
-		$query_alt = "ALTER TABLE `glpi_plugin_dashboard_map` ADD UNIQUE (`location`); ";		
-		$DB->doQuery($query_alt) or die("error update table glpi_plugin_dashboard_map primary key " . $DB->error());	
-	}	
-		
+	dashboard_migrate_schema($DB);
+
 	return true;
+}
+
+
+/**
+ * Idempotent schema migrations. Safe to run on fresh and existing installs,
+ * and safe to re-run: every step checks the current schema/data state first.
+ */
+function dashboard_migrate_schema($DB){
+
+	// count table: composite primary key (type,id) instead of (id)
+	if ($DB->tableExists("glpi_plugin_dashboard_count")) {
+
+		$pk_columns = dashboard_index_columns($DB, 'glpi_plugin_dashboard_count', 'PRIMARY');
+
+		if ($pk_columns !== null && $pk_columns !== ['type', 'id']) {
+			if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_count` DROP PRIMARY KEY, ADD PRIMARY KEY(`type`,`id`)")) {
+				Toolbox::logInFile('install', 'dashboard-13: error updating primary key of glpi_plugin_dashboard_count', true, false);
+			}
+		}
+	}
+
+	// config table: legacy 'entity' rows stored '-1' for "all entities"
+	if ($DB->tableExists("glpi_plugin_dashboard_config")) {
+
+		$result = $DB->doQuery("SELECT users_id FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND value = '-1' ");
+
+		if ($result !== false) {
+			while ($row = $DB->fetchAssoc($result)) {
+				$users_id = $DB->escape($row['users_id']);
+				$DB->doQuery("UPDATE glpi_plugin_dashboard_config SET value = '' WHERE name = 'entity' AND users_id = '".$users_id."' ");
+			}
+		}
+	}
+
+	// map table: unique location, but only when no duplicate locations exist
+	if ($DB->tableExists("glpi_plugin_dashboard_map")) {
+
+		$location_indexes = dashboard_location_unique_indexes($DB);
+
+		if (count($location_indexes) == 0) {
+			$duplicates = $DB->doQuery("SELECT location FROM glpi_plugin_dashboard_map WHERE location IS NOT NULL GROUP BY location HAVING COUNT(*) > 1 LIMIT 1");
+
+			if ($duplicates === false) {
+				Toolbox::logInFile('install', 'dashboard-13: cannot check duplicate locations in glpi_plugin_dashboard_map', true, false);
+			}
+			elseif ($DB->numrows($duplicates) > 0) {
+				// Data preservation first: do not drop or merge rows automatically.
+				Toolbox::logInFile('install', 'dashboard-13: duplicate locations in glpi_plugin_dashboard_map, unique index not added', true, false);
+			}
+			else {
+				if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_map` ADD UNIQUE (`location`)")) {
+					Toolbox::logInFile('install', 'dashboard-13: error adding unique index on glpi_plugin_dashboard_map.location', true, false);
+				}
+			}
+		}
+	}
+}
+
+
+/**
+ * Returns the ordered list of columns for a named index, or null when the
+ * index does not exist. Uses SHOW INDEX (available on MySQL and MariaDB).
+ */
+function dashboard_index_columns($DB, $table, $index_name){
+
+	$result = $DB->doQuery("SHOW INDEX FROM `".$table."`");
+
+	if ($result === false) {
+		return null;
+	}
+
+	$columns = null;
+	$found = false;
+
+	while ($row = $DB->fetchAssoc($result)) {
+		if (isset($row['Key_name']) && $row['Key_name'] === $index_name) {
+			$found = true;
+			$seq = isset($row['Seq_in_index']) ? (int) $row['Seq_in_index'] : 0;
+			$columns[$seq] = isset($row['Column_name']) ? $row['Column_name'] : '';
+		}
+	}
+
+	if (! $found) {
+		return null;
+	}
+
+	ksort($columns);
+	return array_values($columns);
+}
+
+
+/**
+ * Returns the names of all UNIQUE indexes that cover the map location column.
+ */
+function dashboard_location_unique_indexes($DB){
+
+	$result = $DB->doQuery("SHOW INDEX FROM `glpi_plugin_dashboard_map`");
+
+	if ($result === false) {
+		return [];
+	}
+
+	$names = [];
+
+	while ($row = $DB->fetchAssoc($result)) {
+		if (isset($row['Column_name'], $row['Key_name'])
+			&& $row['Column_name'] === 'location'
+			&& isset($row['Non_unique']) && (int) $row['Non_unique'] === 0) {
+			$names[$row['Key_name']] = true;
+		}
+	}
+
+	return array_keys($names);
 }
 
 
 function plugin_dashboard_uninstall(){
 
 	global $DB;
-	
+
 	$drop_count = "DROP TABLE IF EXISTS glpi_plugin_dashboard_count";
-	$DB->doQuery($drop_count); 	
-	
+	$DB->doQuery($drop_count);
+
 	$drop_map = "DROP TABLE IF EXISTS glpi_plugin_dashboard_map";
 	$DB->doQuery($drop_map);
-	
+
 	$drop_config = "DROP TABLE IF EXISTS glpi_plugin_dashboard_config";
 	$DB->doQuery($drop_config);
-	
+
 	$restore_mode = "SET sql_mode=(SELECT CONCAT(@@sql_mode,',ONLY_FULL_GROUP_BY'));";
 	$DB->doQuery($restore_mode);
-	
+
 	return true;
 
 }
