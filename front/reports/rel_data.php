@@ -23,11 +23,11 @@ else {
 }
 
 if(!isset($_POST["sel_date"])) {
-	$id_date = $_GET["sel_date"];
+	$id_date = (int) ($_GET["sel_date"] ?? 0);
 }
 
 else {
-	$id_date = $_POST["sel_date"];
+	$id_date = (int) $_POST["sel_date"];
 }
 
 
@@ -234,7 +234,7 @@ else {
 		}
 
 		// do select
-		$post_date = $_POST["sel_date"];
+		$post_date = isset($_POST["sel_date"]) ? (string) $_POST["sel_date"] : '';
 
 		if(!isset($post_date) or $post_date == "0") {
 		    $sel_date = $datas2;

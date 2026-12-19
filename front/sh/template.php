@@ -1,6 +1,7 @@
 <?php
 define('GLPI_ROOT', '../../..');
 	require_once __DIR__ . '/../inc/sanitize_dates.php';
+	require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 global $DB;
 
@@ -41,6 +42,8 @@ $theme = $DB->result($result_theme,0,'value');
 if($theme == '') {
 	$theme = 'skin-default1.css';
 }
+
+$theme = dashboard_allowed_theme($theme, 'skin-default1.css');
 
      switch (date("m")) {
     case "01": $mes = __('January','dashboard'); break;

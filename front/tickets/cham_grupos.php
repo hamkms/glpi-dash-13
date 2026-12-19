@@ -108,26 +108,7 @@ Session::checkRight("profile", READ);
 		$session_key = 'dashboard_cham_grupos_count_' . $id_grp;
 		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
 		$_SESSION[$session_key] = $abertos;
-		
-		// get quantity
-		$query = "SELECT quant 
-		FROM glpi_plugin_dashboard_count
-		WHERE id = ".$id_grp." 
-		AND type = 3 ";
-		
-		$result = $DB->doQuery($query);
-		$quant = $DB->fetchAssoc($result);
-		
-		$atual = $quant['quant']; 
-		
-		//update tickets count
-		$query_up = "UPDATE glpi_plugin_dashboard_count 
-		SET quant=".$data['total']."
-		WHERE id = ".$id_grp." 
-		AND type = 3 ";
-		
-		$result_up = $DB->doQuery($query_up);
-		
+
 		//contar chamados do dia 
 		$datahoje = date("Y-m-d");
 		
