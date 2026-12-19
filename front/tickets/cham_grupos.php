@@ -82,7 +82,8 @@ Session::checkRight("profile", READ);
 		}
 
 		// Check if group exists and user has access
-		if (!Group::getFromDB($id_grp)) {
+		$group_check = new Group();
+		if (!$group_check->getFromDB($id_grp)) {
 			http_response_code(404);
 			echo htmlescape(__('Group not found.'));
 			exit;

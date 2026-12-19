@@ -15,7 +15,8 @@ if ($ent_id <= 0) {
     exit;
 }
 
-if (!Entity::getFromDB($ent_id)) {
+$entity_check = new Entity();
+if (!$entity_check->getFromDB($ent_id)) {
     http_response_code(404);
     echo htmlescape(__('Entity not found.'));
     exit;
