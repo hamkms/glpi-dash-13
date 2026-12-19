@@ -185,7 +185,7 @@ msgid "Clean"
 msgstr "Очистить"
 
 msgid "No ticket found"
-msgstr "Заявоки не найдены"
+msgstr "Заявки не найдены"
 
 msgid "Select a technician"
 msgstr "Выберите специалиста"

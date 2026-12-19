@@ -422,7 +422,7 @@ if($consulta > 0) {
 //listar chamados
 
 echo "
-
+<div>
 <div class='well info_box fluid col-md-12 report-lg' style='margin-left: -1px;'>
 
 <table class='fluid'  style='margin-bottom: 25px; font-size: 18px; font-weight:bold; width:100%;' cellpadding = 1px >
@@ -629,11 +629,12 @@ echo "</div><br>";
 else {
 
 echo "
+<div>
 	<div id='nada_rel' class='well info_box fluid col-md-12'>
 	<table class='table' style='font-size: 18px; font-weight:bold;' cellpadding = 1px>
 	<tr><td style='vertical-align:middle; text-align:center;'> <span style='color: #000;'>" . __('No ticket found', 'dashboard') . "</td></tr>
 	<tr></tr>
-	</table></div>";
+	</table></div></div>";
 	}
 
 }
