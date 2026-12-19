@@ -65,6 +65,21 @@ function plugin_dashboard_install(){
 
 
 /**
+ * Runs the idempotent schema migrations when GLPI updates the plugin.
+ * GLPI calls this hook on plugin version changes; every step re-checks the
+ * current schema/data state, so re-runs are safe.
+ */
+function plugin_dashboard_update(){
+
+	global $DB;
+
+	dashboard_migrate_schema($DB);
+
+	return true;
+}
+
+
+/**
  * Idempotent schema migrations. Safe to run on fresh and existing installs,
  * and safe to re-run: every step checks the current schema/data state first.
  */
@@ -76,6 +91,13 @@ function dashboard_migrate_schema($DB){
 		$pk_columns = dashboard_index_columns($DB, 'glpi_plugin_dashboard_count', 'PRIMARY');
 
 		if ($pk_columns !== null && $pk_columns !== ['type', 'id']) {
+			// Legacy installs define `id` as AUTO_INCREMENT; an auto column must
+			// stay a key, so drop the attribute before replacing the primary key.
+			// Nothing inserts into this table after install, so removing
+			// AUTO_INCREMENT is safe.
+			if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_count` MODIFY `id` INTEGER UNSIGNED NOT NULL")) {
+				Toolbox::logInFile('install', 'dashboard-13: error removing AUTO_INCREMENT from glpi_plugin_dashboard_count.id', true, false);
+			}
 			if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_count` DROP PRIMARY KEY, ADD PRIMARY KEY(`type`,`id`)")) {
 				Toolbox::logInFile('install', 'dashboard-13: error updating primary key of glpi_plugin_dashboard_count', true, false);
 			}
