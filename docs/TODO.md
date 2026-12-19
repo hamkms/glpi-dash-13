@@ -42,3 +42,9 @@ Do not delete this list mechanically. The audit must account for exact relative 
 - `front/css/icons.css` references `front/img/ico-gallery-trash.png`.
 
 Decide whether to restore compatible assets or remove/replace the obsolete CSS rules. Verify selects, sliders, search input, theme navigation, and gallery delete controls in the affected legacy skins before closing this task.
+
+## Map coordinates form on single-root-entity installs
+
+**Status:** Deferred; environment limitation, not a code defect (owner decision 2026-12-19).
+
+`front/map/insert_coord.php` rejects `id <= 0` (`Invalid entity ID`, HTTP 400) as an input guard. The root entity in GLPI always has `id = 0`, and the staging database currently contains only the root entity, so the entity coordinates form (`inc/config.class.php`) cannot save anything there. On installations with child entities (non-zero IDs) the form works as designed; the guard is intentional and must not be relaxed. If verification is ever desired, create a temporary child entity on a copy/staging, confirm save/redirect, then remove it.
