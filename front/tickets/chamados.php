@@ -59,6 +59,7 @@ Session::checkRight("profile", READ);
 		<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
 		<style>.titulo_cham { text-shadow: none !important; }</style>
 		
+		<?php
 		$sql_s = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = ".$_SESSION['glpiID']."";
 		$result_s = $DB->doQuery($sql_s);
 		$res_status = $DB->result($result_s,0,'value');
