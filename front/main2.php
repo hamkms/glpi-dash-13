@@ -633,7 +633,7 @@ $total_due = $DB->fetchAssoc($result_due);
 						while($row = $DB->fetchAssoc($result_wid)) 
 						{					
 							echo "<tr><td style='text-align: center;'><a href=../../../front/ticket.form.php?id=".$row['id']." target=_blank style='color: #526273;'>".$row['id']."</a>
-							</td><td>". substr($row['name'],0,60)."</td></tr>";											
+							</td><td>". substr(htmlescape($row['name']),0,60)."</td></tr>";											
 						}				
 					?>                                       
 	        </table>        
@@ -678,7 +678,7 @@ $total_due = $DB->fetchAssoc($result_due);
 							while($row = $DB->fetchAssoc($result_tec)) 
 							{					
 								echo "<tr><td><a href=./reports/rel_tecnico.php?con=1&sel_tec=".$row['id']."&stat=open target=_blank style='color: #526273;'>
-								".$row['name']." ".$row['sname']."</a></td><td style='text-align: center;' >".$row['tick']."</td></tr>";											
+								".htmlescape($row['name'])." ".htmlescape($row['sname'])."</a></td><td style='text-align: center;' >".$row['tick']."</td></tr>";											
 							}				
 						?>                                       
 	            </table>              
@@ -860,7 +860,7 @@ $total_due = $DB->fetchAssoc($result_due);
 	  			   {
 						echo "<tr>
 									<td style='text-align: left;'><img src=". User::getURLForPicture($row_name['picture']) ." alt='' width='30px' height='35px' />&nbsp; &nbsp;<a href=../../../front/user.form.php?id=".$row_name['uid']." target=_blank style='color: #526273;'>
-										".$row_name['name']." ".$row_name['sname']." (".$row_name['uid'].")</a>	
+										".htmlescape($row_name['name'])." ".htmlescape($row_name['sname'])." (".$row_name['uid'].")</a>	
 									</td>									
 								</tr>";												
 					}	

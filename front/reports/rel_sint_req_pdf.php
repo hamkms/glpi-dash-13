@@ -353,7 +353,7 @@ $content = "
 			 <tbody>				
 			 <tr>
 			 <td width='300'>" .__('Requester')."</td>
-			 <td margin-top:-80px; height:60px; align='right'>".$tec_name['firstname'] ." ". $tec_name['realname']."</td>
+			 <td margin-top:-80px; height:60px; align='right'>".htmlescape($tec_name['firstname']) ." ". htmlescape($tec_name['realname'])."</td>
 			 </tr>
 			 <tr>
 			 <td>". __('Period','dashboard')." </td>";
@@ -490,7 +490,7 @@ $content .= "
 			
 			while($row = $DB->fetchAssoc($result_req)) {
 				$content .= "<tr>
-				 <td width='300'>".$row['name']." ".$row['sname']."</td>
+				 <td width='300'>".htmlescape($row['name'])." ".htmlescape($row['sname'])."</td>
 				 <td width='200' align='right'>".$row['conta']."</td>			
 				 </tr> ";	
 			}		

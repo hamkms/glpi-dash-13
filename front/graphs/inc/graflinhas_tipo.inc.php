@@ -143,7 +143,7 @@ while ($row_result = $DB->fetchAssoc($resultm))	{
 }*/
 
 $grfm = array_keys($arr_opened) ;
-$grfm3 = json_encode($grfm);
+$grfm3 = json_encode($grfm, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $quantm = array_values($arr_opened) ;
 $quantm2 = implode(',',$quantm);
@@ -224,7 +224,7 @@ while ($row_result = $DB->fetchAssoc($resultf)){
 }*/
 
 $grff = array_keys($arr_closed) ;
-$grff3 = json_encode($grff);
+$grff3 = json_encode($grff, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $quantf = array_values($arr_closed) ;
 $quantf2 = implode(',',$quantf);

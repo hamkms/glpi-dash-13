@@ -23,7 +23,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grfm = array_keys($arr_grfm) ;
 $quantm = array_values($arr_grfm) ;
 
-$grfm3 = json_encode($grfm);
+$grfm3 = json_encode($grfm, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantm2 = implode(',',$quantm);
 
 $opened = array_sum($quantm);
@@ -73,7 +73,7 @@ $arr_open = array_merge($arr_month, $arr_grfa);
 $grfa = array_keys($arr_open) ;
 $quanta = array_values($arr_open) ;
 
-$grfa3 = json_encode($grfa);
+$grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quanta2 = implode(',',$quanta);
 
 $late = array_sum($quanta);
@@ -109,7 +109,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
 
-$grfs3 = json_encode($grfs);
+$grfs3 = json_encode($grfs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quants2 = implode(',',$quants);
 
 $solved = array_sum($quants);
@@ -146,7 +146,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grff = array_keys($arr_grff) ;
 $quantf = array_values($arr_grff) ;
 
-$grff3 = json_encode($grff);
+$grff3 = json_encode($grff, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantf2 = implode(',',$quantf);
 
 $closed = array_sum($quantf);
@@ -178,7 +178,7 @@ $arr_sat = array_merge($arr_month, $arr_grfsat);
 $grfsat = array_keys($arr_sat) ;
 $quantsat = array_values($arr_sat);
 
-$grfsat3 = json_encode($grfsat);
+$grfsat3 = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantsat2 = implode(',',$quantsat);
 
 $satisf = round(array_sum($quantsat),0);

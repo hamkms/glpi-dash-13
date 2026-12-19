@@ -423,7 +423,7 @@ echo "
 
 <table class='col-md-12 col-sm-12 fluid'  style='font-size: 18px; font-weight:bold;' cellpadding = 1px >
 	<tr>
-		<td style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('SLA').": </span>".$ent_name['name']. " </td>
+		<td style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('SLA').": </span>".htmlescape($ent_name['name']). " </td>
 		<td style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Tickets', 'dashboard').": </span>".$conta_cons." </td>
 		<td colspan='2'   style='font-size: 16px; font-weight:bold; vertical-align:middle; width:230px;'><span style='color:#000;'>".__('Period', 'dashboard') .": </span> " . conv_data($data_ini2) ." a ". conv_data($data_fin2)."
 		</td>
@@ -536,8 +536,8 @@ while($row = $DB->fetchAssoc($result_cham)){
 		<td style='vertical-align:middle; text-align:left;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."  </td>
 		<td style='vertical-align:middle;'> ". __($type) ." </td>
 		<td style='vertical-align:middle;'> ". substr($row['descr'],0,55) ." </td>
-		<td style='vertical-align:middle;'> ". $row_user['name'] ." ".$row_user['sname'] ." </td>
-		<td style='vertical-align:middle;'> ". $row_tec['name'] ." ".$row_tec['sname'] ." </td>
+		<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
+		<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 		<td style='vertical-align:middle;'> ". conv_data_hora($row['date']) ." </td>
 		<td style='vertical-align:middle;'> ". conv_data_hora($row['solvedate']) ." </td>
 		<td style='vertical-align:middle;'> ". time_ext($row['time']) ."</td> ";

@@ -19,7 +19,7 @@ while ($row_result = $DB->fetchAssoc($query_tecd)){
 	$arr_data[] = $row_result['data'];	
 } 
 
-$datas = json_encode($arr_data);	
+$datas = json_encode($arr_data, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);	
 	
 
 //REQUESTS 

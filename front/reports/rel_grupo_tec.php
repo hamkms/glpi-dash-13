@@ -389,7 +389,7 @@ echo "
 <div class='well info_box fluid col-md-12 report' style='margin-left: -1px;'>
 
 <table class='fluid'  style='width:100%; font-size: 18px; font-weight:bold;' cellpadding = 1px>
-		<td  style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Group', 'dashboard').": </span>".$grp_name['name']." </td>
+		<td  style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Group', 'dashboard').": </span>".htmlescape($grp_name['name'])." </td>
 		<td  style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Tickets', 'dashboard').": </span>". $consulta ." </td>
 		<td colspan='3' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'>
 		".__('Period', 'dashboard').": </span> " . conv_data($data_ini2) ." a ". conv_data($data_fin2)."
@@ -488,8 +488,8 @@ echo "
 	<td style='text-align:center; vertical-align:middle; font-weight:bold'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 	<td style='vertical-align:middle; text-align: left;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."  </td>
 	<td style='vertical-align:middle;text-align:center;'> ". $type ." </td>
-	<td style='vertical-align:middle;'> ". substr($row['name'],0,55) ." </td>
-	<td style='vertical-align:middle;'> ". $row_user['name'] ." ".$row_user['sname'] ." </td>
+	<td style='vertical-align:middle;'> ". substr(htmlescape($row['name']),0,55) ." </td>
+	<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
 	<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>
 	<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['closedate']) ." </td>
 	<td style='vertical-align:middle; text-align:center;'> ". time_ext($row['time']) ."</td>

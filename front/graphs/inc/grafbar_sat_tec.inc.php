@@ -39,7 +39,7 @@ while ($row_result = $DB->fetchAssoc($result))	{
 $grfsat = array_keys($arr_grfsat) ;
 $quantsat = array_values($arr_grfsat);
 
-$grf_3 = json_encode($grfsat);
+$grf_3 = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantsat2 = implode(',',$quantsat);
 
 

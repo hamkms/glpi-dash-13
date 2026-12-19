@@ -294,7 +294,7 @@ else {
 echo "<div class='well info_box fluid col-md-12 col-sm-12 report' style='margin-left: -1px;'>\n";		
 
 if($sel_ent != 0) {
-	echo "<span style='font-size: 16px; font-weight:bold; vertical-align:middle; margin-bottom:20px;'><span style='color:#000;'> ".__('Entity', 'dashboard').": </span>".$ent_name['name']." </span>\n";
+	echo "<span style='font-size: 16px; font-weight:bold; vertical-align:middle; margin-bottom:20px;'><span style='color:#000;'> ".__('Entity', 'dashboard').": </span>".htmlescape($ent_name['name'])." </span>\n";
 }
 
 echo "							
@@ -369,7 +369,7 @@ echo "
 				
 				echo "	
 				<tr>
-					<td style='vertical-align:middle; text-align:left;'><a href='rel_categoria.php?con=1&cat=". $row['id'] ."&date1=".$data_ini."&date2=".$data_fin."&sel_ent=".$sel_ent."' target='_blank' >".$row['name']." </a></td>
+					<td style='vertical-align:middle; text-align:left;'><a href='rel_categoria.php?con=1&cat=". $row['id'] ."&date1=".$data_ini."&date2=".$data_fin."&sel_ent=".$sel_ent."' target='_blank' >".htmlescape($row['name'])." </a></td>
 					<td style='vertical-align:middle; text-align:center;'> ".$chamados." </td>
 					<td style='vertical-align:middle; text-align:center;'> ". $abertos ." </td>
 					<td style='vertical-align:middle; text-align:center;'> ". $solucionados ." </td>

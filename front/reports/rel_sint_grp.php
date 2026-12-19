@@ -481,7 +481,7 @@ $content = "
 			 <tbody>				
 			 <tr>
 			 <td>" .__('Technician')."</td>
-			 <td align='right'>".$tec_name['firstname'] ." ". $tec_name['realname']."</td>
+			 <td align='right'>".htmlescape($tec_name['firstname']) ." ". htmlescape($tec_name['realname'])."</td>
 			 </tr>
 			 <tr>
 			 <td>". __('Period','dashboard')." </td>";
@@ -615,7 +615,7 @@ $content .= "
 			
 			while($row = $DB->fetchAssoc($result_req)) {
 				$content .= "<tr>
-				 <td>".$row['name']." ".$row['sname']."</td>
+				 <td>".htmlescape($row['name'])." ".htmlescape($row['sname'])."</td>
 				 <td align='right'>".$row['conta']."</td>			
 				 </tr> ";	
 			}		

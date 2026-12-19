@@ -117,9 +117,9 @@ $(function () {
 					
 					echo "
 					{
-						name: '".$grupos['name']."',
+						name: '".substr(json_encode($grupos['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."',
 						y: ".$grupos['conta'].",
-						drilldown: '".$grupos['name']."'
+						drilldown: '".substr(json_encode($grupos['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."'
 					},
 					";
 				}     		
@@ -153,8 +153,8 @@ echo "
 					
 					echo "
 					{
-						name: '".$grupos['name']."',
-						id: '".$grupos['name']."',
+						name: '".substr(json_encode($grupos['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."',
+						id: '".substr(json_encode($grupos['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."',
 						data: [
 							[
 								'". __('Requester')."',

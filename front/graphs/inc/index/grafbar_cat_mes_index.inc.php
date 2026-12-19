@@ -96,7 +96,7 @@ echo "
 					while ($entity = $DB->fetchAssoc($query_cat)) {
 					    $categories[] = $entity['name'];
 					}
-					echo json_encode($categories);
+					echo json_encode($categories, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 					
 					//zerar rows para segundo while
 					$DB->dataSeek($query_cat, 0) ;

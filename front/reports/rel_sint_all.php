@@ -524,7 +524,7 @@ else {
 			
 			while($row = $DB->fetchAssoc($result_grp)) {
 				$content .= "<tr>
-				 <td>".$row['name']."</td>
+				 <td>".htmlescape($row['name'])."</td>
 				 <td align='right'>".$row['conta']."</td>			
 				 </tr> ";	
 			}		    
@@ -543,7 +543,7 @@ else {
 			
 			while($row_tec = $DB->fetchAssoc($result_tec)) {
 				 $content .= "<tr>
-				 <td>".$row_tec['name']." ".$row_tec['sname']."</td>
+				 <td>".htmlescape($row_tec['name'])." ".htmlescape($row_tec['sname'])."</td>
 				 <td align='right'>".$row_tec['conta']."</td>			
 				 </tr> ";	
 			}		
@@ -561,7 +561,7 @@ else {
 			
 			while($row_req = $DB->fetchAssoc($result_req)) {
 				$content .= "<tr>
-				 <td>".$row_req['name']." ".$row_req['sname']."</td>
+				 <td>".htmlescape($row_req['name'])." ".htmlescape($row_req['sname'])."</td>
 				 <td align='right'>".$row_req['conta']."</td>			
 				 </tr> ";	
 			}		

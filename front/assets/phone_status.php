@@ -29,7 +29,7 @@ echo '
 while ($row = $DB->fetchAssoc($result2))		
 {		
 	echo '<tr>
-			<td><a href=../../../../front/computer.form.php?id='.$row['cid'].' target="_blank"  style="color:#555555;" >'. $row['name'].'</td>
+			<td><a href=../../../../front/computer.form.php?id='.$row['cid'].' target="_blank"  style="color:#555555;" >'. htmlescape($row['name']).'</td>
 			<td>'. $row['conta'].'</td>
 			</tr>';		
 }

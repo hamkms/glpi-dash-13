@@ -50,7 +50,7 @@ $(function () {
 				while ($grupo = $DB->fetchAssoc($query_grp_b)) {
 				    $categories[] = $grupo['name']." ".$grupo['sname'];
 				}
-				echo json_encode($categories);
+				echo json_encode($categories, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 				
 				echo ",
                 title: {

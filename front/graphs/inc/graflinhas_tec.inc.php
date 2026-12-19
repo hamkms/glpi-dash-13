@@ -110,7 +110,7 @@ if($interval >= "31") {
 		}
 	}	
 		$arr_opened = $arr_grfm;
-		$label = json_encode(array_keys($arr_monthsn));
+		$label = json_encode(array_keys($arr_monthsn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 }
 
 else {
@@ -143,7 +143,7 @@ else {
 		}
 	}	
 		$arr_opened = $arr_grfm;
-		$label = json_encode(array_keys($arr_daysn));
+		$label = json_encode(array_keys($arr_daysn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 }
 
 $quant_o = array_values($arr_opened) ;
@@ -183,7 +183,7 @@ if($interval >= "31") {
 		}
 	}
 	$arr_closed = array_unique(array_merge($arr_months,$arr_grff));
-	$label = json_encode(array_keys($arr_monthsn));
+	$label = json_encode(array_keys($arr_monthsn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
  }
 
 else {
@@ -216,7 +216,7 @@ else {
 		}
 	}
 		$arr_closed = $arr_grff;
-		$label = json_encode(array_keys($arr_daysn));
+		$label = json_encode(array_keys($arr_daysn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
  }
 
 $quant_c = array_values($arr_closed) ;

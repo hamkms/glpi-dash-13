@@ -31,7 +31,7 @@ echo '
 while ($row = $DB->fetchAssoc($result2))		
 {		
 	echo '<tr>
-			<td>'. $row['name'].'</td>
+			<td>'. htmlescape($row['name']).'</td>
 			<td>'. $row['freq'].'</td>
 			<td>'. $row['conta'].'</td>
 			</tr>';		

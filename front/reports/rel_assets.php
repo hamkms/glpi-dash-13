@@ -544,8 +544,8 @@ else	{
 
 echo "
 	<tr>
-		<td style='vertical-align:middle;'><a href=".$CFG_GLPI['url_base']."front/".$type.".form.php?id=". $row_item['id'] ." target=_blank >".$row_item['name']." (".$row_item['id'].")</a></td>
-		<td style='vertical-align:middle; font-weight:normal;'> ". $row_mod['name'] ." </td>
+		<td style='vertical-align:middle;'><a href=".$CFG_GLPI['url_base']."front/".$type.".form.php?id=". $row_item['id'] ." target=_blank >".htmlescape($row_item['name'])." (".$row_item['id'].")</a></td>
+		<td style='vertical-align:middle; font-weight:normal;'> ". htmlescape($row_mod['name']) ." </td>
 		<td style='vertical-align:middle; font-weight:normal;'> ". $row_item['serial'] ." </td>
 		<td style='vertical-align:middle; text-align:center;'> ". $row_count['conta'] ."</td>
 	</tr>";

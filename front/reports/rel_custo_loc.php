@@ -400,7 +400,7 @@ if($con == "1") {
 	<div class='well info_box fluid col-md-12 report' style='margin-left: -1px;'>
 	<table class='fluid'  style='font-size: 18px; font-weight:bold; width:100%;' cellpadding = '1px'>
 		<tr style='width: 450px;'>
-			<td style='vertical-align:middle;'> <span style='color: #000;'>".__('Location').": </span>". $row['name'] . "</td>
+			<td style='vertical-align:middle;'> <span style='color: #000;'>".__('Location').": </span>". htmlescape($row['name']) . "</td>
 		</tr>
 		<tr>	
 			<td style='vertical-align:middle;'> <span style='color: #000;'>".__('Tickets','dashboard').": </span>". $conta_cons ."</td>
@@ -492,8 +492,8 @@ while($row = $DB->fetchAssoc($result_cham)){
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])." </td>		
-			<td style='vertical-align:middle;'> ". substr($row['name'],0,75) ." </td>
-			<td style='vertical-align:middle;'> ". $row_tec['name'] ." ". $row_tec['sname'] ." </td>	
+			<td style='vertical-align:middle;'> ". substr(htmlescape($row['name']),0,75) ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ". htmlescape($row_tec['sname']) ." </td>	
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['closedate']) ." </td>
 			<td style='vertical-align:middle; text-align:right;'> ". time_ext($row['time']) ."</td>

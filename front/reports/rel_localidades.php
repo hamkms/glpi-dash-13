@@ -338,7 +338,7 @@ else {
 
 		echo "
 		<tr>
-			<td style='vertical-align:middle; text-align:left;'><a href='rel_localidade.php?con=1&sel_loc=". $id_loc['id'] ."&date1=".$data_ini."&date2=".$data_fin."' target='_blank' >" . $id_loc['name'].' ('.$id_loc['id'].")</a></td>
+			<td style='vertical-align:middle; text-align:left;'><a href='rel_localidade.php?con=1&sel_loc=". $id_loc['id'] ."&date1=".$data_ini."&date2=".$data_fin."' target='_blank' >" . htmlescape($id_loc['name']).' ('.$id_loc['id'].")</a></td>
 			<td style='vertical-align:middle; text-align:center;'> ". $chamados ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". $abertos ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". $solucionados ." </td>

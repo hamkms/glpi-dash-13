@@ -441,11 +441,11 @@ else {
 			echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span >" . $row['descri'] . "</span> </a></td>";
 		}
 	
-		echo "<td style='vertical-align:middle;'><span >". $row_tec['name'] ." ".$row_tec['sname'] ."</span> </td>		
-			<td style='vertical-align:middle;'><span >". $row_req['name'] ." ".$row_req['sname'] ."</span> </td>";
+		echo "<td style='vertical-align:middle;'><span >". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ."</span> </td>		
+			<td style='vertical-align:middle;'><span >". htmlescape($row_req['name']) ." ".htmlescape($row_req['sname']) ."</span> </td>";
 						
 		if($show_loc == 1) {
-			echo "<td style='vertical-align:middle; text-align:center; font-size:14pt;'>" . $row_loc['name'] . "</td>";
+			echo "<td style='vertical-align:middle; text-align:center; font-size:14pt;'>" . htmlescape($row_loc['name']) . "</td>";
 		}
 					
 		if($show_due != 0) {

@@ -714,13 +714,13 @@ if($consulta > 0) {
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."</td>
 			<td style='vertical-align:middle;'> ". $type ." </td>
-			<td style='vertical-align:middle;'> ". $row_req['name'] ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_req['name']) ." </td>
 			<td style='vertical-align:middle;text-align:center;'> ". $pri ." </td>
-			<td style='vertical-align:middle; max-width:150px;'> ". $row_cat['name'] ." </td>		
-			<td style='vertical-align:middle;'> ". substr($row_user['title'],0,55) ." </td>
+			<td style='vertical-align:middle; max-width:150px;'> ". htmlescape($row_cat['name']) ." </td>		
+			<td style='vertical-align:middle;'> ". substr(htmlescape($row_user['title']),0,55) ." </td>
 			<td style='vertical-align:middle; max-width:550px;'> ". htmlspecialchars(strip_tags(html_entity_decode($row_user['content'], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
-			<td style='vertical-align:middle;'> ". $row_user['name'] ." ".$row_user['sname'] ." </td>
-			<td style='vertical-align:middle;'> ". $row_tec['name'] ." ".$row_tec['sname'] ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>		
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['solvedate']) ." </td>";		
 				

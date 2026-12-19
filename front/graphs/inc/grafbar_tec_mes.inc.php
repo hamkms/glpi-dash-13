@@ -165,7 +165,7 @@ if($contador > 0) {
 		$arr_cham_cl2[$i] = $vals1[1];	
 	}	
 
-$categories = json_encode(array_keys($arr_cham2));
+$categories = json_encode(array_keys($arr_cham2), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 	echo "
 	<script type='text/javascript'>

@@ -333,8 +333,8 @@ $res_data = $DB->doQuery($sql_data);
 	echo"
 		<tr>	
 			<td colspan='2' style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['date']) ." </td>
-			<td style='vertical-align:middle;'> ". $row_nome['firstname'] ." ".$row_nome['realname']." </td>
-			<td style='vertical-align:middle;'> ". $req['name']." ".$req['sname']." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_nome['firstname']) ." ".htmlescape($row_nome['realname'])." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($req['name'])." ".htmlescape($req['sname'])." </td>
 			<td style='max-width:400px; vertical-align:middle;'> ". htmlspecialchars(strip_tags(html_entity_decode($row['content'], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
 			<td style='text-align:center; vertical-align:middle;'> ". time_ext($row['actiontime']) ."</td>
 			<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['begin']) ."</td>

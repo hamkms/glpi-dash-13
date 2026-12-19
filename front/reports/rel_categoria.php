@@ -388,7 +388,7 @@ else {
 			echo "
 			<div class='well info_box fluid col-md-12 report' style='margin-left: -1px;'>
 				
-			<span  style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Category').": </span>".$cat_name['name'].$and_sons." </span>				
+			<span  style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Category').": </span>".htmlescape($cat_name['name']).$and_sons." </span>				
 
 			<table class='col-md-12 col-sm-12 fluid'  style='font-size: 18px; font-weight:bold;' cellpadding = 1px>
 				<tr>
@@ -512,9 +512,9 @@ else {
 			<tr style='font-size:11px;'>
 				<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 				<td style='vertical-align:middle;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."  </td>
-				<td style='vertical-align:middle;'> ". substr($row['name'],0,55) ." </td>
-				<td style='vertical-align:middle;'> ". $row_user['name'] ." ".$row_user['sname'] ." </td>
-				<td style='vertical-align:middle;'> ". $tec_name_full ." </td>
+				<td style='vertical-align:middle;'> ". substr(htmlescape($row['name']),0,55) ." </td>
+				<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
+				<td style='vertical-align:middle;'> ". htmlescape($tec_name_full) ." </td>
 				<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>
 				<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['closedate']) ." </td>
 				<td style='vertical-align:middle; text-align:center;'> ". time_ext($row['time']) ."</td>

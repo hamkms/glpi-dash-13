@@ -41,7 +41,7 @@ $grf3 = array_keys($arr_grf3) ;
 $quant3 = array_values($arr_grf3) ;
 $soma3 = array_sum($arr_grf3);
 
-$grf_3 = json_encode($grf3);
+$grf_3 = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quant_2 = implode(',',$quant3);
 
 

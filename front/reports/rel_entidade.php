@@ -396,7 +396,7 @@ else {
 
 		<table class='fluid'  style='width:100%; font-size: 18px; font-weight:bold;' cellpadding = '1px'>
 			<tr>
-				<td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Entity', 'dashboard').": </span>".$ent_name['name']." </td>
+				<td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> ".__('Entity', 'dashboard').": </span>".htmlescape($ent_name['name'])." </td>
 			</tr>
 			<tr>
 				<td style='font-size: 16px; font-weight:bold; vertical-align:middle; width:180px;'><span style='color:#000;'> ".__('Tickets', 'dashboard').": </span>".$consulta." </td>
@@ -548,11 +548,11 @@ else {
 			<td style='vertical-align:middle; font-size:10px;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])." </td>
 			<td style='vertical-align:middle;'> ". Ticket::getTicketTypeName($row['TYPE']) ." </td>
 			<td style='vertical-align:middle;'> ". substr($row['descr'],0,55) ." </td>
-			<td style='vertical-align:middle;'> ". $row_user['name'] ." ". $row_user['sname'] ." </td>
-			<td style='vertical-align:middle;'> ". $row_tec['name'] ." ". $row_tec['sname'] ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ". htmlescape($row_user['sname']) ." </td>
+			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ". htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". $row_cat['completename'] ." </td>
 			<td style='vertical-align:middle;'> ". $row_source['source'] ." </td>
-			<td style='vertical-align:middle;'> <a href=". $url_type.$row_item['id'] ." target=_blank >". $row_item['name'] ." </a></td>
+			<td style='vertical-align:middle;'> <a href=". $url_type.$row_item['id'] ." target=_blank >". htmlescape($row_item['name']) ." </a></td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['date']) ." </td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['closedate']) ." </td>
 			<td style='vertical-align:middle;'> ". time_ext($row['time_sec']) ." </td>

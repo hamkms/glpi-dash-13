@@ -94,7 +94,7 @@ $row_result2 = $DB->fetchAssoc($months2);
 $grfa = array_keys($arr_grfa) ;
 $quanta = array_values($arr_grfa) ;
 
-$grfa3 = json_encode($grfa);
+$grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quanta2 = implode(',',$quanta);
 
 
@@ -179,7 +179,7 @@ $row_result2 = $DB->fetchAssoc($months2);
 $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
 
-$grfs3 = json_encode($grfs);
+$grfs3 = json_encode($grfs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quants2 = implode(',',$quants);
 
 // problems
@@ -259,7 +259,7 @@ $row_result2 = $DB->fetchAssoc($months2);
 $grfp = array_keys($arr_grfp) ;
 $quantp = array_values($arr_grfp) ;
 
-$grfp3 = json_encode($grfp);
+$grfp3 = json_encode($grfp, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantp2 = implode(',',$quantp);
 
 echo "problemas";

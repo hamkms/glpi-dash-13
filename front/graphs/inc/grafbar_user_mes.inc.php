@@ -143,7 +143,7 @@ $(function () {
 					
 					while ($tecnico = $DB->fetchAssoc($query_tec))
 					{
-						$user_name = str_replace("'","`",$tecnico['name']." ". $tecnico['sname']);				 	
+						$user_name = substr(json_encode($tecnico['name']." ". $tecnico['sname'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1);				 	
 					 	echo "{y:".$tecnico['conta'].",name:'".$user_name."',key:".$tecnico['id']."},";
 					}
 	

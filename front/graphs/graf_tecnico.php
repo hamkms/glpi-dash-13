@@ -344,7 +344,7 @@ $close = $DB->result($result_stat,0,'close') + 0;
 echo '<div id="entidade2" class="col-md-12 fluid" style="margin-bottom: 15px;">';
 echo '<div id="name"  style="margin-top: 15px;">
 <span><img class="avatar2" width="43px" height="45px" src="'.User::getURLForPicture($tec_name["picture"]).'"></img>&nbsp;&nbsp;</span>
-<span>'.$tec_name['name'].' '.$tec_name['sname'].'</span> - <span> '.$total_cham['total'].' '.__('Tickets','dashboard').'</span></div>
+<span>'.htmlescape($tec_name['name']).' '.htmlescape($tec_name['sname']).'</span> - <span> '.$total_cham['total'].' '.__('Tickets','dashboard').'</span></div>
 	
 <div class="row" style="margin: 10px 0px 0 0;" >	
 <div style="margin-top: 20px; height: 45px;">

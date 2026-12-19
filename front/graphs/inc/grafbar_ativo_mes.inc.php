@@ -65,7 +65,7 @@ $DB->dataSeek($query_grp, 0) ;
 while ($grupo = $DB->fetchAssoc($query_grp)) {
 
 echo "
-        '". $grupo['name']."': '".$CFG_GLPI["url_base"]."/front/".$type.".form.php?id=".$grupo['id']."',
+        '".substr(json_encode($grupo['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."': '".$CFG_GLPI["url_base"]."/front/".$type.".form.php?id=".$grupo['id']."',
     ";
 }
 
@@ -89,7 +89,7 @@ echo "	};
 				while ($grupo = $DB->fetchAssoc($query_grp)) {
 				    $categories[] = $grupo['name'];
 				}
-				echo json_encode($categories);
+				echo json_encode($categories, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 				
 				echo ",
 				        title: {

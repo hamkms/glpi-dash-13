@@ -43,7 +43,7 @@ $grf4 = array_keys($arr_grf4) ;
 $quant4 = array_values($arr_grf4) ;
 $soma4 = array_sum($arr_grf4);
 
-$grf_4 = json_encode($grf4);
+$grf_4 = json_encode($grf4, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quant_t = implode(',',$quant4);
 
 echo "

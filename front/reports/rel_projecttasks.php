@@ -258,7 +258,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 	echo "
 	<tr>
 	<td style='text-align:center; vertical-align:middle;'><a href=".$CFG_GLPI['url_base']."/front/projecttask.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>		
-	<td style='text-align:center; vertical-align:middle;'> ". $row['name'] ." </td>
+	<td style='text-align:center; vertical-align:middle;'> ". htmlescape($row['name']) ." </td>
 	<td style='text-align:center; vertical-align:middle;'> ". getUserName($row['users_id']) ." </td>				
 	<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['date']) ."</td>
 	<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['real_start_date']) ."</td>

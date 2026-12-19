@@ -380,7 +380,7 @@ setTimeout(function(){
 					while($row = $DB->fetchAssoc($result_wid)) 
 					{					
 						echo "<tr><td style='text-align: center;'><a href=../../../front/ticket.form.php?id=".$row['id']." target=_blank style='color: #526273;'>".$row['id']."</a>
-						</td><td>". substr($row['name'],0,60)."</td></tr>";											
+						</td><td>". substr(htmlescape($row['name']),0,60)."</td></tr>";											
 					}				
 				?>                                       
               </table>
@@ -427,7 +427,7 @@ setTimeout(function(){
 					while($row = $DB->fetchAssoc($result_op)) 
 					{					
 						echo "<tr><td><a href='".$CFG_GLPI['root_doc']."/front/ticket.php?is_deleted=0&criteria[0][field]=5&criteria[0][searchtype]=equals&criteria[0][value]=".$row['id']."&criteria[1][link]=AND&criteria[1][field]=12&criteria[1][searchtype]=equals&criteria[1][value]=2&itemtype=Ticket&start=0' target='_parent' style='color: #526273;'>
-						".$row['name']." ".$row['sname']." (".$row['id'].")</a></td><td style='text-align: center;' >".$row['tick']."</td></tr>";											
+						".htmlescape($row['name'])." ".htmlescape($row['sname'])." (".$row['id'].")</a></td><td style='text-align: center;' >".$row['tick']."</td></tr>";											
 					}				
 				?>                                       
               </table>
@@ -607,7 +607,7 @@ setTimeout(function(){
 				while($row_name = $DB->fetchAssoc($result_name)) 
 	  			   {
 						echo "<tr><td style='text-align: left;'><a href=../../../front/user.form.php?id=".$row_name['uid']." target=_blank style='color: #526273;'>
-						".$row_name['name']." ".$row_name['sname']." (".$row_name['uid'].")</a>	</td></tr>";												
+						".htmlescape($row_name['name'])." ".htmlescape($row_name['sname'])." (".$row_name['uid'].")</a>	</td></tr>";												
 					}	
 
 				?>                                       

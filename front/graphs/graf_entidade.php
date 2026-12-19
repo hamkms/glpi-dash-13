@@ -305,7 +305,7 @@ $selected = $id_ent;
 				
 			
 			echo '<div id="entidade2" class="col-md-12 fluid" style="margin-bottom: 15px;">';
-			echo '<div id="name"  style="margin-top: 15px;"><span>'.$ent_name['name'].'</span> - <span class="total_tech"> '.$total['total'].' '.__('Tickets','dashboard').'</span></div>
+			echo '<div id="name"  style="margin-top: 15px;"><span>'.htmlescape($ent_name['name']).'</span> - <span class="total_tech"> '.$total['total'].' '.__('Tickets','dashboard').'</span></div>
 			
 			<div class="row" style="margin: 10px 0px 0 0;" >
 			<div style="margin-top: 20px; height: 45px;">

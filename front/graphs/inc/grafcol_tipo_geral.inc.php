@@ -25,7 +25,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grfm = array_keys($arr_grfm) ;
 $quantm = array_values($arr_grfm) ;
 
-$grfm3 = json_encode($grfm);
+$grfm3 = json_encode($grfm, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantm2 = implode(',',$quantm);
 
 $opened = array_sum($quantm);
@@ -76,7 +76,7 @@ $arr_open = array_merge($arr_month, $arr_grfa);
 $grfa = array_keys($arr_open) ;
 $quanta = array_values($arr_open) ;
 
-$grfa3 = json_encode($grfa);
+$grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quanta2 = implode(',',$quanta);
 
 
@@ -112,7 +112,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
 
-$grfs3 = json_encode($grfs);
+$grfs3 = json_encode($grfs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quants2 = implode(',',$quants);
 
 
@@ -148,7 +148,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 $grfp = array_keys($arr_grfp) ;
 $quantp = array_values($arr_grfp) ;
 
-$grfp3 = json_encode($grfp);
+$grfp3 = json_encode($grfp, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quantp2 = implode(',',$quantp);
 
 echo "
