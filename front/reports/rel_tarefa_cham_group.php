@@ -335,7 +335,7 @@ $res_data = $DB->doQuery($sql_data);
 			<td colspan='2' style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['date']) ." </td>
 			<td style='vertical-align:middle;'> ". $row_nome['firstname'] ." ".$row_nome['realname']." </td>
 			<td style='vertical-align:middle;'> ". $req['name']." ".$req['sname']." </td>
-			<td style='max-width:400px; vertical-align:middle;'> ". $row['content'] ." </td>
+			<td style='max-width:400px; vertical-align:middle;'> ". htmlspecialchars(strip_tags(html_entity_decode($row['content'], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
 			<td style='text-align:center; vertical-align:middle;'> ". time_ext($row['actiontime']) ."</td>
 			<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['begin']) ."</td>
 			<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['end']) ."</td>

@@ -718,7 +718,7 @@ if($consulta > 0) {
 			<td style='vertical-align:middle;text-align:center;'> ". $pri ." </td>
 			<td style='vertical-align:middle; max-width:150px;'> ". $row_cat['name'] ." </td>		
 			<td style='vertical-align:middle;'> ". substr($row_user['title'],0,55) ." </td>
-			<td style='vertical-align:middle; max-width:550px;'> ". html_entity_decode($row_user['content']) ." </td>
+			<td style='vertical-align:middle; max-width:550px;'> ". htmlspecialchars(strip_tags(html_entity_decode($row_user['content'], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
 			<td style='vertical-align:middle;'> ". $row_user['name'] ." ".$row_user['sname'] ." </td>
 			<td style='vertical-align:middle;'> ". $row_tec['name'] ." ".$row_tec['sname'] ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>		
