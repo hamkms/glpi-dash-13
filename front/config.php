@@ -195,7 +195,7 @@ function chart(theme) {
 						if($key != 0) {					
 							if(in_array($key,$formated_arr)) { $select = 'selected'; }	
 							else {$select = '';}						
-							echo '<option value="'.$key.'" '.$select.'>'.$option.'</option>'."\n";
+							echo '<option value="'.htmlescape($key).'" '.$select.'>'.htmlescape($option).'</option>'."\n";
 						}
 					}					
 					echo "</select>"."\n";

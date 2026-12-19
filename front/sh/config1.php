@@ -73,7 +73,7 @@ function reload() {
 		        /*** assign a selected value ***/
 		        $select = $selected==$key ? ' selected' : null;
 		        /*** add each option to the dropdown ***/		       
-		        $dropdown .= '<option value="'.$key.'"'.$select.'>'.$option.'</option>'."\n";
+		        $dropdown .= '<option value="'.htmlescape($key).'"'.$select.'>'.htmlescape($option).'</option>'."\n";
 		    }
 		    /*** close the select ***/
 		    $dropdown .= '</select>'."\n";
