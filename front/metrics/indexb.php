@@ -1,4 +1,6 @@
 <?php
+	Session::checkLoginUser();
+	Session::checkRight("profile", READ);
 	include "metrics.inc.php";
 ?>
 

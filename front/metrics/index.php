@@ -1,12 +1,14 @@
 <?php
 
+Session::checkLoginUser();
+Session::checkRight("profile", READ);
 
 if(isset($_REQUEST['ent'])) {
 
    $entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);	 	
 	
 	if(in_array($_REQUEST['ent'], $entities)){
-		$id_ent = $_REQUEST['ent'];
+		$id_ent = (int) $_REQUEST['ent'];
 		$indexw = "indexw.php?ent=".$id_ent;
 		$indexb = "index.php?ent=".$id_ent;
 		include "metrics_ent.inc.php";
@@ -16,7 +18,11 @@ if(isset($_REQUEST['ent'])) {
 }
 	
 elseif(isset($_REQUEST['grp'])) {
-	$id_grp = $_REQUEST['grp'];
+	$id_grp = (int) $_REQUEST['grp'];
+	if ($id_grp <= 0) {
+		header("Location: select_grupo.php");
+		exit;
+	}
 	$indexw = "indexw.php?grp=".$id_grp;
 	$indexb = "index.php?grp=".$id_grp;
 	include "metrics_grp.inc.php";
