@@ -323,11 +323,15 @@ if($type !== '' && $id_fab == '' && $id_mod == '') {
 
 		else {
 			$sql_cham =
-			"SELECT id, name
-			FROM glpi_softwares
-			WHERE is_deleted = 0
-			".$entidade."
-			ORDER BY name ";
+			"SELECT DISTINCT gi.id, gi.name
+			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
+			WHERE gi.is_deleted = 0
+			AND gi.id = git.items_id
+			AND git.itemtype = 'Software'
+			".$entidade_cham."
+			AND gt.id = git.tickets_id
+			AND gt.date ".$datas2."
+			ORDER BY gi.name ";
 
 			$result_cham = $DB->doQuery($sql_cham);
 
@@ -363,12 +367,16 @@ if($type !== '' && $id_fab != '' && $id_mod == '') {
 
 		else {
 			$sql_cham =
-			"SELECT id, name
-			FROM glpi_softwares
-			WHERE is_deleted = 0
+			"SELECT DISTINCT gi.id, gi.name
+			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
+			WHERE gi.is_deleted = 0
+			AND gi.id = git.items_id
+			AND git.itemtype = 'Software'
+			".$entidade_cham."
 			".$id_fab."
-			".$entidade."
-			ORDER BY name ";
+			AND gt.id = git.tickets_id
+			AND gt.date ".$datas2."
+			ORDER BY gi.name ";
 
 			$result_cham = $DB->doQuery($sql_cham);
 
@@ -403,11 +411,17 @@ if($type !== '' && $id_fab != '' && $id_mod != '') {
 
 		else {
 			$sql_cham =
-			"SELECT id, name
-			FROM glpi_softwares
-			WHERE id = ".$id_mod."
-			".$entidade."
-			ORDER BY name ";
+			"SELECT DISTINCT gi.id, gi.name
+			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
+			WHERE gi.is_deleted = 0
+			AND gi.id = git.items_id
+			AND git.itemtype = 'Software'
+			".$entidade_cham."
+			AND gi.manufacturers_id = ".$id_fab1."
+			AND gi.id = ".$id_mod."
+			AND gt.id = git.tickets_id
+			AND gt.date ".$datas2."
+			ORDER BY gi.name ";
 
 			$result_cham = $DB->doQuery($sql_cham);
 
