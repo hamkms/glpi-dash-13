@@ -43,6 +43,14 @@ Do not delete this list mechanically. The audit must account for exact relative 
 
 Decide whether to restore compatible assets or remove/replace the obsolete CSS rules. Verify selects, sliders, search input, theme navigation, and gallery delete controls in the affected legacy skins before closing this task.
 
+## Duplicate unique indexes on map location column
+
+**Status:** Deferred; redundant but harmless (owner decision 2026-12-19, cleanup postponed).
+
+The staging `glpi_plugin_dashboard_map` table carries the intended `UNIQUE` index on `location` plus twelve redundant duplicates (`location`, `location_2` … `location_12`), an artifact of older code that added the index without checking existing ones. Current migration code (`dashboard_location_unique_indexes()` in `hook.php`) detects any existing unique index on the column and never adds more, so the count cannot grow further. The duplicates are semantically redundant and do not affect data or query behavior; they only add schema noise and marginal write overhead.
+
+If cleanup is ever desired: create a full database backup first, drop the duplicates keeping a single `UNIQUE KEY` on `location` (e.g. `ALTER TABLE glpi_plugin_dashboard_map DROP INDEX location_2, DROP INDEX location_3, ...`), then verify with `SHOW INDEX` that exactly one unique index on `location` remains and that map pages still load. Do not run this without an explicit owner decision and a verified database backup.
+
 ## Map coordinates form on single-root-entity installs
 
 **Status:** Deferred; environment limitation, not a code defect (owner decision 2026-12-19).
