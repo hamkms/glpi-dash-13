@@ -56,3 +56,9 @@ If cleanup is ever desired: create a full database backup first, drop the duplic
 **Status:** Deferred; environment limitation, not a code defect (owner decision 2026-12-19).
 
 `front/map/insert_coord.php` rejects `id <= 0` (`Invalid entity ID`, HTTP 400) as an input guard. The root entity in GLPI always has `id = 0`, and the staging database currently contains only the root entity, so the entity coordinates form (`inc/config.class.php`) cannot save anything there. On installations with child entities (non-zero IDs) the form works as designed; the guard is intentional and must not be relaxed. If verification is ever desired, create a temporary child entity on a copy/staging, confirm save/redirect, then remove it.
+
+## SLA/OLA graph and report pages (legacy schema columns)
+
+**Status:** Deferred; owner decision 2026-12-19 — SLA/OLA rules are not configured on the server yet, so this family is not in use.
+
+`front/graphs/oltsa.php`, `oltsr.php`, `slas.php`, `sltsa.php`, and `sltsr.php` query legacy columns (`glpi_tickets.olas_id_tto`, `glpi_tickets.olas_id_ttr`, `glpi_tickets.slas_id`, `glpi_olas.type`) that do not exist in the GLPI 12 schema, so these pages fail with a server error. The same family includes the related report pages `front/reports/rel_slas.php`, `rel_sltsa.php`, `rel_sltsas.php`, `rel_oltsa.php`, `rel_oltsas.php`, `rel_oltsr.php`, `rel_oltsrs.php` and a "por SLA" link in `front/sh/template.php`. Do not fix or remove this family without an explicit owner decision; if SLA/OLA analytics are ever needed, the queries must be rewritten against the GLPI 12 SLA/OLA schema (or the feature removed like the previously retired upload/notify functions).
