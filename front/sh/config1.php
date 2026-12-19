@@ -7,6 +7,8 @@ global $DB;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
+
+$can_edit = Session::haveRight(Config::$rightname, UPDATE);
 ?>        
 
 <html> 
@@ -35,7 +37,18 @@ Session::checkRight("profile", READ);
 function reload() {	
 	location.href = './config.php';
 }
+
+function submitPreset(kind, value) {
+	document.getElementById('preset_kind').value = kind;
+	document.getElementById('preset_value').value = value;
+	document.getElementById('form_preset').submit();
+}
 </script>
+
+<form id="form_preset" name="form_preset" method="post" action="config1.php" style="display:none;">
+	<input type="hidden" name="preset_kind" id="preset_kind" value="">
+	<input type="hidden" name="preset_value" id="preset_value" value="">
+</form>
 
 </head>
 
@@ -110,15 +123,17 @@ function reload() {
 			$selected = "0";
 	   }			
 		            
-				      if(isset($_REQUEST['conf']) && $_REQUEST['conf'] == 1 ) {	      	
-							if(isset($_REQUEST['sel_ent'])) {				
-									$ent = $_REQUEST['sel_ent'];												
-									
+				      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+							if(isset($_POST['sel_ent'])) {
+									$ent = (int) $_POST['sel_ent'];
+
 									$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-												  VALUES ('entity', '".$ent."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$ent."' ";																
-									$result = $DB->doQuery($query);																							
-							}								
-						}																														 
+												  VALUES ('entity', '".$ent."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$ent."' ";
+									$result = $DB->doQuery($query);
+									header('Location: config1.php');
+									exit;
+							}
+						}
 		                               
  		 
  		echo '<form id="form2" name="form2" class="form1" method="post" action="config.php?conf=1">';  
@@ -160,49 +175,88 @@ function reload() {
 			
 		$count_y = count($arr_years);
 		            
-				      if(isset($_REQUEST['conf']) && $_REQUEST['conf'] == 1 ) {	      	
-							if(isset($_REQUEST['num'])) {				
-									$num = $_REQUEST['num'];												
-									
+				      if(isset($_POST['conf']) && $_POST['conf'] == 1 && $can_edit ) {
+							if(isset($_POST['num'])) {
+									$num = (int) $_POST['num'];
+									if ($num < 0 || $num > 100) {
+										http_response_code(400);
+										echo htmlescape(__('Invalid number of years.'));
+										exit;
+									}
+
 									$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-												  VALUES ('num_years', '".$num."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$num."' ";																
-									$result = $DB->doQuery($query);														
-							}								
+												  VALUES ('num_years', '".$num."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$num."' ";
+									$result = $DB->doQuery($query);
+									header('Location: config1.php');
+									exit;
+							}
 						}		
 						
-						// color theme  	
-							if(isset($_REQUEST['theme'])) {				
-									$skin = $_REQUEST['theme'];													
-									
+						// color theme / background / chart colors (preset forms)
+							if(isset($_POST['preset_kind'], $_POST['preset_value']) && $can_edit ) {
+
+									$preset_kind = $_POST['preset_kind'];
+									$preset_value = $_POST['preset_value'];
+									$preset_name = '';
+									$preset_stored = '';
+
+									if ($preset_kind == 'theme') {
+										$preset_base = preg_replace('/\.css$/', '', $preset_value);
+										$allowed_skins = ['default', 'material', 'glpi', 'graphite', 'nature', 'dark', 'trans'];
+										if (!in_array($preset_base, $allowed_skins)) {
+											http_response_code(400);
+											echo htmlescape(__('Invalid theme.'));
+											exit;
+										}
+										$preset_name = 'theme';
+										$preset_stored = $preset_base . '.css';
+									}
+									elseif ($preset_kind == 'back') {
+										$allowed_backs = ['back.jpg', 'bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg', 'bg7.jpg', 'bg8.jpg', 'bg9.jpg', 'bg10.jpg', 'bg11.jpg'];
+										if (!in_array($preset_value, $allowed_backs)) {
+											http_response_code(400);
+											echo htmlescape(__('Invalid background.'));
+											exit;
+										}
+										$preset_name = 'back';
+										$preset_stored = $preset_value;
+									}
+									elseif ($preset_kind == 'colors') {
+										$preset_base = preg_replace('/\.js$/', '', $preset_value);
+										$allowed_colors = ['default', 'dark-unica', 'grid-light', 'grid-night', 'sand-signika', 'gray'];
+										if (!in_array($preset_base, $allowed_colors)) {
+											http_response_code(400);
+											echo htmlescape(__('Invalid chart colors.'));
+											exit;
+										}
+										$preset_name = 'charts_colors';
+										$preset_stored = $preset_base . '.js';
+									}
+									else {
+										http_response_code(400);
+										echo htmlescape(__('Invalid value.'));
+										exit;
+									}
+
 									$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-												  VALUES ('theme', '".$skin."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$skin."' ";																
-									$result = $DB->doQuery($query);	
-									
-									$_SESSION['theme'] = $skin;
-									$_SESSION['style'] = $skin;																																													
-							}	
-							
-							// backgrounds  	
-							if(isset($_REQUEST['back'])) {				
-									$back = $_REQUEST['back'];													
-									
-									$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-												  VALUES ('back', '".$back."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$back."' ";																
-									$result = $DB->doQuery($query);	
-									
-									$_SESSION['back'] = $back;																																													
+											  VALUES ('".$preset_name."', '".$DB->escape($preset_stored)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($preset_stored)."' ";
+									$result = $DB->doQuery($query);
+
+									if ($preset_name == 'theme') {
+										$_SESSION['theme'] = $preset_stored;
+										$_SESSION['style'] = $preset_stored;
+									}
+									elseif ($preset_name == 'back') {
+										$_SESSION['back'] = $preset_stored;
+									}
+									else {
+										$_SESSION['charts_colors'] = $preset_stored;
+									}
+
+									header('Location: config1.php');
+									exit;
+
 							}
-							
-						// chats colors  	
-							if(isset($_REQUEST['colors'])) {				
-									$colors = $_REQUEST['colors'];													
-									
-									$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-												  VALUES ('charts_colors', '".$colors."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$colors."' ";																
-									$result = $DB->doQuery($query);	
-									
-									$_SESSION['charts_colors'] = $colors;																																													
-							}																						 
 		                               
  		echo '<div id="datas-tecx" class="col-md-12 row-fluid" > 
 
@@ -244,17 +298,17 @@ function reload() {
 					</tr>
 					<tr><td height='10px'></td></tr>
 					<tr style='text-align:center;'>				
-						<td><button class='btn btn-primary btn-sm' type='button' id='skin-default' name='glpi_skin' value=\"Default\" onclick='location.href=\"config.php?theme=default.css\"; location.href=\"config.php\"'> Default </button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' id='skin-default' name='glpi_skin' value=\"Default\" onclick='submitPreset(\"theme\",\"default.css\")'> Default </button></td>
 						<td>&nbsp;&nbsp;</td>		
-						<td><button class='btn btn-primary btn-sm' type='button' id='skin-material' name='glpi_skin' value=\"Material\" onclick='location.href=\"config.php?theme=material.css\"; location.href=\"config.php\"'> Material </button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' id='skin-material' name='glpi_skin' value=\"Material\" onclick='submitPreset(\"theme\",\"material.css\")'> Material </button></td>
 						<td>&nbsp;&nbsp;</td>				
-						<td><button class='btn btn-primary btn-sm' type='button' id='skin-glpi' name='glpi_skin' value=\"GLPI\" onclick='location.href=\"config.php?theme=glpi.css\"; location.href=\"config.php\"'>GLPI</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' id='skin-glpi' name='glpi_skin' value=\"GLPI\" onclick='submitPreset(\"theme\",\"glpi.css\")'>GLPI</button></td>
 						<td>&nbsp;&nbsp;</td>										
-						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Graphite\" id='skin-graphite' onclick='location.href=\"config.php?theme=graphite.css\"; location.href=\"config.php\"'>Graphite</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Graphite\" id='skin-graphite' onclick='submitPreset(\"theme\",\"graphite.css\")'>Graphite</button></td>
 						<td>&nbsp;&nbsp;</td>
-						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Nature\" id='skin-nature' onclick='location.href=\"config.php?theme=nature.css\"; location.href=\"config.php\"'>Nature</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Nature\" id='skin-nature' onclick='submitPreset(\"theme\",\"nature.css\")'>Nature</button></td>
 						<td>&nbsp;&nbsp;</td>
-						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Transparent\" id='skin-trans' onclick='location.href=\"config.php?theme=trans.css\"; location.href=\"config.php\"'>Transparent</button></td>					
+						<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Transparent\" id='skin-trans' onclick='submitPreset(\"theme\",\"trans.css\")'>Transparent</button></td>
 					</tr>
 					
 					<tr>
@@ -266,18 +320,18 @@ function reload() {
 						<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
 						<td>
 							<div id='theme-bg' class='theme-bg'>
-								<div id='button-bg' onclick='location.href=\"config.php?back=back.jpg\"'></div>
-								<div id='button-bg1' onclick='location.href=\"config.php?back=bg1.jpg\"'></div>
-								<div id='button-bg2' onclick='location.href=\"config.php?back=bg2.jpg\"'></div>
-								<div id='button-bg3' onclick='location.href=\"config.php?back=bg3.jpg\"'></div>
-								<div id='button-bg4' onclick='location.href=\"config.php?back=bg4.jpg\"'></div>								
-								<div id='button-bg5' onclick='location.href=\"config.php?back=bg5.jpg\"'></div>																																															
-								<div id='button-bg6' onclick='location.href=\"config.php?back=bg6.jpg\"'></div>
-								<div id='button-bg7' onclick='location.href=\"config.php?back=bg7.jpg\"'></div>
-								<div id='button-bg8' onclick='location.href=\"config.php?back=bg8.jpg\"'></div>
-								<div id='button-bg9' onclick='location.href=\"config.php?back=bg9.jpg\"'></div>
-								<div id='button-bg10' onclick='location.href=\"config.php?back=bg10.jpg\"'></div>
-								<div id='button-bg11' onclick='location.href=\"config.php?back=bg11.jpg\"'></div>
+								<div id='button-bg' onclick='submitPreset(\"back\",\"back.jpg\")'></div>
+								<div id='button-bg1' onclick='submitPreset(\"back\",\"bg1.jpg\")'></div>
+								<div id='button-bg2' onclick='submitPreset(\"back\",\"bg2.jpg\")'></div>
+								<div id='button-bg3' onclick='submitPreset(\"back\",\"bg3.jpg\")'></div>
+								<div id='button-bg4' onclick='submitPreset(\"back\",\"bg4.jpg\")'></div>
+								<div id='button-bg5' onclick='submitPreset(\"back\",\"bg5.jpg\")'></div>
+								<div id='button-bg6' onclick='submitPreset(\"back\",\"bg6.jpg\")'></div>
+								<div id='button-bg7' onclick='submitPreset(\"back\",\"bg7.jpg\")'></div>
+								<div id='button-bg8' onclick='submitPreset(\"back\",\"bg8.jpg\")'></div>
+								<div id='button-bg9' onclick='submitPreset(\"back\",\"bg9.jpg\")'></div>
+								<div id='button-bg10' onclick='submitPreset(\"back\",\"bg10.jpg\")'></div>
+								<div id='button-bg11' onclick='submitPreset(\"back\",\"bg11.jpg\")'></div>
 							</div>
 						</td>
 					</tr>
@@ -307,13 +361,13 @@ function reload() {
 					</tr>
 					<tr><td height='10px'></td></tr>
 					<tr style='text-align:center;'>				
-						<td><button class='btn btn-primary btn-sm' type='button' id='default' name='gcolor' value=\"Default\" onclick='location.href=\"config.php?colors=grid-light.js\"'> Default </button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' id='default' name='gcolor' value=\"Default\" onclick='submitPreset(\"colors\",\"grid-light.js\")'> Default </button></td>
 						<td>&nbsp;&nbsp;</td>						
-						<td><button class='btn btn-primary btn-sm' type='button' id='dark' name='gcolor' value=\"Dark Unica\" onclick='location.href=\"config.php?colors=dark-unica.js\"'>Dark Unica</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' id='dark' name='gcolor' value=\"Dark Unica\" onclick='submitPreset(\"colors\",\"dark-unica.js\")'>Dark Unica</button></td>
 						<td>&nbsp;&nbsp;</td>
-						<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Sand Signika\" id='sand' onclick='location.href=\"config.php?colors=sand-signika.js\"'>Sand Signika</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Sand Signika\" id='sand' onclick='submitPreset(\"colors\",\"sand-signika.js\")'>Sand Signika</button></td>
 						<td>&nbsp;&nbsp;</td>
-						<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Clean\" id='clean' onclick='location.href=\"config.php?colors=grid_ligh.js\"'>Clean</button></td>
+						<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Clean\" id='clean' onclick='submitPreset(\"colors\",\"grid-light.js\")'>Clean</button></td>
 					</tr>								
 				
 				</table>	";			
