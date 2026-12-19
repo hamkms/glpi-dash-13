@@ -298,7 +298,9 @@ else {
 
 // Chamados
 
-if($id_fab == '' && $id_mod == '') {
+$consulta = 0;
+
+if($type !== '' && $id_fab == '' && $id_mod == '') {
 
 	if($type != 'software') {
 			$sql_cham =
@@ -337,7 +339,7 @@ if($id_fab == '' && $id_mod == '') {
 	}
 
 
-if($id_fab != '' && $id_mod == '') {
+if($type !== '' && $id_fab != '' && $id_mod == '') {
 
 	if($type != 'software') {
 			$sql_cham =
@@ -377,7 +379,7 @@ if($id_fab != '' && $id_mod == '') {
 	}
 
 //else {
-if($id_fab != '' && $id_mod != '') {
+if($type !== '' && $id_fab != '' && $id_mod != '') {
 
 	if($type != 'software') {
 			$sql_cham =
@@ -446,7 +448,7 @@ echo "
 <tbody>";
 
 
-while($row = $DB->fetch_array($result_cham)){
+while($row = $DB->fetchAssoc($result_cham)){
 
 if($type == 'software') {
 
