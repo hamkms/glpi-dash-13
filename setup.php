@@ -41,7 +41,7 @@ function plugin_dashboard_check_prerequisites(){
 
 function plugin_dashboard_check_config($verbose=false){
    if ($verbose) {
-      echo "Installed / not configured";
+      echo "No configuration required";
    }
    return true;
 }

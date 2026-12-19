@@ -62,7 +62,7 @@ if ($conta > 10){
 	
 	for($i=10; $i < $conta; $i++) {
 
-		if($quant2[$i] != 0) {
+	if(($quant2[$i] ?? 0) != 0) {
 			$till[$i] = $quant2[$i];
 		}
 		else {

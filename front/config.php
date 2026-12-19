@@ -116,7 +116,7 @@ function chart(theme) {
 			      echo '<div id="datas-tec2" class="col-md-12 fluid" style="background-color:#fff; margin-top:20px;">';
 					
 					//separa string com virgulas e converte em array
-					$format_Arr = $prev_ent;
+					$format_Arr = is_array($prev_ent) ? $prev_ent : array();
 					$formated_arr = array();
 					
 					foreach($format_Arr as $arr){
@@ -363,7 +363,7 @@ function chart(theme) {
 			$prev_status = $DB->fetchAssoc($result_sta);
 			
 			//separa string com virgulas e converte em array
-			$format_Arr = $prev_status;
+			$format_Arr = is_array($prev_status) ? $prev_status : array();
 			$formated_arr = array();
 			
 			foreach($format_Arr as $arr){

@@ -231,6 +231,8 @@ else {
 
 <?php 
 
+$order = "ORDER BY glpi_tickets.date_mod DESC";
+
 if(isset($_REQUEST['order'])) {
 
 	$order1 = $_REQUEST['order'];

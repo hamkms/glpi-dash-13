@@ -1,13 +1,11 @@
 <?php
 
-define('GLPI_ROOT', '../../../..');
-
 global $DB;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-$ver = explode(" ",implode(" ",plugin_version_dashboard()));
+$plugin_info = plugin_version_dashboard();
 
 ?>
 
@@ -51,7 +49,7 @@ $ver = explode(" ",implode(" ",plugin_version_dashboard()));
     <div class="modal-content">
       <div class="modal-header">
         <button type="button" class="close" data-dismiss="modal">&times;</button>
-        <h4 class="modal-title">Changelog - <?php echo __('Version')." ". $ver['1']; ?><br></h4>
+        <h4 class="modal-title">Changelog - <?php echo __('Version')." ". $plugin_info['version']; ?><br></h4>
       </div>
       <div class="modal-body">
       	<!-- Modal content -->

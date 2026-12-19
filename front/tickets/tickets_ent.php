@@ -223,6 +223,8 @@ else {
 
 <?php 
 
+$order = "ORDER BY glpi_tickets.date_mod DESC";
+
 if(isset($_REQUEST['order'])) {
 
 	$order1 = $_REQUEST['order'];
@@ -290,6 +292,7 @@ else {
 		
 		$show_tit = $DB->result($result_tit,0,'value');
 		
+		$th_due = '';
 		if($show_due == 1) {		
 			if($count_due > 0) {
 				$th_due = "<th style='text-align:center;'><a href='chamados.php?order=da'>&nbsp<font size=2.5pt; font-family='webdings'>&#x25BE;&nbsp;</font></a>". __('Due Date','dashboard')."<a href='chamados.php?order=dd'><font size=2.5pt; font-family='webdings'>&nbsp;&#x25B4;</font></a></th>";

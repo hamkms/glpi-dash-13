@@ -82,7 +82,7 @@ $months2 = $DB->doQuery($querya2) or die('erro a');
 $row_result2 = $DB->fetchAssoc($months2);
 
 	$v_row_result = $row_result['day_l'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 		$arr_grfa[$v_row_result] = $row_result2['nb'];
 		}
 	else {
@@ -167,7 +167,7 @@ $months2 = $DB->doQuery($querys2) or die('erro a');
 $row_result2 = $DB->fetchAssoc($months2);
 
 	$v_row_result = $row_result['day_l'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 		$arr_grfs[$v_row_result] = $row_result2['nb'];
 		}
 	else {
@@ -248,7 +248,7 @@ $months2 = $DB->doQuery($queryp2) or die('erro a');
 $row_result2 = $DB->fetchAssoc($months2);
 
 	$v_row_result = $row_result['day_l'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 		$arr_grfp[$v_row_result] = $row_result2['nb'];
 		}
 	else {

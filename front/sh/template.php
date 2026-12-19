@@ -1,5 +1,4 @@
 <?php
-define('GLPI_ROOT', '../../..');
 	require_once __DIR__ . '/../inc/sanitize_dates.php';
 	require_once __DIR__ . '/../inc/sanitize_settings.php';
 
@@ -487,8 +486,8 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
 				 <li>
               <?php
               //version check	              								              							
-					$ver = explode(" ",implode(" ",plugin_version_dashboard()));																																		
-					$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$ver[1];
+					$plugin_info = plugin_version_dashboard();
+					$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$plugin_info['version'];
 					$headers = get_headers($urlv, 1);										
 
 					if($headers[0] != '') {

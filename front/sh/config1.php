@@ -1,8 +1,6 @@
 <?php
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 
-define('GLPI_ROOT', '../../..');
-
 global $DB;
 
 Session::checkLoginUser();

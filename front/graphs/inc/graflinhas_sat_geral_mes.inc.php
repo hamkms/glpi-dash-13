@@ -82,7 +82,7 @@ else {
 			$row_result2 = $DB->fetchAssoc($resultm);
 
 			$v_row_result = $row_result['day'];
-			if($row_result2['nb'] != '') {
+			if(($row_result2['nb'] ?? '') != '') {
 				$arr_grfm[$v_row_result] = $row_result2['nb'];
 			}
 			else {
@@ -162,7 +162,7 @@ if($interval >= "31") {
 		$row_result2 = $DB->fetchAssoc($resulta2);
 
 		$v_row_result = $row_result['day_l'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 			$arr_grfa[$v_row_result] = $row_result2['nb'];
 		}
 	   else {
@@ -192,7 +192,7 @@ else {
 		$row_result2 = $DB->fetchAssoc($resulta2);
 
 		$v_row_result = $row_result['day'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 			$arr_grfa[$v_row_result] = $row_result2['nb'];
 		}
 		else {
@@ -258,7 +258,7 @@ else {
 		$row_result2 = $DB->fetchAssoc($results);
 	
 		$v_row_result = $row_result['day'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 			$arr_grfs[$v_row_result] = $row_result2['nb'];
 		}
 		else {
@@ -325,7 +325,7 @@ else {
 		$row_result2 = $DB->fetchAssoc($resultf);
 	
 		$v_row_result = $row_result['day'];
-		if($row_result2['nb'] != '') {
+		if(($row_result2['nb'] ?? '') != '') {
 			$arr_grff[$v_row_result] = $row_result2['nb'];
 		}
 		else {

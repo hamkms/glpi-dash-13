@@ -1,5 +1,4 @@
 <?php
-define('GLPI_ROOT', '../../..');
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 global $DB;

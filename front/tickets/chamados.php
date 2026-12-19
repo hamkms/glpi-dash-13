@@ -242,6 +242,8 @@ $ent_name = $DB->result($result_n, 0, 'cname');
 		
 		<?php 				
 		
+		$order = "ORDER BY glpi_tickets.date_mod DESC";
+
 		if(isset($_REQUEST['order'])) {
 		
 			$order1 = $_REQUEST['order'];
@@ -311,6 +313,7 @@ $ent_name = $DB->result($result_n, 0, 'cname');
 				
 				$show_tit = $DB->result($result_tit,0,'value');
 				
+				$th_due = '';
 				if($show_due != 0) {
 					if($count_due > 0) {
 						$th_due = "<th style='text-align:center; color:#fff;'><a href='chamados.php?order=da'>&nbsp<font size=2.5pt; font-family='webdings'style='color:#fff;'>&#x25BE;&nbsp;</font></a>". __('Due Date','dashboard')."<a href='chamados.php?order=dd'><font size=2.5pt; font-family='webdings'style='color:#fff;'>&nbsp;&#x25B4;</font></a></th>";

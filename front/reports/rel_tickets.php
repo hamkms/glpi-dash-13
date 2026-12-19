@@ -80,6 +80,8 @@ function margins() {
 						$result_lay = $DB->doQuery($query_lay);					
 						$layout = $DB->result($result_lay,0,'value');
 						
+	$margin = '0px 2% 0px 2%';
+
 	//redirect to index
 	if($layout == '0')
 	{

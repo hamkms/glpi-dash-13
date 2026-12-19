@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 
 global $DB;  
+global $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);

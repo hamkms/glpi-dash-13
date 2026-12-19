@@ -96,7 +96,9 @@ class PluginDashboardConfig extends CommonDBTM {
       }
 
       echo "</table></div>";
-      Html::closeForm();
+      if ($canedit) {
+         Html::closeForm();
+      }
    }
 
 
