@@ -62,3 +62,9 @@ If cleanup is ever desired: create a full database backup first, drop the duplic
 **Status:** Deferred; owner decision 2026-12-19 — SLA/OLA rules are not configured on the server yet, so this family is not in use.
 
 `front/graphs/oltsa.php`, `oltsr.php`, `slas.php`, `sltsa.php`, and `sltsr.php` query legacy columns (`glpi_tickets.olas_id_tto`, `glpi_tickets.olas_id_ttr`, `glpi_tickets.slas_id`, `glpi_olas.type`) that do not exist in the GLPI 12 schema, so these pages fail with a server error. The same family includes the related report pages `front/reports/rel_slas.php`, `rel_sltsa.php`, `rel_sltsas.php`, `rel_oltsa.php`, `rel_oltsas.php`, `rel_oltsr.php`, `rel_oltsrs.php` and a "por SLA" link in `front/sh/template.php`. Do not fix or remove this family without an explicit owner decision; if SLA/OLA analytics are ever needed, the queries must be rewritten against the GLPI 12 SLA/OLA schema (or the feature removed like the previously retired upload/notify functions).
+
+## Setup > Plugins row layout for this plugin
+
+**Status:** Deferred; owner decision 2026-12-19 — cosmetic question, not a defect, no action required.
+
+In GLPI **Setup > Plugins**, other plugins display License/Author/Version on three lines while this plugin appears on one. Investigation so far (read-only) found the `glpi_plugins` rows clean and structurally identical to other plugins, and the GLPI core rendering path (`Plugin::getSpecificValueToDisplay()` + search output with `Search::LBBR`/`LBHR` markers) is shared by all plugins, so no plugin-side lever affects the wrapping; the difference is likely visual/viewport-dependent. No code change is needed; if it is ever revisited, compare the rendered `<td>` markup of this plugin's row with another plugin's row in the same browser, or capture a screenshot. Do not reinstall the plugin as a remedy.
