@@ -541,6 +541,7 @@ setTimeout(function(){
 				
 				$arr_arq = array();
 				$arquivos = array();    
+				$arr_ids = array();
 				       
 				   while($diretorio !== false && $arquivo = readdir($diretorio)){   
 				      
