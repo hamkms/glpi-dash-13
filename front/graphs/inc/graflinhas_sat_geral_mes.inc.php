@@ -42,6 +42,7 @@ if($interval <= "31") {
 
 //chamados mensais
 $arr_grfm = array();
+$resultm = null;
 
 if($interval >= "31") {
 
@@ -100,13 +101,15 @@ $opened = array_sum($quantm);
 
 
 //array to compare months
-$DB->dataSeek($resultm, 0);
-
 $arr_month = array();
 
-while ($row_result = $DB->fetchAssoc($resultm)){
-	$v_row_result = $row_result['day_l'];
-	$arr_month[$v_row_result] = 0;
+if ($resultm) {
+	$DB->dataSeek($resultm, 0);
+
+	while ($row_result = $DB->fetchAssoc($resultm)){
+		$v_row_result = $row_result['day_l'];
+		$arr_month[$v_row_result] = 0;
+	}
 }
 
 $arr_grfa = array();
