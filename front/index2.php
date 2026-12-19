@@ -1240,7 +1240,7 @@ $total_users = $DB->fetchAssoc($result_users);
 <script src="js/highcharts-3d.js" type="text/javascript" ></script>
 <script src="js/modules/exporting.js" type="text/javascript" ></script>
 <script src="js/modules/no-data-to-display.js" type="text/javascript" ></script>
-<script src="js/themes/<?php echo $_SESSION['charts_colors'] ?>"></script>';
+<script src="js/themes/<?php echo dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '') ?>"></script>';
 <!-- knob -->
 <script src="js/jquery.knob.js"></script>
 

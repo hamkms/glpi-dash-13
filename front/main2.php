@@ -930,7 +930,7 @@ $total_due = $DB->fetchAssoc($result_due);
 <?php if (basename((string) $_SESSION['charts_colors']) === 'default.js') { ?>
 <script src="js/themes/default.js"></script>
 <?php } else { ?>
-<script src="js/themes/<?php echo $_SESSION['charts_colors']; ?>"></script>
+<script src="js/themes/<?php echo dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>"></script>
 <?php } ?>
 <script src="js/glpi12-theme.js"></script>
 
