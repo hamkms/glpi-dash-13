@@ -65,9 +65,13 @@ function plugin_dashboard_install(){
 
 
 /**
- * Runs the idempotent schema migrations when GLPI updates the plugin.
- * GLPI calls this hook on plugin version changes; every step re-checks the
- * current schema/data state, so re-runs are safe.
+ * Compatibility entry point running the idempotent schema migrations.
+ * Verified against GLPI 12.0.3: the core has no dedicated plugin update
+ * hook; upgrading a plugin re-runs plugin_dashboard_install() (Setup >
+ * Plugins "Upgrade" submits the install action), which already calls
+ * dashboard_migrate_schema(). This function exists so any GLPI version or
+ * tooling that invokes plugin_<directory>_update() still gets migrations.
+ * Every migration step re-checks schema/data state, so re-runs are safe.
  */
 function plugin_dashboard_update(){
 
