@@ -951,7 +951,7 @@ else {
               <?php
 
               //version check	                      
-					$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update'";																
+					$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update' AND users_id = ".$_SESSION['glpiID']."";
 					$result_up = $DB->doQuery($query_up);
 					
 					$up_option = $DB->result($result_up,0,'value');	

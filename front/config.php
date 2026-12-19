@@ -7,8 +7,6 @@ global $DB;
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-$can_toggle_update = Session::haveRight(Config::$rightname, UPDATE);
-
 ?>        
 
 <!DOCTYPE html>
@@ -507,8 +505,7 @@ function chart(theme) {
 
 		
 		//get update option
-		if ($can_toggle_update) {
-		$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update'";																
+		$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update' AND users_id = ".$_SESSION['glpiID']."";
 		$result_up = $DB->doQuery($query_up);
 		
 		$up_option = $DB->result($result_up,0,'value');	
@@ -534,15 +531,8 @@ function chart(theme) {
 			
 			echo "</td>\n";
 			echo "</tr>\n";				
-			
-			}
 
 			if(isset($_POST['up']))  {
-				if (!$can_toggle_update) {
-				    http_response_code(403);
-				    echo htmlescape(__('You are not allowed to change this setting.'));
-				    exit;
-				}
 				$update = $_POST['up'];
 				if (!in_array($update, ['0', '1'])) {
 				    http_response_code(400);
@@ -551,7 +541,7 @@ function chart(theme) {
 				}
 
 				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('update', '".$DB->escape($update)."', 'x') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
+							  VALUES ('update', '".$DB->escape($update)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
 				$result = $DB->doQuery($query);
 			}
 
