@@ -5,7 +5,6 @@ Session::checkLoginUser();
 Session::checkRight("profile", READ);
 include_once "../inc/functions.php";
 
-$mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
 
 ?>
 

@@ -237,19 +237,6 @@ $con = $_GET['con'];
 
 if($con == "1") {
 
-if(!isset($_POST['date1']))
-{
-	//$data_ini2 = $_GET['date1'];
-	//$data_fin2 = $_GET['date2'];
-	$data_ini2 = date("Y-01-01");
-	$data_fin2 = date("Y-m-d");
-}
-
-else {
-	$data_ini2 = $_POST['date1'];
-	$data_fin2 = $_POST['date2'];
-}
-
 if(!isset($_POST["sel_tec"])) {
 	$id_tec = $_SESSION['glpiID'];
 }

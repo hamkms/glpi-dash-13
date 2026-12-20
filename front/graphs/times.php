@@ -7,7 +7,6 @@ Session::checkRight("profile", READ);
 
 global $DB;
 
-$mydate = isset($_POST["date1"]) ? $_POST["date1"] : "";
 ?>
 
 <html> 

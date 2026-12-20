@@ -254,18 +254,6 @@ else { $con = ''; }
 
 if($con == "1") {
 
-if(!isset($_POST['date1']))
-{	
-	$data_ini2 = $_GET['date1'];	
-	$data_fin2 = $_GET['date2'];
-}
-
-else {	
-	$data_ini2 = $_POST['date1'];	
-	$data_fin2 = $_POST['date2'];	
-}  
-
-
 if($id_grp <= 0) {
 	echo '<script language="javascript"> alert(" ' . __('Select a group','dashboard') . ' "); </script>';
 	echo '<script language="javascript"> location.href="graf_grupo.php"; </script>';

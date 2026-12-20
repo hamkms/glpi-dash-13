@@ -45,11 +45,6 @@ else {
 	$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.")";
 }
 
-//limits
-if($sel_ent == 0) { $limit = "LIMIT 25"; }
-else { $limit = "";}
-
-
 $sql_cat = "
 SELECT glpi_itilcategories.id, glpi_itilcategories.completename AS name, count(glpi_tickets.id) AS total
 FROM `glpi_itilcategories`, glpi_tickets
