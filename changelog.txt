@@ -1,5 +1,12 @@
-dashboard-13 1.1.10
+dashboard-13 1.1.11
 ==================
+
+Release 1.1.11
+-------------
+- Security hardening: plugin-level auth gates on all pages, output escaping for database-derived names and chart data, allowlists for theme, period, and priority-color values, and a hardened legacy settings page.
+- GLPI 12 / PHP 8.4 compatibility: fixed fatal errors on legacy routes, repaired include paths, and made schema migrations idempotent.
+- Assets report now lists only ticket-linked software with a unified query and 10-row pagination; fixed material-theme filter buttons, location map, entity placeholder filters, and the Russian translation typo.
+- Cleanup: removed dead code, debug output, and unused CDN references.
 
 Release 1.1.10
 -------------
