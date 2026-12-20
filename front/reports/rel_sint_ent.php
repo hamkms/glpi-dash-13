@@ -430,7 +430,7 @@ $content = "
 			 <tbody>		
 			 <tr>
 			 <td>" .__('Entity')."</td>
-			 <td align='right'>".$entname ."</td>
+			 <td align='right'>".htmlescape($entname) ."</td>
 			 </tr>		
 			 <tr>
 			 <td>". __('Period','dashboard')." </td>";

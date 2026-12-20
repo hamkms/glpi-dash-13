@@ -347,7 +347,7 @@ else {
 	echo "
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
-			<td style='vertical-align:middle;'> ". substr($row_user['descr'],0,55) ." </td>
+			<td style='vertical-align:middle;'> ". substr(htmlescape($row_user['descr']),0,55) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['abertura']) ." </td>
@@ -356,7 +356,7 @@ else {
 				<span class='label' style=\"background:url('../img/stars/star". $row['nota']."_22.png') no-repeat;
 				color:#000 !important; padding-left: 8px !important; padding-top: 4px; font-size:11px; \">".$row['nota']. "</span>
 			</td>
-			<td style='vertical-align:middle; text-align:left; width:30%;'> ". $row['comentarios']." </td>
+			<td style='vertical-align:middle; text-align:left; width:30%;'> ". htmlescape($row['comentarios'])." </td>
 	
 		</tr>";
 	

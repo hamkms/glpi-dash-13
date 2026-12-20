@@ -312,7 +312,7 @@ if($con == "1") {
 		$total = $DB->fetchAssoc($result2);
 		
 		echo '<div id="entidade" class="col-md-12 col-sm-12 fluid" style="margin-top: -110px !important;">';
-		echo $ent_name['name']." ".$and_sons." - <span> ".$total['total']." ".__('Tickets','dashboard')."</span>";
+		echo htmlescape($ent_name['name'])." ".$and_sons." - <span> ".$total['total']." ".__('Tickets','dashboard')."</span>";
       ?>
 		 
 		</div>

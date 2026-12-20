@@ -202,7 +202,7 @@ else {
 			<div class="content">
 				<div class="cf-td">
 				<!-- <div class="cf-td cf-td-12"> -->
-					<div class="cf-version metric-small" style="font-size:30px !important;"><?php echo $actent; ?></div>
+					<div class="cf-version metric-small" style="font-size:30px !important;"><?php echo htmlescape($actent); ?></div>
 					<div class="cf-td-time metric hora"></div>
 					<div class="cf-td-dd">
 						<!--<p class="cf-td-day metric-small" ></p>

@@ -596,7 +596,7 @@ $content .= "
 			
 			while($row = $DB->fetchAssoc($result_cat)) {
 				$content .= "<tr>
-				 <td>".$row['cat_name']."</td>
+				 <td>".htmlescape($row['cat_name'])."</td>
 				 <td align='right'>".$row['cat_conta']."</td>			
 				 </tr> ";	
 			}		    

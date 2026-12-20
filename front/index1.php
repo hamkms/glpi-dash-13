@@ -292,7 +292,7 @@ else {
 				<div id="navbar-left" class="nav navbar-nav pull-left hidden-xs" style="margin-top: 20px;"> 					    
 		        <a href="index.php" style="margin-top:6px; margin-left: 30px;">           
 		            <span class="name" style="color: #FFF; font-size:14pt;">
-		                GLPI - <?php echo $ent_name; ?>
+		                GLPI - <?php echo htmlescape($ent_name); ?>
 		            </span>            
 		        </a>					    
      </div>

@@ -205,7 +205,7 @@ else {
 		<table class="col-ms-12 col-sm-12" style="margin-left: auto; margin-right: auto;">
 			<tr><td>&nbsp;</td></tr>
 			<tr>
-				<td align="center"><span class="titulo_cham"><?php echo  $ent_name; ?></span> </td>
+				<td align="center"><span class="titulo_cham"><?php echo  htmlescape($ent_name); ?></span> </td>
 			</tr>
 			<tr>
 				<td align="center">
@@ -403,7 +403,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 			<td style='vertical-align:middle;'><span style='color:#000099';><img src=../../../../pics/".$status1.".png />  ".Ticket::getStatus($row['status'])."</span ></td>";
 
 		if($show_tit != 0 || $show_tit == '') {	
-			echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span >" . $row['descri'] . "</span> </a></td>";
+			echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span >" . htmlescape($row['descri']) . "</span> </a></td>";
 		}
 
 		if(isset($row_tec['name'])) {		

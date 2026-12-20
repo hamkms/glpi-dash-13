@@ -423,7 +423,7 @@ else {
 			<td style='vertical-align:middle;'><span style='color:#000099';><img src=../../../../pics/".$status1.".png />  ".Ticket::getStatus($row['status'])."</span ></td>";		
 	
 		if($show_tit != 0 || $show_tit == '') {	
-			echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span >" . $row['descri'] . "</span> </a></td>";
+			echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span >" . htmlescape($row['descri']) . "</span> </a></td>";
 		}
 	
 		echo "<td style='vertical-align:middle;'><span >". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ."</span> </td>		

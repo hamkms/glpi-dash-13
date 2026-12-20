@@ -547,7 +547,7 @@ else {
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 			<td style='vertical-align:middle; font-size:10px;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])." </td>
 			<td style='vertical-align:middle;'> ". Ticket::getTicketTypeName($row['TYPE']) ." </td>
-			<td style='vertical-align:middle;'> ". substr($row['descr'],0,55) ." </td>
+			<td style='vertical-align:middle;'> ". substr(htmlescape($row['descr']),0,55) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ". htmlescape($row_user['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ". htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". $row_cat['completename'] ." </td>

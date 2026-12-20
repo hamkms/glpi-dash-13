@@ -299,7 +299,7 @@ while($row = $DB->fetchAssoc($result_cons1)){
 	
 	<table class='fluid'  style='width:100%; font-size: 18px; font-weight:bold; margin-bottom: 30px;' cellpadding = 1px>
 		<tr>
-			<td style='vertical-align:middle; width:40%;'> <span style='color: #000;'>".__('Entity').": </span>  ". $tech. "</td>
+			<td style='vertical-align:middle; width:40%;'> <span style='color: #000;'>".__('Entity').": </span>  ". htmlescape($tech). "</td>
 			<td colspan='3' style='font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'>".__('Period', 'dashboard') .": </span> " . conv_data($data_ini2) ." a ". conv_data($data_fin2)."</td>
 		</tr>
 		<tr><td>&nbsp;</td></tr>

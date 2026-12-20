@@ -180,7 +180,7 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
 					    <li class="dropdown">
 					        <a class="dropdown-toggle" data-toggle="dropdown" href="#" style="margin-top: 6px;">           
 					            <span class="name" style="color:#FFF; font-size:14pt;">
-					                <?php echo $ent_name; ?>  
+					                <?php echo htmlescape($ent_name); ?>
 					            </span>            
 					        </a>
 					        <ul class="dropdown-menu skins">

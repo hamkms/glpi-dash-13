@@ -284,7 +284,7 @@ $selected = $id_loc;
 		$total = $DB->fetchAssoc($result2);
 		
 		echo '<div id="entidade" class="col-md-12 fluid">';
-		echo $ent_name['name']." - <span> ".$total['total']." ".__('Tickets','dashboard')."</span>
+		echo htmlescape($ent_name['name'])." - <span> ".$total['total']." ".__('Tickets','dashboard')."</span>
 		</div>";
 		?>
 		

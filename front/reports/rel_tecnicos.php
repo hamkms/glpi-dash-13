@@ -343,7 +343,7 @@ if( $id_techs != -1 && $id_techs != 0 ) {
 	echo "
 	<table class='fluid' style='font-size: 18px; font-weight:bold; margin-bottom: 30px;' cellpadding = 1px>
 		<tr>
-			<td style='color: #000;'>". __('Group') .":  ". $grp_name ." </td>
+			<td style='color: #000;'>". __('Group') .":  ". htmlescape($grp_name) ." </td>
 		</tr>
 	</table>";
 }
@@ -587,7 +587,7 @@ else { $barra_due = 0;}
 		<tr>
 			<td style='vertical-align:middle; text-align:left;'><i class='del fa fa-times' style='cursor:pointer;' title='". __('Hide') ."'>&nbsp;&nbsp;&nbsp; </i>
 				<img class='avatar2' width='40px' height='43px' src='".User::getURLForPicture($id_tec['picture'])."'></img>&nbsp;&nbsp;
-				<a href='rel_tecnico.php?con=1&sel_tec=". $id_tec['id'] ."&date1=".$data_ini."&date2=".$data_fin."' target='_blank' >" . $id_tec['fname'].' '.$id_tec['rname']. ' ('.$id_tec['id'].")</a>
+				<a href='rel_tecnico.php?con=1&sel_tec=". $id_tec['id'] ."&date1=".$data_ini."&date2=".$data_fin."' target='_blank' >" . htmlescape($id_tec['fname']).' '.htmlescape($id_tec['rname']). ' ('.$id_tec['id'].")</a>
 			</td>
 			<td style='vertical-align:middle; text-align:center;'> ". $total ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". $abertos ." </td>

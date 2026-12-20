@@ -437,14 +437,14 @@ $ent_name = $DB->result($result_n, 0, 'cname');
 						<td style='vertical-align:middle;'><span><img src=../../../../pics/".$status1.".png /> ".Ticket::getStatus($row['status'])."</span ></td>";
 					
 					if($show_tit != 0 || $show_tit == '') {	
-						echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span>" . $row['descri'] . "</span> </a></td>";
+						echo "<td style='vertical-align:middle;'><a href=../../../../front/ticket.form.php?id=". $row['id'] ." target=_blank > <span>" . htmlescape($row['descri']) . "</span> </a></td>";
 					}
 						
 					echo "<td style='vertical-align:middle;'><span >". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ."</span> </td>
 						<td style='vertical-align:middle;'><span >". htmlescape($row_req['name']) ." ".htmlescape($row_req['sname']) ."</span> </td>";
 	
 					if($show_ent == 1) {
-						echo "<td style='vertical-align:middle; text-align:left; font-size:14pt;'>" . $row_ent['cname'] . "</td>";
+						echo "<td style='vertical-align:middle; text-align:left; font-size:14pt;'>" . htmlescape($row_ent['cname']) . "</td>";
 					}
 						
 					if($show_loc == 1) {
