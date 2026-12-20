@@ -364,6 +364,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 		$result_prio = $DB->doQuery($sql_prio);	
 		$row_prio = $DB->fetchAssoc($result_prio);	
 		
+		$prio_color = (isset($row_prio['value']) && preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $row_prio['value'])) ? $row_prio['value'] : '';
 		$priority = substr($row_prio['name'],9,10);
 		
 		if($priority == 1) {
@@ -452,7 +453,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 		}
 			
 		echo "				
-			<td style='vertical-align:middle; text-align:center; background-color:". $row_prio['value'] .";'>" . $prio_name . "</td>
+			<td style='vertical-align:middle; text-align:center; background-color:". $prio_color .";'>" . $prio_name . "</td>
 		</tr>"; 		 
 		 } 
  		 

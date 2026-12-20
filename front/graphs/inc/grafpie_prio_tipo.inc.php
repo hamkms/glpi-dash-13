@@ -94,8 +94,8 @@ $(function () {
                 name: '".__('Tickets','dashboard')."',
                 data: [
                     {
-                        name: '" . $grf2[0] . "',
-                        y: $quant2[0],
+                        name: '" . ($grf2[0] ?? '') . "',
+                        y: " . ($quant2[0] ?? 0) . ",
                         sliced: true,
                         selected: true
                     },";

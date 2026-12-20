@@ -485,9 +485,9 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
               //version check	              								              							
 					$plugin_info = plugin_version_dashboard();
 					$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$plugin_info['version'];
-					$headers = get_headers($urlv, 1);										
+					$headers = get_headers($urlv, 1);
 
-					if($headers[0] != '') {
+					if(is_array($headers) && isset($headers[0]) && $headers[0] != '') {
 					//if ($headers[0] == 'HTTP/1.1 200 OK') { }
 
 						if (strpos($headers[0], '200') === false) {
@@ -514,21 +514,21 @@ echo '<h5 class="label1 label-default"> <i class="fa fa-info-circle"></i>  Serve
 	<ul class="list-unstyled list-info-sidebar" style="color: #cecece;">
 		<li class="data-row">
 			<span class="data-name" >OS:</span>
-			<span class="data-value">'; include './sh/issue.php'; 
+			<span class="data-value">'; include __DIR__ . '/issue.php';
 		
 echo		'</span>
 		</li>
 
 		<li class="data-row">
 			<span class="data-name" >UP:</span>
-			<span class="data-value">'; include './sh/uptime.php'; 
+			<span class="data-value">'; include __DIR__ . '/uptime.php';
 			
 echo		'</span>
 		</li>
 
 		<li class="data-row">
 			<span class="data-name" >MEM:</span>
-			<span class="data-value">'; include './sh/mem.php'; 
+			<span class="data-value">'; include __DIR__ . '/mem.php';
 
 echo '<div class="progress" style="height: 5px;">
     		<div class="progress-bar progress-striped '.$corm.' " style="width: '.$umem.'%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="'.$umem.'" role="progressbar"></div>
@@ -538,7 +538,7 @@ echo '<div class="progress" style="height: 5px;">
 
 		<li class="data-row">
 			<span class="data-name" >DISK:</span>
-			<span class="data-value">'; include './sh/df.php'; 
+			<span class="data-value">'; include __DIR__ . '/df.php';
 
 echo '<div class="progress" style="height: 5px;">
     		<div class="progress-bar  progress-striped '.$cord.'" style="width: '.$udisk.'%" aria-valuemax="100" aria-valuemin="0" aria-valuenow="'.$udisk.'" role="progressbar"></div>

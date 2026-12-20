@@ -144,9 +144,9 @@ else {
 	
 		$plugin_info = plugin_version_dashboard();
 					$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$plugin_info['version'];
-		$headers = get_headers($urlv, 1);										
-		
-		if($headers[0] != '') {
+		$headers = get_headers($urlv, 1);
+
+		if(is_array($headers) && isset($headers[0]) && $headers[0] != '') {
 			//if ($headers[0] == 'HTTP/1.1 200 OK') { }
 					if (strpos($headers[0], '200') === false) {
 						$newversion = "<a href='https://github.com/hamkms/glpi-dash-13/releases' target='_blank' rel='noopener noreferrer' style='margin-right: 12px; color:#fff;' class='blink_me'><i class='fa fa-refresh'></i><span>&nbsp;&nbsp;".  __('New version','dashboard'). " ". __( 'avaliable','dashboard'). " </span></a>";

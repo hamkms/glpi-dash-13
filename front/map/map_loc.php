@@ -242,7 +242,7 @@ while ($row_id = $DB->fetchAssoc($res_coo)) {
   $local = $row['location']; 
   $lat = $row['lat']; 
   $lng = $row['lng']; 
-  $quant = $row_cham['conta'];  
+  $quant = $row_cham['conta'] ?? 0;
 
 if ($quant == 0) {
 	$quant = 0;

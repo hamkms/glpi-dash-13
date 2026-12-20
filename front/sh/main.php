@@ -7,6 +7,19 @@ global $CFG_GLPI;
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
+$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
+$result_e = $DB->doQuery($sql_e);
+$sel_ent = $DB->result($result_e,0,'value');
+
+if($sel_ent != '') {
+	$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.")";
+}
+
+else {
+	$ent = implode(",",$_SESSION['glpiactiveentities']);
+	$entidade = "AND glpi_tickets.entities_id IN (".$ent.")";
+}
+
 # years in index
 $sql_y = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'num_years' AND users_id = ".$_SESSION['glpiID']."";
 $result_y = $DB->doQuery($sql_y);
@@ -321,7 +334,7 @@ setTimeout(function(){
 	</div>
 
 	   <?php 
-			include ("graphs/inc/index/graflinhas_index_sel.inc.php");
+			include (__DIR__ . "/../graphs/inc/index/graflinhas_index_sel.inc.php");
 		?>					
 	
 	<div class="row-fluid" style="margin-top: 75px;">
@@ -329,7 +342,7 @@ setTimeout(function(){
 		<div class="col-sm-6 col-md-6 knob-wrapper">
 			<div id="pie1" style="height:320px;"> 			
 				<?php
-				include ("graphs/inc/index/grafpie_index.inc.php");
+				include (__DIR__ . "/../graphs/inc/index/grafpie_index.inc.php");
 				?> 	 						            
 			</div> 
 		</div>
@@ -337,7 +350,7 @@ setTimeout(function(){
 		<div class="col-sm-6 col-md-6 knob-wrapper">
 			<div id="pie2" style="height:320px;"> 
 				<?php
-				include ("graphs/inc/index/grafpie_stat_geral.inc.php");
+				include (__DIR__ . "/../graphs/inc/index/grafpie_stat_geral.inc.php");
 				?> 	 				              
 			</div> 
   		</div>  

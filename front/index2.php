@@ -957,9 +957,9 @@ else {
                     								              								
 					$plugin_info = plugin_version_dashboard();
 								$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$plugin_info['version'];
-					$headers = get_headers($urlv, 1);										
+					$headers = get_headers($urlv, 1);
 
-					if($headers[0] != '') {
+					if(is_array($headers) && isset($headers[0]) && $headers[0] != '') {
 
 					//if ($headers[0] == 'HTTP/1.1 200 OK') { }
 								if (strpos($headers[0], '200') === false) {
