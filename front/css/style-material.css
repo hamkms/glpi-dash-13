@@ -36,7 +36,7 @@ body {
 	color: #fff;
 	padding-top: 15px;
 	padding-bottom: 20px;
-	height: 340px;
+	min-height: 340px;
 	margin-left: -6%;		
 	margin-top: -3%;
 	position: relative;
@@ -365,7 +365,7 @@ body {
 	width: 900px;
 	margin-left: -500px;
 	left: 50%; 
-	position: absolute; 
+	position: relative;
 	text-align: center;
 	margin-bottom: 12px;
 	margin-top: -20px;
