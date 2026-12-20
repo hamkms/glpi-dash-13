@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth_gate.php';
+
 global $DB, $userID;
 
 $query_info = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'info' AND users_id = " . (int) $userID;

@@ -6,7 +6,7 @@ global $DB;
 
 require_once __DIR__ . '/inc/sanitize_settings.php';
 
-Session::checkLoginUser();
+require_once __DIR__ . '/inc/auth_gate.php';
 
 $userID = $_SESSION['glpiID'];
 

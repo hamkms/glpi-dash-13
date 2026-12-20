@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 global $DB;
 $entityFilter = ($sel_ent == '' || $sel_ent == -1)
 	? implode(',', array_map('intval', $_SESSION['glpiactiveentities']))
