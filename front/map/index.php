@@ -118,7 +118,11 @@ else {
 if(isset($_GET['period_option'])) {
 
 	$post_date = $_GET['period_option'];
-	$period = $_GET['period_option'];
+	$period = $post_date;
+	$period_allowed = array('today', 'week', 'month', 'all');
+	if (!in_array($post_date, $period_allowed, true)) {
+		$period = "all";
+	}
 	
 	switch($post_date) {
 	
@@ -461,7 +465,7 @@ function initialize() {
 				        <button type="button" value="all" 	data-toggle="button" name="period" class="btn btn-default btnd" onclick="document.getElementById('period_option').value='all'; mapa();"><?php echo __('All', 'dashboard'); ?></button>
 				    </div>
 				    
-				    <input type="hidden" id="period_option" name="period_option" value="<?php echo $period; ?>">    
+				    <input type="hidden" id="period_option" name="period_option" value="<?php echo htmlescape($period); ?>">
 				</div>	
 				
 				<?php				
