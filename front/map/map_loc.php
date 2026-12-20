@@ -222,14 +222,14 @@ while ($row_id = $DB->fetchAssoc($res_coo)) {
 	
 	// get location tickets
 	$query_cham = "
-	SELECT locations_id, COUNT(id) AS conta
-	FROM glpi_tickets
-	WHERE locations_id = ".$row_id['id']."
-	AND status IN ".$status."
+	SELECT gt.locations_id, COUNT(gt.id) AS conta
+	FROM glpi_tickets gt
+	WHERE gt.locations_id = ".$row_id['id']."
+	AND gt.status IN ".$status."
 	".$sel_date."	
-	AND is_deleted = 0
-	GROUP BY locations_id 
-	ORDER BY locations_id DESC";	
+	AND gt.is_deleted = 0
+	GROUP BY gt.locations_id
+	ORDER BY gt.locations_id DESC";
 	
 	$result_cham = $DB->doQuery($query_cham) or die ("error query_cham");
 	$row_cham = $DB->fetchAssoc($result_cham); 
