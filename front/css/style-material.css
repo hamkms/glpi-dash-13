@@ -185,12 +185,12 @@ body {
 }
 
 #nada_rel {
-	margin-top: -50px;
+	margin-top: 30px;
 	margin-left: -3px;
 }
 
 #nada_tic {
-	margin-top: -5px;
+	margin-top: 30px;
 	margin-left: -3px;
 }
 
@@ -231,7 +231,7 @@ body {
 }
 
 .report-lg {
-	margin-top: -50px;
+	margin-top: 25px;
 }
 
 .report-tic {
