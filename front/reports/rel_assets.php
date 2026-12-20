@@ -265,15 +265,13 @@ $itemtype = $id_item;
 if(isset($_POST["sel_fab"]) && $_POST["sel_fab"] != '0') {
 
 	$id_fab1 = (int) $_REQUEST["sel_fab"];
-	$id_fab = "AND manufacturers_id = ".$id_fab1."";
-	$id_fabgt = "AND gt.manufacturers_id = ".$id_fab1."";
+	$id_fab = "AND gi.manufacturers_id = ".$id_fab1."";
 	$id_fabw = "WHERE id = ".$id_fab1."";
 }
 
 else {
 	$id_fab1 = '';
 	$id_fab = '';
-	$id_fabgt = '';
 	$id_fabw = 'WHERE 1';
 
  }
@@ -281,7 +279,13 @@ else {
 if(isset($_REQUEST["sel_mod"]) && $_REQUEST["sel_mod"] != '0')
 	{
 		if($_REQUEST["sel_mod"] != '' && $type !== '') {
-			 $id_mod = (int) $_REQUEST["sel_mod"]; $model = "AND ".$type."models_id = ".$id_mod."";
+			 $id_mod = (int) $_REQUEST["sel_mod"];
+			 if($type === 'software') {
+				 $model = "AND gi.id = ".$id_mod."";
+			 }
+			 else {
+				 $model = "AND ".$type."models_id = ".$id_mod."";
+			 }
 		}
 		else { $id_mod = ''; $model = ''; }
 	}
@@ -299,63 +303,24 @@ else {
 // Chamados
 
 $consulta = 0;
+$typeuc = ucfirst($type);
 
-if($type !== '' && $id_fab == '' && $id_mod == '') {
-
-	if($type != 'software') {
-			$sql_cham =
-			"SELECT DISTINCT gi.id, gi.name
-			FROM glpi_".$type."s gi, glpi_items_tickets git, glpi_tickets gt
-			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = '". ucfirst($type) ."'
-			".$entidade_cham."
-			AND gt.id = git.tickets_id
-			AND gt.date ".$datas2."
-			ORDER BY gi.name ";
-
-			$result_cham = $DB->doQuery($sql_cham);
-
-			$conta_cons = $DB->numrows($result_cham);
-			$consulta = $conta_cons;
-
-		}
-
-		else {
-			$sql_cham =
-			"SELECT DISTINCT gi.id, gi.name
-			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
-			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = 'Software'
-			".$entidade_cham."
-			AND gt.id = git.tickets_id
-			AND gt.date ".$datas2."
-			ORDER BY gi.name ";
-
-			$result_cham = $DB->doQuery($sql_cham);
-
-			$conta_cons = $DB->numrows($result_cham);
-			$consulta = $conta_cons;
-
-			}
-
-	}
-
-
-if($type !== '' && $id_fab != '' && $id_mod == '') {
+if($type !== '' && ($id_fab != '' || $id_mod == '')) {
 
 	if($type != 'software') {
 			$sql_cham =
-			"SELECT DISTINCT gi.id, gi.name
-			FROM glpi_".$type."s gi, glpi_items_tickets git, glpi_tickets gt
+			"SELECT gi.id, gi.name, gi.serial, gtm.name AS model_name,
+			COUNT(CASE WHEN gt.is_deleted = 0 THEN 1 END) AS conta
+			FROM glpi_".$type."s gi
+			LEFT JOIN glpi_".$type."models gtm ON gtm.id = gi.".$type."models_id
+			INNER JOIN glpi_items_tickets git ON git.items_id = gi.id AND git.itemtype = '".$typeuc."'
+			INNER JOIN glpi_tickets gt ON gt.id = git.tickets_id
 			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = '". ucfirst($type) ."'
 			".$entidade_cham."
 			".$id_fab."
-			AND gt.id = git.tickets_id
+			".$model."
 			AND gt.date ".$datas2."
+			GROUP BY gi.id, gi.name, gi.serial, gtm.name
 			ORDER BY gi.name";
 
 			$result_cham = $DB->doQuery($sql_cham);
@@ -367,75 +332,45 @@ if($type !== '' && $id_fab != '' && $id_mod == '') {
 
 		else {
 			$sql_cham =
-			"SELECT DISTINCT gi.id, gi.name
-			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
+			"SELECT gi.id, gi.name,
+			(SELECT sv.name FROM glpi_softwareversions sv WHERE sv.id = gi.id ORDER BY sv.name LIMIT 1) AS model_name,
+			COUNT(CASE WHEN gt.is_deleted = 0 THEN 1 END) AS conta
+			FROM glpi_softwares gi
+			INNER JOIN glpi_items_tickets git ON git.items_id = gi.id AND git.itemtype = 'Software'
+			INNER JOIN glpi_tickets gt ON gt.id = git.tickets_id
 			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = 'Software'
 			".$entidade_cham."
 			".$id_fab."
-			AND gt.id = git.tickets_id
+			".$model."
 			AND gt.date ".$datas2."
-			ORDER BY gi.name ";
-
-			$result_cham = $DB->doQuery($sql_cham);
-
-			$conta_cons = $DB->numrows($result_cham);
-			$consulta = $conta_cons;
-			}
-
-	}
-
-//else {
-if($type !== '' && $id_fab != '' && $id_mod != '') {
-
-	if($type != 'software') {
-			$sql_cham =
-			"SELECT DISTINCT  gi.id, gi.name
-			FROM glpi_".$type."s gi, glpi_items_tickets git, glpi_tickets gt
-			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = '". ucfirst($type) ."'
-			".$entidade_cham."
-			AND manufacturers_id = ".$id_fab1."
-			AND ".$type."models_id = ".$id_mod."
-			AND gt.id = git.tickets_id
-			AND gt.date ".$datas2."
+			GROUP BY gi.id, gi.name
 			ORDER BY gi.name";
 
 			$result_cham = $DB->doQuery($sql_cham);
 
 			$conta_cons = $DB->numrows($result_cham);
 			$consulta = $conta_cons;
-		}
 
-		else {
-			$sql_cham =
-			"SELECT DISTINCT gi.id, gi.name
-			FROM glpi_softwares gi, glpi_items_tickets git, glpi_tickets gt
-			WHERE gi.is_deleted = 0
-			AND gi.id = git.items_id
-			AND git.itemtype = 'Software'
-			".$entidade_cham."
-			AND gi.manufacturers_id = ".$id_fab1."
-			AND gi.id = ".$id_mod."
-			AND gt.id = git.tickets_id
-			AND gt.date ".$datas2."
-			ORDER BY gi.name ";
-
-			$result_cham = $DB->doQuery($sql_cham);
-
-			$conta_cons = $DB->numrows($result_cham);
-			$consulta = $conta_cons;
-		}
+			}
 
 	}
 
 
 if($consulta > 0) {
 
+	// manufacturer name for the print header (previously re-queried for every row)
+	$fab_name = '';
+	if($id_fab != '') {
+		$sql_fab = "SELECT name
+				FROM glpi_manufacturers
+				".$id_fabw." ";
 
-//listar chamados
+		$result_fab = $DB->doQuery($sql_fab);
+		$row_fab = $DB->fetchAssoc($result_fab);
+		if($row_fab) { $fab_name = $row_fab['name']; }
+	}
+
+	//listar chamados
 
 echo "
 <div>
@@ -464,106 +399,14 @@ echo "
 
 while($row = $DB->fetchAssoc($result_cham)){
 
-if($type == 'software') {
+	$row['serial'] = $row['serial'] ?? '';
 
-	$sql_item = "SELECT id, name
-			 		FROM glpi_softwares
-			 		WHERE id = " . $row['id'] . "
-			 		".$entidade." ";
-}
-else	{
-
-	$sql_item = "SELECT id, name, serial
-			 		FROM glpi_".$type."s
-			 		WHERE id = " . $row['id'] . "
-			 		AND is_deleted = 0
-			 		". $model ."
-			 		".$entidade."";
-}
-
-	$result_item = $DB->doQuery($sql_item);
-	$row_item = $DB->fetchAssoc($result_item);
-
-	//contar chamados
-	$sql_count = "SELECT count(glpi_tickets.id) AS conta
-			 		FROM glpi_tickets, glpi_items_tickets
-			 		WHERE glpi_items_tickets.itemtype = '" . ucfirst($type) . "'
-			 		AND glpi_items_tickets.items_id = " . $row['id'] . "
-					AND glpi_tickets.is_deleted = 0
-					AND glpi_tickets.id = glpi_items_tickets.tickets_id
-					AND date ".$datas2." ";
-
-	$result_count = $DB->doQuery($sql_count);
-	$row_count = $DB->fetchAssoc($result_count);
-
-
-	//fabricantes
-	if($id_fab != '') {
-
-		$sql_fab = "SELECT name
-				 		FROM glpi_manufacturers
-				 		".$id_fabw." ";
-
-		$result_fab = $DB->doQuery($sql_fab);
-		$row_fab = $DB->fetchAssoc($result_fab);
-	}
-
-	//modelo
-	if($id_mod != '' ) {
-
-		if($type != 'software') {
-			$sql_mod = "SELECT gtm.name AS name
-							FROM glpi_".$type."s gt, glpi_".$type."models gtm
-							WHERE gt.".$type."models_id = ".$id_mod."
-							AND gt.is_deleted = 0
-							AND gt.".$type."models_id = gtm.id
-							AND gt.id = ".$row['id']." ";
-
-			$result_mod = $DB->doQuery($sql_mod);
-			$row_mod = $DB->fetchAssoc($result_mod);
-		}
-
-		else {
-			$sql_mod = "SELECT id, name
-							FROM `glpi_softwareversions`
-							WHERE `softwares_id` = ".$row['id']."";
-
-			$result_mod = $DB->doQuery($sql_mod);
-			$row_mod = $DB->fetchAssoc($result_mod);
-			  }
-	}
-
-	else {
-
-		if($type != 'software') {
-			$sql_mod = "SELECT gtm.id AS id, gtm.name AS name
-							FROM glpi_".$type."models gtm, glpi_".$type."s gt
-							WHERE gt.".$type."models_id = gtm.id
-							".$id_fabgt."
-							AND gt.id = ".$row['id']."
-							AND gt.is_deleted = 0 ";
-
-			$result_mod = $DB->doQuery($sql_mod);
-			$row_mod = $DB->fetchAssoc($result_mod);
-		}
-		else {
-			$sql_mod = "SELECT id, name
-			FROM glpi_softwareversions
-			WHERE id = ".$row['id']."
-			ORDER BY name";
-
-			$result_mod = $DB->doQuery($sql_mod);
-			$row_mod = $DB->fetchAssoc($result_mod);
-
-		}
-	}
-
-echo "
+	echo "
 	<tr>
-		<td style='vertical-align:middle;'><a href=".$CFG_GLPI['url_base']."front/".$type.".form.php?id=". $row_item['id'] ." target=_blank >".htmlescape($row_item['name'])." (".$row_item['id'].")</a></td>
-		<td style='vertical-align:middle; font-weight:normal;'> ". htmlescape($row_mod['name']) ." </td>
-		<td style='vertical-align:middle; font-weight:normal;'> ". htmlescape($row_item['serial']) ." </td>
-		<td style='vertical-align:middle; text-align:center;'> ". $row_count['conta'] ."</td>
+		<td style='vertical-align:middle;'><a href=".$CFG_GLPI['url_base']."front/".$type.".form.php?id=". (int) $row['id'] ." target=_blank >".htmlescape($row['name'])." (".(int) $row['id'].")</a></td>
+		<td style='vertical-align:middle; font-weight:normal;'> ". htmlescape($row['model_name'] ?? '') ." </td>
+		<td style='vertical-align:middle; font-weight:normal;'> ". htmlescape($row['serial']) ." </td>
+		<td style='vertical-align:middle; text-align:center;'> ". (int) $row['conta'] ."</td>
 	</tr>";
 }
 
@@ -603,13 +446,13 @@ $(document).ready(function() {
 		                 extend: "print",
 		                 autoPrint: true,
 		                 text: "<?php echo __('All','dashboard'); ?>",
-		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Type'); ?> : </span><?php echo __($typeuc); ?> </td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Manufacturer'); ?> : </span><?php echo $fab['name']; ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Quantity','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",		     
+		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Type'); ?> : </span><?php echo __($typeuc); ?> </td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Manufacturer'); ?> : </span><?php echo htmlescape($fab_name); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Quantity','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",
 		                }, 
 							  {               
 		                 extend: "print",
 		                 autoPrint: true,
 		                 text: "<?php echo __('Selected','dashboard'); ?>",
-		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Type'); ?> : </span><?php echo __($typeuc); ?> </td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Manufacturer'); ?> : </span><?php echo $fab['name']; ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Quantity','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",
+		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Type'); ?> : </span><?php echo __($typeuc); ?> </td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Manufacturer'); ?> : </span><?php echo htmlescape($fab_name); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Quantity','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",
 		                 exportOptions: {
 		                    modifier: {
 		                        selected: true
