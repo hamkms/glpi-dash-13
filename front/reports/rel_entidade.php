@@ -349,7 +349,7 @@ else {
 		$ent_name = $DB->fetchAssoc($result_nm);
 
 		//total time		
-		$total_time = '';
+		$total_time = 0;
 		while($row = $DB->fetchAssoc($result_cham)){
 
 		$sql = "SELECT ( TIMESTAMPDIFF(SECOND , date, solvedate ) ) AS time FROM glpi_tickets WHERE id = ".$row['id']." ";
