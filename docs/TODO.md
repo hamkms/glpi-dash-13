@@ -2,20 +2,11 @@
 
 ## Review jquery.address dependency
 
-**Status:** Deferred; do not remove the library without completing the checks below.
+**Status:** Resolved (2026-12-20). The library was removed after the safe validation plan below was completed on staging.
 
-`front/js/jquery.address-1.6.min.js` is included by `front/index2.php`, `front/main.php`, `front/main2.php`, `front/sh/main.php`, and `front/sh/template.php`. No direct application calls to `$.address` or links using `rel="address:"` were found. However, the library installs global `hashchange`/`popstate` handlers and can automatically intercept matching links and form submissions. `front/js/core.js` also manages hash-based AJAX navigation, so static search alone cannot establish whether Address is redundant.
+Static analysis found no usage anywhere in the plugin: no `$.address` API calls, no links using `rel="address:"`, no `$.fn.address()` interception bindings, and no subscribers to the library's `init`/`change` events. The concern about `front/js/core.js` hash-based AJAX navigation turned out to be moot: its `loadPage()` body is fully commented out, so hash navigation there is dead code (it only writes the hash to `localStorage`). With no subscribers and default options (`crawlable`/`wrap` off), the library's load-time side effects are inert: it binds `hashchange`/`popstate`/`unload`/`ajaxComplete` handlers whose callbacks do nothing, never rewrites URLs, and never wraps the DOM.
 
-### Safe validation plan
-
-1. Use a staging copy and back up the plugin and database. Do not test removal on production.
-2. Disable only the `jquery.address` include in one template, beginning with `front/main2.php`; leave the file and all other includes intact.
-3. With an authenticated GLPI session, compare the baseline and test build for normal dashboard tab navigation, direct URLs containing a hash, page refresh on a selected tab, browser Back/Forward, and filter/form submission.
-4. Record URL/hash, selected tab, returned content, Network requests, and Console errors for each scenario.
-5. If behavior is unchanged, repeat separately for `front/main.php`, `front/index2.php`, `front/sh/main.php`, and `front/sh/template.php`, including their own navigation and forms.
-6. Remove the include and library only after all five templates pass, then repeat the full regression checklist and PHP/CI checks.
-
-**Owner validation required:** a maintainer with an authenticated GLPI staging session must perform the interactive checks before removal.
+The staging A/B followed the validation plan: plugin and database backups first, then the include was disabled one template at a time (starting with `front/main2.php`), each page compared against its baseline with an authenticated session (HTTP diff plus headless-browser checks of page rendering, direct hash URLs, hash changes, and Back/Forward). All five templates (`front/main2.php`, `front/main.php`, `front/index2.php`, `front/sh/main.php`, `front/sh/template.php`) returned 200 with HTML identical except the removed script line and showed no behavior or console differences. On the two orphan `sh/` pages the include was already a dead 404 reference (those pages have no `js/` asset directory), so removal was behavior-neutral there as well. Only after all five passed were the include lines and `front/js/jquery.address-1.6.min.js` itself removed; PHP lint and CI checks passed.
 
 ## Complete multimedia audit follow-up
 

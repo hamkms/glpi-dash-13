@@ -1245,7 +1245,6 @@ $total_users = $DB->fetchAssoc($result_users);
 <script src="js/jquery.accordion.js"></script>            
 <script src="js/bootstrap-dropdown.js"></script>
 <script src="js/jquery.easy-pie-chart.js"></script> 
-<script src="js/jquery.address-1.6.min.js"></script>
 
 <script src="js/bootstrap-switch.js"></script> 
 <script src="js/highcharts.js" type="text/javascript" ></script>

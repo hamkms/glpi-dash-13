@@ -674,8 +674,7 @@ $('html, body').animate({ scrollTop: 0 }, 'slow');
 <script src="js/jquery.easy-pie-chart.js"></script>
 
 <script src="js/bootstrap-switch.js"></script>
-<script src="js/jquery.address-1.6.min.js"></script>
- 
+
 <script src="js/highcharts.js" type="text/javascript" ></script>
 <script src="js/highcharts-3d.js" type="text/javascript" ></script>
 <script src="js/modules/exporting.js" type="text/javascript" ></script>
