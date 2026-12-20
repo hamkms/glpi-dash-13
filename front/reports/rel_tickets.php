@@ -492,7 +492,7 @@ if($con == "1") {
 	}  
 	
 	//entity
-	if(!isset($_REQUEST["sel_ent"]) || $_REQUEST["sel_ent"] == 0 || $_REQUEST["sel_ent"] == "" ) 
+	if(!isset($_REQUEST["sel_ent"]) || $_REQUEST["sel_ent"] == 0 || $_REQUEST["sel_ent"] == "" || $_REQUEST["sel_ent"] == -1)
 	{ 
 	   $id_ent = implode(',',$_SESSION['glpiactiveentities']);
       $entidade = "AND glpi_tickets.entities_id IN (".$id_ent.")";

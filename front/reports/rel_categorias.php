@@ -23,7 +23,7 @@ else {
 }  
 
 //entity
-if(!isset($_REQUEST['sel_ent']) || $_REQUEST['sel_ent'] == 0) {
+if(!isset($_REQUEST['sel_ent']) || $_REQUEST['sel_ent'] == 0 || $_REQUEST['sel_ent'] == -1) {
 
 	// entity
 	$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";

@@ -223,7 +223,7 @@ else {
 
 
 		//entity
-		if(!isset($_REQUEST["sel_ent"]) || $_REQUEST["sel_ent"] == 0 || $_REQUEST["sel_ent"] == "" ) 
+		if(!isset($_REQUEST["sel_ent"]) || $_REQUEST["sel_ent"] == 0 || $_REQUEST["sel_ent"] == "" || $_REQUEST["sel_ent"] == -1)
 		{ 
 			if(in_array(0,$user_ents)) {
 				$id_ent = 0 ;
