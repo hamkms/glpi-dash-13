@@ -115,7 +115,8 @@ $(function () {
                 data: [";
                                 		
 							while ($entity = $DB->fetchAssoc($query_tec)){
-								echo "{y:".$entity['conta'].",name:'".$entity['cname']."',key:".$entity['id']."},";
+								$ent_name = substr(json_encode($entity['cname'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1);
+								echo "{y:".$entity['conta'].",name:'".$ent_name."',key:".$entity['id']."},";
 							}                			
                 			
                 echo "]
