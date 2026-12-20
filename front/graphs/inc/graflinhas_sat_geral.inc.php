@@ -60,7 +60,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 	$row_result2 = $DB->fetchAssoc($resulta2);
 
 	$v_row_result = $row_result['month_l'];
-	if($row_result2['nb'] != '') {
+	if(($row_result2['nb'] ?? '') != '') {
 		$arr_grfa[$v_row_result] = $row_result2['nb'];
 	}
 	else {
@@ -98,7 +98,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 	$row_result2 = $DB->fetchAssoc($results2);
 
 	$v_row_result = $row_result['month_l'];
-	if($row_result2['nb'] != '') {
+	if(($row_result2['nb'] ?? '') != '') {
 		$arr_grfs[$v_row_result] = $row_result2['nb'];
 	}
 	else {

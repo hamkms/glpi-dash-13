@@ -46,7 +46,7 @@ $conta = count($arr_grf2);
 
 for($i=0; $i < 10; $i++) {
 
-	if($quant2[$i] != 0) {
+	if(($quant2[$i] ?? 0) != 0) {
 		$till[$i] = $quant2[$i];
 	}
 	else {

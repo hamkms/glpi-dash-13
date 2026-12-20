@@ -1,7 +1,7 @@
 <?php
 
 
-global $DB;
+global $DB, $CFG_GLPI;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';

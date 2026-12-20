@@ -1,4 +1,5 @@
 <?php
+	global $CFG_GLPI;
 	Session::checkLoginUser();
 	Session::checkRight("profile", READ);
 	include "metrics.inc.php";

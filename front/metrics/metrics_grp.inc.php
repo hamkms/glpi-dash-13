@@ -1,7 +1,7 @@
 <?php
 
 
-global $DB;
+global $DB, $CFG_GLPI;
 
 $ano = date("Y");
 $month = date("Y-m");
@@ -288,7 +288,7 @@ $conta = !empty($arr_grf2) ? count($arr_grf2) : 0;
 
 for($i=0; $i < 7; $i++) {
 
-	if($quant2[$i] != 0) {
+	if(($quant2[$i] ?? 0) != 0) {
 		$till[$i] = $quant2[$i];
 	}
 	else {

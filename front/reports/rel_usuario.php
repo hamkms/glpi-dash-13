@@ -2,7 +2,7 @@
 
 include "../inc/functions.php";
 
-global $DB, $style;
+global $DB, $style, $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);

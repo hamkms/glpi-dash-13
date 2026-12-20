@@ -5,7 +5,7 @@ if (!defined('GLPI_ROOT')) {
 	define('GLPI_ROOT', '../../../..');
 }
 
-global $DB;  
+global $DB, $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);

@@ -3,7 +3,7 @@
 include ("../../../../inc/dbutils.php");
 include "../inc/functions.php";
 
-global $DB;
+global $DB, $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);

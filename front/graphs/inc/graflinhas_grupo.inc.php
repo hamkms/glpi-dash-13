@@ -101,7 +101,7 @@ if($interval >= "31") {
 			$row_result2 = $DB->fetchAssoc($resultm);
 
 			$v_row_result = $row_result['day'];
-			if($row_result2['nb'] != '') {
+			if(($row_result2['nb'] ?? '') != '') {
 				$arr_grfm[$v_row_result] = $row_result2['nb'];
 			}
 			else {
@@ -133,7 +133,7 @@ else {
 			$row_result2 = $DB->fetchAssoc($resultm);
 
 			$v_row_result = $row_result['day'];
-			if($row_result2['nb'] != '') {
+			if(($row_result2['nb'] ?? '') != '') {
 				$arr_grfm[$v_row_result] = $row_result2['nb'];
 			}
 			else {
@@ -208,7 +208,7 @@ else {
 
 			$v_row_result = $row_result['day'];
 			
-			if($row_result2['nb'] != '') {
+			if(($row_result2['nb'] ?? '') != '') {
 				$arr_grff[$v_row_result] = $row_result2['nb'];
 			}
 			else {
@@ -243,7 +243,7 @@ if($interval >= "31") {
 	
 	//$arr_bak[] = $row_result2['nb'];	
 	//$back_ini = array_sum($arr_bak);
-	$back_ini = $row_result2['nb'];
+	$back_ini = $row_result2['nb'] ?? 0;
 
 	$conta = count($quant_o);
 	$arr_bk[0] = $back_ini + ($quant_o[0] - $quant_c[0]);
@@ -272,7 +272,7 @@ else {
 
 	//$arr_bak[] = $row_result2['nb'];	
 	//$back_ini = array_sum($arr_bak);
-	$back_ini = $row_result2['nb'];
+	$back_ini = $row_result2['nb'] ?? 0;
 	
 	$conta = count($quant_o);
 	//$arr_bk[0] = ($quant_o[0] - $quant_c[0]);

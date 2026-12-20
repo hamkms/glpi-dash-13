@@ -2,7 +2,7 @@
 	require_once __DIR__ . '/../inc/sanitize_dates.php';
 	require_once __DIR__ . '/../inc/sanitize_settings.php';
 
-global $DB;
+global $DB, $CFG_GLPI;
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -111,9 +111,6 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
     <!-- lato font -->
     <link href='http://fonts.googleapis.com/css?family=Lato:300,400,700,900,300italic,400italic,700italic,900italic' rel='stylesheet' type='text/css'>
 
-    <!--[if lt IE 9]>
-      <script src="http://html5shim.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->    
     <link href="css/style-dash.css" rel="stylesheet" type="text/css" />
     <link href="css/dashboard.css" rel="stylesheet" type="text/css" />
    <!-- <link href="less/style.less" rel="stylesheet"  title="lessCss" id="lessCss"> -->
