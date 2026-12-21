@@ -4,7 +4,7 @@ require_once __DIR__ . '/../inc/functions.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
-$ent_name = [];
+$ent_name = ['name' => ''];
 $consulta = 0;
 $data_ini2 = '';
 $data_fin2 = '';
