@@ -28,6 +28,7 @@ $arr_grf_os = array();
 
 while ($row_result = $DB->fetchAssoc($result_os))	
 { 
+	$row_result['name'] ??= '';
 	$v_row_result = $row_result['name'];
 	$arr_grf_os[$v_row_result] = $row_result['conta'];			
 } 
@@ -51,6 +52,7 @@ echo '
 
 $DB->dataSeek($result_os,0);
 while ($row_result = $DB->fetchAssoc($result_os)) {
+	$row_result['name'] ??= '';
 	$id = (int) $row_result['id'];
 	echo '<tr>
 			<td><a href="../../../../front/cartridgeitem.form.php?id=' . $id . '" target="_blank" style="color:#555555;">' . htmlspecialchars((string) $row_result['name'], ENT_QUOTES, 'UTF-8') . '</a></td>
