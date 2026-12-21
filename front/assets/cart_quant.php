@@ -4,6 +4,10 @@ require_once __DIR__ . '/../inc/functions.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
+$ent_name = [];
+$consulta = 0;
+$data_ini2 = '';
+$data_fin2 = '';
 $entityFilter = $assetEntityList;
 $query_os = "
 SELECT items.id, items.name AS name, items.ref,
