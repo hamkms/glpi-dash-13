@@ -20,9 +20,9 @@ function plugin_dashboard_install(){
 
 //map
    if (! $DB->tableExists("glpi_plugin_dashboard_map")) {
-		$query_map = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_map` (
-	  `id` int(4) NOT NULL AUTO_INCREMENT,
-	  `entities_id` int(4) NOT NULL,
+        $query_map = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_map` (
+	  `id` int(4) unsigned NOT NULL AUTO_INCREMENT,
+	  `entities_id` int(4) unsigned NOT NULL,
 	  `location` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
 	  `lat` float NOT NULL,
 	  `lng` float NOT NULL,
@@ -41,8 +41,8 @@ function plugin_dashboard_install(){
 
 	if (! $DB->tableExists("glpi_plugin_dashboard_config")) {
 
-		$query_conf = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_config` (
-	  `id` int(4) NOT NULL AUTO_INCREMENT,
+        $query_conf = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_config` (
+	  `id` int(4) unsigned NOT NULL AUTO_INCREMENT,
 	  `name` varchar(50) NOT NULL,
 	  `value` varchar(125) NOT NULL,
 	  `users_id` varchar(25) NOT NULL DEFAULT '',
@@ -143,6 +143,172 @@ function dashboard_migrate_schema($DB){
 			}
 		}
 	}
+
+	// key columns: GLPI 12 requires unsigned integers for id/*_id columns;
+	// legacy installs created them as signed int (GLPI 12 flags this as a
+	// schema warning on the main page). Migrate signed key columns to unsigned.
+	dashboard_migrate_unsigned_keys($DB);
+}
+
+
+/**
+ * Converts signed integer key columns of the plugin tables to unsigned,
+ * matching the GLPI 12 schema convention. Only id and *_id columns are
+ * touched. The conversion is skipped for a column when it would be unsafe:
+ * a referenced foreign key constraint or negative data values. A failing
+ * column is logged and does not abort the rest of the migration.
+ */
+function dashboard_migrate_unsigned_keys($DB){
+
+	$tables = [
+		'glpi_plugin_dashboard_count'  => ['id'],
+		'glpi_plugin_dashboard_map'    => ['id', 'entities_id'],
+		'glpi_plugin_dashboard_config' => ['id'],
+	];
+
+	try {
+		$foreign_keys = dashboard_foreign_key_columns($DB);
+	} catch (\Throwable $e) {
+		// Without the foreign key map the conversion cannot be proven safe,
+		// so skip it instead of risking a broken constraint.
+		Toolbox::logInFile('install', 'dashboard-13: unsigned migration skipped, cannot read foreign keys: '.$e->getMessage(), true, false);
+		return;
+	}
+
+	foreach ($tables as $table => $columns) {
+		foreach ($columns as $column) {
+			try {
+				$column_type = dashboard_column_type($DB, $table, $column);
+
+				if ($column_type === null || stripos($column_type, 'unsigned') !== false) {
+					continue;
+				}
+				// information_schema reports types with a display width
+				// (e.g. "int(4)"), so match the type name at the start.
+				if (! preg_match('/^(tinyint|smallint|mediumint|int|integer|bigint)\b/i', $column_type)) {
+					continue;
+				}
+
+				if (isset($foreign_keys[$table][$column])) {
+					Toolbox::logInFile('install', 'dashboard-13: skipped unsigned migration for referenced column '.$table.'.'.$column, true, false);
+					continue;
+				}
+
+				$negative = $DB->doQuery("SELECT COUNT(*) AS negative FROM `".$table."` WHERE `".$column."` < 0 ");
+
+				if ($negative === false) {
+					Toolbox::logInFile('install', 'dashboard-13: cannot check negative values for '.$table.'.'.$column, true, false);
+					continue;
+				}
+				$negative_row = $DB->fetchAssoc($negative);
+				if ($negative_row !== false && (int) $negative_row['negative'] > 0) {
+					Toolbox::logInFile('install', 'dashboard-13: negative values in '.$table.'.'.$column.', unsigned migration skipped', true, false);
+					continue;
+				}
+
+				$nullable = ' NOT NULL';
+				$default = '';
+				$column_info = dashboard_column_definition($DB, $table, $column);
+				if ($column_info !== null) {
+					$nullable = $column_info['null'] === 'YES' ? ' NULL' : ' NOT NULL';
+					if ($column_info['default'] !== null) {
+						$default = ' DEFAULT '.$DB->quoteValue($column_info['default']);
+					}
+				}
+
+				$extra = '';
+				if (dashboard_column_auto_increment($DB, $table, $column)) {
+					$extra = ' AUTO_INCREMENT';
+				}
+
+				if (! $DB->doQuery("ALTER TABLE `".$table."` MODIFY `".$column."` ".$column_type." unsigned".$nullable.$default.$extra)) {
+					Toolbox::logInFile('install', 'dashboard-13: error migrating '.$table.'.'.$column.' to unsigned', true, false);
+				}
+			} catch (\Throwable $e) {
+				// GLPI 12 throws QueryException instead of returning false;
+				// log and continue so one column cannot abort the migration.
+				Toolbox::logInFile('install', 'dashboard-13: unsigned migration failed for '.$table.'.'.$column.': '.$e->getMessage(), true, false);
+			}
+		}
+	}
+}
+
+
+/**
+ * Returns the COLUMN_TYPE of a table column, or null when the column does
+ * not exist.
+ */
+function dashboard_column_type($DB, $table, $column){
+
+	$result = $DB->doQuery("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '".$DB->escape($table)."' AND COLUMN_NAME = '".$DB->escape($column)."' ");
+
+	if ($result === false) {
+		return null;
+	}
+	$row = $DB->fetchAssoc($result);
+
+	return $row !== false && isset($row['COLUMN_TYPE']) ? $row['COLUMN_TYPE'] : null;
+}
+
+
+/**
+ * Returns the IS_NULLABLE and COLUMN_DEFAULT of a table column, or null
+ * when the column does not exist.
+ */
+function dashboard_column_definition($DB, $table, $column){
+
+	$result = $DB->doQuery("SELECT IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '".$DB->escape($table)."' AND COLUMN_NAME = '".$DB->escape($column)."' ");
+
+	if ($result === false) {
+		return null;
+	}
+	$row = $DB->fetchAssoc($result);
+
+	if ($row === false || ! isset($row['IS_NULLABLE'])) {
+		return null;
+	}
+
+	return ['null' => $row['IS_NULLABLE'], 'default' => $row['COLUMN_DEFAULT']];
+}
+
+
+/**
+ * Returns true when the table column is an AUTO_INCREMENT column.
+ */
+function dashboard_column_auto_increment($DB, $table, $column){
+
+	$result = $DB->doQuery("SELECT EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '".$DB->escape($table)."' AND COLUMN_NAME = '".$DB->escape($column)."' ");
+
+	if ($result === false) {
+		return false;
+	}
+	$row = $DB->fetchAssoc($result);
+
+	return $row !== false && isset($row['EXTRA']) && stripos($row['EXTRA'], 'auto_increment') !== false;
+}
+
+
+/**
+ * Returns all foreign key constraints of the plugin tables, indexed as
+ * [TABLE_NAME][COLUMN_NAME] => true.
+ */
+function dashboard_foreign_key_columns($DB){
+
+	$foreign_keys = [];
+	$tables = ['glpi_plugin_dashboard_count', 'glpi_plugin_dashboard_map', 'glpi_plugin_dashboard_config'];
+
+	foreach ($tables as $table) {
+		$result = $DB->doQuery("SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '".$DB->escape($table)."' AND REFERENCED_TABLE_NAME IS NOT NULL ");
+
+		if ($result === false) {
+			continue;
+		}
+		while ($row = $DB->fetchAssoc($result)) {
+			$foreign_keys[$row['TABLE_NAME']][$row['COLUMN_NAME']] = true;
+		}
+	}
+
+	return $foreign_keys;
 }
 
 

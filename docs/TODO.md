@@ -50,6 +50,20 @@ Decide whether to restore compatible assets or remove/replace the obsolete CSS r
 
 `front/graphs/oltsa.php`, `oltsr.php`, `slas.php`, `sltsa.php`, and `sltsr.php` query legacy columns (`glpi_tickets.olas_id_tto`, `glpi_tickets.olas_id_ttr`, `glpi_tickets.slas_id`, `glpi_olas.type`) that do not exist in the GLPI 12 schema, so these pages fail with a server error. The same family includes the related report pages `front/reports/rel_slas.php`, `rel_sltsa.php`, `rel_sltsas.php`, `rel_oltsa.php`, `rel_oltsas.php`, `rel_oltsr.php`, `rel_oltsrs.php` and a "por SLA" link in `front/sh/template.php`. Do not fix or remove this family without an explicit owner decision; if SLA/OLA analytics are ever needed, the queries must be rewritten against the GLPI 12 SLA/OLA schema (or the feature removed like the previously retired upload/notify functions).
 
+## Signed integer keys in plugin tables (GLPI 12 schema warning)
+
+**Status:** Resolved (2026-12-21). Fixed in `hook.php` and verified end-to-end on staging.
+
+GLPI 12 flags signed integer primary/foreign key columns on the main page ("В 3 столбцы первичных или внешних ключей имеют тип целых чисел со знаком…", core check `DBmysql::checkForDeprecatedTableOptions()` / `migration:unsigned_keys`). The three flagged columns all belong to this plugin's tables: `glpi_plugin_dashboard_config.id`, `glpi_plugin_dashboard_map.id`, and `glpi_plugin_dashboard_map.entities_id` — they were created as signed `int(4)` by the original plugin schema. (`glpi_plugin_dashboard_count.id` was already unsigned.)
+
+Fix in `hook.php`:
+
+1. `CREATE TABLE` statements now define `id` / `entities_id` as `int(4) unsigned`, so fresh installs never trigger the warning.
+2. New idempotent migration `dashboard_migrate_unsigned_keys()` (called from `dashboard_migrate_schema()`) converts signed key columns to unsigned on existing installs. It preserves NULLABLE/DEFAULT/AUTO_INCREMENT, skips columns that are referenced by foreign keys, and skips a column when it contains negative values (data preservation first, logged to `install.log`).
+3. Bug found during staging verification: `information_schema.COLUMN_TYPE` reports types with a display width (`int(4)`), so the original exact-match type check silently skipped every column and the migration was a no-op (this is why `config.id` was never converted and had to be altered manually on staging). Replaced with a prefix regex match; the per-column work is also wrapped in `try/catch (\Throwable)` because GLPI 12 `doQuery()` throws `QueryException` instead of returning `false`, so a failing column can no longer abort the migration silently.
+
+Staging verification (2026-12-21): the three columns were reverted to signed `int(4)`, `plugin:install dashboard --force` re-ran the migration, and all three came back as `int(4) unsigned` with no errors logged; GLPI emitted the signed-key warnings only while the columns were signed and none afterwards. The plugin was re-activated after the forced reinstall (`state = ACTIVATED`).
+
 ## Setup > Plugins row layout for this plugin
 
 **Status:** Deferred; owner decision 2026-12-19 — cosmetic question, not a defect, no action required.
