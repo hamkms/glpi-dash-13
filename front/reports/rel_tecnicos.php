@@ -37,22 +37,7 @@ function dropdown( $name, array $options, $selected=null )
 
 
 function margins() {
-	
-	global $DB;
-	$query_lay = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'layout' AND users_id = ".$_SESSION['glpiID']." ";																
-						$result_lay = $DB->doQuery($query_lay);					
-						$layout = $DB->result($result_lay,0,'value');
-						
-	$margin = '0px 1% 0px 1%';
-
-	//redirect to index
-	// sidebar
-	if($layout == '0') {$margin = '0px 2% 0px 4%';}
-	
-	//top menu
-	if($layout == 1 || $layout == '' ) {$margin = '0px 1% 0px 1%';}
-		
-	return $margin;	
+	return '0px 1% 0px 1%';
 }
 
 

@@ -154,7 +154,7 @@ function chart(theme) {
 				   		
 				// reload page after settings change (meta-refresh; header() cannot
 				// be used here because HTML output has already started)
-				if (isset($_REQUEST['up']) || isset($_REQUEST['layout']) || isset($_REQUEST['info']) || isset($_REQUEST['due']) || isset($_REQUEST['loc']) || isset($_REQUEST['pop']) || isset($_REQUEST['met'])) {
+				if (isset($_REQUEST['up']) || isset($_REQUEST['info']) || isset($_REQUEST['due']) || isset($_REQUEST['loc']) || isset($_REQUEST['pop']) || isset($_REQUEST['met'])) {
 					echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";
 				}
 																		
@@ -523,46 +523,6 @@ function chart(theme) {
 
 				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
 							  VALUES ('update', '".$DB->escape($update)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
-				$result = $DB->doQuery($query);
-			}
-
-					
-			// index layout
-			$query_lay = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'layout' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_lay = $DB->doQuery($query_lay);
-			
-			$layout = $DB->result($result_lay,0,'value');	
-			
-			echo "<tr>\n";
-			echo "<td>\n";								
-					echo '<form id="form4" name="form4" class="form4" method="post" action="config.php?layout=1">';   						
-					echo "-- ".__('Layout','dashboard').":&nbsp; 
-							<select id='layout' name='layout' style='width: 170px;' onChange='reload(\"form4\")'> ";
-								if($layout == 1) {							
-									echo "					
-										<option value='0'>".__('Left side menu','dashboard')."</option>
-										<option value='1' selected>".__('Top menu','dashboard')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('Left side menu','dashboard')."</option>
-										<option value='1' >".__('Top menu','dashboard')."</option>
-									</select>\n";						   			
-									}
-							Html::closeForm();	
-			echo "</td>\n";			
-			echo "</tr>\n";				
-			
-			if(isset($_POST['layout']))  {
-				$update = $_POST['layout'];
-				if (!in_array($update, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('layout', '".$DB->escape($update)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
 				$result = $DB->doQuery($query);
 			}
 
@@ -968,7 +928,6 @@ $(document).ready(function() { $("#sel_ent1").select2(); });
 $(document).ready(function() { $("#sel_stat").select2(); placeholder: "Selecione os Status"; });
 $(document).ready(function() { $("#metric").select2(); });
 $(document).ready(function() { $("#up").select2(); });
-$(document).ready(function() { $("#layout").select2(); });
 $(document).ready(function() { $("#info").select2(); });
 $(document).ready(function() { $("#due").select2(); });
 $(document).ready(function() { $("#entity").select2(); });
