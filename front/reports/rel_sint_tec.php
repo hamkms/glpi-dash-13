@@ -473,7 +473,6 @@ else {
 									
 $content = "
 		<div class='well info_box fluid col-md-12 report-tic' style='margin-left: -1px;'>	
- 			<div class='btn-right'> <button class='btn btn-primary btn-sm' type='button' onclick=window.open(\"./rel_sint_tec_pdf.php?con=1&date1=".$data_ini2."&date2=".$data_fin2."&sel_tec=".$id_tec."\",\"_blank\")>Export PDF</button>  </div>	
 			
 			 <div id='logo' class='fluid'>
 				 <div class='col-md-2' ><img src='".$logo."' alt='GLPI' style='".$imgsize."'> </div>
