@@ -105,19 +105,8 @@ $(document).ready(function() {
 		                }
 		                }
 	                ]
-             },
-             {
-                 extend: "collection",
-                 text: "<?php echo _x('button', 'Export'); ?>",
-                 buttons: [ "csvHtml5", "excelHtml5",
-                  {
-                 		extend: "pdfHtml5",
-                 		orientation: "landscape",
-                 		message: "",
-                 		//message: "<?php echo __('Location'); ?> : <?php echo $ent_name['name'] .'  -  '; ?>  <?php echo  __('Tickets','dashboard'); ?> : <?php echo $consulta . '  -  '; ?> <?php echo  __('Period','dashboard'); ?> : <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?>",
-                  } 
-                  ]
              }
+
         ]
         
     } );

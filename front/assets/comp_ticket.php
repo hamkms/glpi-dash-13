@@ -84,19 +84,8 @@ $(document).ready(function() {
 		                }
 		                }
 	                ]
-             },
-             {
-                 extend: "collection",
-                 text: "<?php echo _x('button', 'Export'); ?>",
-                 buttons: [ "csvHtml5", "excelHtml5",
-                  {
-                 		extend: "pdfHtml5",
-                 		orientation: "landscape",
-                 		message: "",
-                 	
-                  } 
-                  ]
              }
+
         ]
         
     } );

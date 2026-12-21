@@ -82,9 +82,6 @@ else {
 <script src="../js/extensions/Buttons/js/buttons.html5.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.bootstrap.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.print.min.js"></script>
-<script src="../js/media/pdfmake.min.js"></script>
-<script src="../js/media/vfs_fonts.js"></script>
-<script src="../js/media/jszip.min.js"></script>
 
 <script src="../js/extensions/Select/js/dataTables.select.min.js"></script>
 <link href="../js/extensions/Select/css/select.bootstrap.css" type="text/css" rel="stylesheet" />
@@ -509,7 +506,7 @@ while($row = $DB->fetchAssoc($result_cham)){
     echo "
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a> </td>
-			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/> &nbsp; ".Ticket::getStatus($row['status'])."</td>
+			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['root_doc']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/> &nbsp; ".Ticket::getStatus($row['status'])."</td>
 			<td> ". substr(htmlescape($row['name']),0,75) ." </td>
 			<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['date']) ." </td>
 			<td style='text-align:center; vertical-align:middle;'> ". conv_data_hora($row['solvedate']) ." </td>
@@ -565,18 +562,8 @@ $(document).ready(function() {
 		                }
 		                }
 	                ]
-             },
-             {
-                 extend:    "collection",
-                 text: "<?php echo _x('button', 'Export'); ?>",
-                 buttons: [ "csvHtml5", "excelHtml5",
-                  {
-                 		extend: "pdfHtml5",
-                 		orientation: "landscape",
-                 		message: "<?php echo __('Requester', 'dashboard'); ?> : <?php echo htmlescape($user) . '  - '; ?> <?php echo  __('Tickets','dashboard'); ?> : <?php echo $consulta . '  - '; ?> <?php echo  __('Period','dashboard'); ?> : <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?>",
-                  } 
-                  ]
              }
+
         ]
         
     } );

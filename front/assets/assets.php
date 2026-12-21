@@ -210,9 +210,6 @@ foreach($arr_assets as $asset) {
 <script src="../js/extensions/Buttons/js/buttons.html5.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.bootstrap.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.print.min.js"></script>
-<script src="../js/media/pdfmake.min.js"></script>
-<script src="../js/media/vfs_fonts.js"></script>
-<script src="../js/media/jszip.min.js"></script>
 
 <script src="../js/extensions/Select/js/dataTables.select.min.js"></script>
 <link href="../js/extensions/Select/css/select.bootstrap.css" type="text/css" rel="stylesheet" />

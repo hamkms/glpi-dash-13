@@ -79,9 +79,6 @@ else {
 <script src="../js/extensions/Buttons/js/buttons.html5.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.bootstrap.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.print.min.js"></script>
-<script src="../js/media/pdfmake.min.js"></script>
-<script src="../js/media/vfs_fonts.js"></script>
-<script src="../js/media/jszip.min.js"></script>
 
 <script src="../js/extensions/Select/js/dataTables.select.min.js"></script>
 <link href="../js/extensions/Select/css/select.bootstrap.css" type="text/css" rel="stylesheet" />
@@ -426,18 +423,8 @@ echo "
 					                }
 					                }
 				                ]
-			             },
-			             {
-			                 extend:    "collection",
-			                 text: "<?php echo _x('button', 'Export'); ?>",
-			                 buttons: [ "csvHtml5", "excelHtml5",
-			                  {
-			                 		extend: "pdfHtml5",
-			                 		orientation: "landscape",
-			                 		message: "<?php echo  __('Period','dashboard'); ?> : <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?>",
-			                  } 
-			                  ]
 			             }
+
 			        ]
 			        
 			    } );

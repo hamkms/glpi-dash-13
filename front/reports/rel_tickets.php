@@ -128,9 +128,6 @@ function margins() {
 <script src="../js/extensions/Buttons/js/buttons.html5.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.bootstrap.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.print.min.js"></script>
-<script src="../js/media/pdfmake.min.js"></script>
-<script src="../js/media/vfs_fonts.js"></script>
-<script src="../js/media/jszip.min.js"></script>
 <script src="../js/extensions/Buttons/js/buttons.colVis.min.js"></script>
 
 <script src="../js/extensions/Select/js/dataTables.select.min.js"></script>
@@ -747,7 +744,7 @@ if($consulta > 0) {
 	echo "	
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
-			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['url_base']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."</td>
+			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['root_doc']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."</td>
 			<td style='vertical-align:middle;'> ". $type ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_req['name']) ." </td>
 			<td style='vertical-align:middle;text-align:center;'> ". $pri ." </td>
@@ -835,20 +832,7 @@ $(document).ready(function() {
 		                }
 	                ]
              },
-             {
-                 extend: "collection",
-                 text: "<?php echo _x('button', 'Export'); ?>",
-                 buttons: [ "csvHtml5", "excelHtml5",
-                  {
-                 		extend: "pdfHtml5",
-                 		orientation: "landscape",
-		message: "<?php echo __('Entity', 'dashboard'); ?> : <?php echo htmlescape($ent_name['name']) . '  -  '; ?> <?php echo  __('Tickets','dashboard'); ?> : <?php echo $consulta .'  -  '; ?> <?php echo  __('Period','dashboard'); ?> : <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> ",
-                 		exportOptions: {			                        
-		                  columns: ':visible'				                   
-		                }
-                  } 
-                  ]
-             },
+
              {
           		extend: 'colvis',
           		text: "<?php echo __('Show/hide columns', 'dashboard'); ?>",

@@ -60,17 +60,8 @@ $(document).ready(function() {
                  "sExtends": "print",
                  "sButtonText": "<?php echo __('Print','dashboard'); ?>"
                  
-             },
-             {
-                 "sExtends":    "collection",
-                 "sButtonText": "<?php echo _x('button', 'Export'); ?>",
-                 "aButtons":    [ "csv", "xls",
-                  {
-                 "sExtends": "pdf",
-                 "sPdfOrientation": "landscape",
-                 "sPdfMessage": ""
-                  } ]
-             }
+              }
+
          ]
         }
         
