@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../inc/sanitize_settings.php';
+require_once __DIR__ . '/inc/sanitize_settings.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
