@@ -25,7 +25,7 @@ GROUP BY month
 ORDER BY `month` ASC
 ";
 
-$result = $DB->doQuery($query_sat) or die('erro');
+$result = $DB->doQuery($query_sat);
 
 $contador = $DB->numrows($result);
 

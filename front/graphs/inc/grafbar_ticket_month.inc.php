@@ -19,7 +19,7 @@ GROUP BY day_l
 ORDER BY day_l ASC 
 ";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 

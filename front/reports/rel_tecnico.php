@@ -357,7 +357,7 @@ if($con == "1") {
 	GROUP BY id
 	ORDER BY id DESC  " ;
 	
-	$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+	$result_ab = $DB->doQuery($sql_ab);
 	$data_ab = $DB->fetchAssoc($result_ab);
 	
 	$abertos = $data_ab['total'];
@@ -376,7 +376,7 @@ if($con == "1") {
 	AND glpi_tickets_users.users_id = ".$id_tec."
 	".$entidade." ";
 	
-	$result_sat = $DB->doQuery($query_sat) or die('erro');
+	$result_sat = $DB->doQuery($query_sat);
 	$media = $DB->fetchAssoc($result_sat);
 	
 	$satisfacao = round(($media['media']/5)*100,1);

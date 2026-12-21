@@ -19,7 +19,7 @@ GROUP BY day_l
 ORDER BY `day_l` ASC
 LIMIT 0 , 30 ";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 while ($row_result = $DB->fetchAssoc($result3))		

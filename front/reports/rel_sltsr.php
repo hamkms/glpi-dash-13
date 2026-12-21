@@ -322,7 +322,7 @@ WHERE glpi_tickets.is_deleted = 0
 AND glpi_tickets.date ".$datas2."
 AND glpi_tickets.status IN ".$status_open." ";
 
-$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+$result_ab = $DB->doQuery($sql_ab);
 $data_ab = $DB->numrows($result_ab);
 
 $abertos = $data_ab;

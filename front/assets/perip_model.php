@@ -9,7 +9,7 @@ WHERE `is_deleted` = 0
 AND `peripheralmodels_id` = 0
 ".$ent_peri." ";
 
-$result = $DB->doQuery($query_unk) or die('erro');
+$result = $DB->doQuery($query_unk);
 $unk = $DB->result($result,0,'total');
 
 
@@ -23,7 +23,7 @@ GROUP BY glpi_peripheralmodels.name
 ORDER BY count( glpi_peripherals.id ) DESC ";
 
 		
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 
 $arr_grf_os = array();
 

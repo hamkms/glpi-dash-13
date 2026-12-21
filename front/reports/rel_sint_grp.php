@@ -432,7 +432,7 @@ else {
 			ORDER BY `cat_conta` DESC			
 			LIMIT 5 ";
 			
-			$result_cat = $DB->doQuery($query_cat) or die('erro');
+			$result_cat = $DB->doQuery($query_cat);
 			
 			
 			//select groups

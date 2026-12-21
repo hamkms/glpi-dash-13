@@ -14,7 +14,7 @@ AND glpi_operatingsystemversions.id = glpi_items_operatingsystems.operatingsyste
 GROUP BY CONCAT(glpi_operatingsystems.name,' ',glpi_operatingsystemversions.name)
 ORDER BY count( glpi_computers.id ) DESC ";
 		
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 
 $arr_grf_os = array();
 

@@ -4,7 +4,7 @@ global $DB;
 
 $sql_ent = "SELECT COUNT(id) AS id FROM glpi_itilcategories ";
 
-$result_ent = $DB->doQuery($sql_ent) or die('erro');
+$result_ent = $DB->doQuery($sql_ent);
 $num_ent = $DB->fetchAssoc($result_ent);
 
 if($data_ini == $data_fin) {
@@ -31,7 +31,7 @@ ORDER BY conta DESC
 LIMIT 20
 ";
 
-$result4 = $DB->doQuery($query4) or die('erro');
+$result4 = $DB->doQuery($query4);
 
 $arr_grf4 = array();
 while ($row_result = $DB->fetchAssoc($result4)) { 

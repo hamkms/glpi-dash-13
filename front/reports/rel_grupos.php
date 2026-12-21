@@ -284,7 +284,7 @@ if(isset($_GET['con'])) {
 			AND glpi_tickets.date ".$datas2."
 			". $entidade ." ";
 			
-			$result_cham = $DB->doQuery($sql_cham) or die ("erro_cham");
+			$result_cham = $DB->doQuery($sql_cham);
 			$data_cham = $DB->fetchAssoc($result_cham);
 			
 			$chamados = $data_cham['total'];
@@ -301,7 +301,7 @@ if(isset($_GET['con'])) {
 			AND glpi_tickets.date ".$datas2."
 			". $entidade ."  ";
 			
-			$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+			$result_ab = $DB->doQuery($sql_ab);
 			$data_ab = $DB->fetchAssoc($result_ab);
 			
 			$abertos = $data_ab['total'];
@@ -318,7 +318,7 @@ if(isset($_GET['con'])) {
 			AND glpi_tickets.date ".$datas2."
 			". $entidade ." " ;
 			
-			$result_sol = $DB->doQuery($sql_sol) or die ("erro_ab");
+			$result_sol = $DB->doQuery($sql_sol);
 			$data_sol = $DB->fetchAssoc($result_sol);
 			
 			$solucionados = $data_sol['total'];
@@ -343,7 +343,7 @@ if(isset($_GET['con'])) {
 			  )
 			) ";
 			
-			$result_due = $DB->doQuery($sql_due) or die ("erro_late");
+			$result_due = $DB->doQuery($sql_due);
 			$data_due = $DB->fetchAssoc($result_due);
 			 
 			$atrasados = $data_due['total'];
@@ -360,7 +360,7 @@ if(isset($_GET['con'])) {
 			AND glpi_tickets.closedate ".$datas2."
 			". $entidade ." " ;
 			
-			$result_clo = $DB->doQuery($sql_clo) or die ("erro_ab");
+			$result_clo = $DB->doQuery($sql_clo);
 			$data_clo = $DB->fetchAssoc($result_clo);
 			
 			$fechados = $data_clo['total'];
@@ -377,7 +377,7 @@ if(isset($_GET['con'])) {
 			". $entidade ."			
 			AND glpi_tickets.date < '".$data_ini." 00:00:00' ";
 			
-			$result_bac = $DB->doQuery($sql_bac) or die ("erro_ab");
+			$result_bac = $DB->doQuery($sql_bac);
 			$data_bac = $DB->fetchAssoc($result_bac);
 			
 			$back_ac = $data_bac['total'];		

@@ -214,7 +214,7 @@ $query_loc = "
 	GROUP BY gpdm.id
 	ORDER BY gpdm.entities_id ";
 
-$result_loc = $DB->doQuery($query_loc) or die ("erro");
+$result_loc = $DB->doQuery($query_loc);
 
 while ($row = $DB->fetchAssoc($result_loc))
 {

@@ -48,7 +48,7 @@ AND glpi_tickets.date ".$datas."
 GROUP BY ".$slaid."
 ORDER BY conta DESC ";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 while ($row_result = $DB->fetchAssoc($result3))		

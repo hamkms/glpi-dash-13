@@ -183,7 +183,7 @@ $entidade
 GROUP BY MONTH
 ORDER BY MONTH ASC ";
 
-$resultm = $DB->doQuery($querym) or die('erro');
+$resultm = $DB->doQuery($querym);
 
 $arr_grfm = array();
 while ($row_result = $DB->fetchAssoc($resultm))		
@@ -223,7 +223,7 @@ $entidade
 GROUP BY day
 ORDER BY day";
 
-$resultd = $DB->doQuery($queryd) or die('erro_day');
+$resultd = $DB->doQuery($queryd);
 
 $arr_day = array();
 $arr_days = array();
@@ -254,7 +254,7 @@ $period
 $entidade
 GROUP BY days ";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 
 $arr_grf2 = array();
@@ -329,7 +329,7 @@ $entidade
 GROUP BY glpi_tickets.status
 ORDER BY tick DESC ";
 		
-$result_sta = $DB->doQuery($query_sta) or die('erro_stat');
+$result_sta = $DB->doQuery($query_sta);
 
 $arr_sta = array();
 while ($row_result = $DB->fetchAssoc($result_sta))		
@@ -411,7 +411,7 @@ $query_sat =
 	$period
 	$entidade ";
 
-	$result_sat = $DB->doQuery($query_sat) or die('erro_sat');
+	$result_sat = $DB->doQuery($query_sat);
 	$sat = $DB->result($result_sat,0,'media');
 	$satisf = round(($sat*100/5),1);
 

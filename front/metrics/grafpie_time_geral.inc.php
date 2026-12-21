@@ -28,7 +28,7 @@ else {
 	GROUP BY days ";
 }
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 
 $arr_grf2 = array();

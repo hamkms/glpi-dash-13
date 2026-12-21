@@ -29,7 +29,7 @@ AND glpi_phones.is_template = 0
 " . $ent_phone . "
 ORDER BY glpi_phones.id ASC ";
 	
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 	
 echo ' 
 <table cellpadding="0" cellspacing="0" border="0" class="display" id="phone_report">

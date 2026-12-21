@@ -21,7 +21,7 @@ AND glpi_problems.id = glpi_problems_users.problems_id
 AND glpi_problems.date ".$datas." 
  ";		
  
-$result_p = $DB->doQuery($query_p) or die('erro-tipo');
+$result_p = $DB->doQuery($query_p);
 $problems = $DB->fetchAssoc($result_p);
 
 //tickets by type
@@ -38,7 +38,7 @@ ORDER BY tipo  ASC
 ";
 
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 $arr_grft2 = array();
 while ($row_result = $DB->fetchAssoc($result2))		

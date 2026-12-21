@@ -52,7 +52,7 @@ if(isset($_POST["lng"]) && isset($_POST["lat"])) {
 		VALUES ('$ent_id', '" . $DB->escape($location) . "', '$lat', '$lng')
 		ON DUPLICATE KEY UPDATE lat='$lat', lng='$lng'";
 
-	$DB->doQuery($insert) or die ("error inserting coordinates");
+	$DB->doQuery($insert);
 
 	header('Location: ' . $CFG_GLPI['root_doc'] . '/front/entity.form.php?id=' . $ent_id);
 	exit;
@@ -61,7 +61,7 @@ if(isset($_POST["lng"]) && isset($_POST["lat"])) {
 if($_POST["lng"] == "" && $_POST["lat"] == "") {
 
 	$query = "DELETE FROM glpi_plugin_dashboard_map WHERE entities_id = " . $ent_id;
-	$DB->doQuery($query) or die ("error removing coordinates");
+	$DB->doQuery($query);
 
 	header('Location: ' . $CFG_GLPI['root_doc'] . '/front/entity.form.php?id=' . $ent_id);
 	exit;

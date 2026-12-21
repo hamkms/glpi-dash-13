@@ -23,7 +23,7 @@ AND glpi_tickets_users.tickets_id = glpi_tickets.id
 GROUP BY request
 ORDER BY total DESC";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 $arr_grf2 = array();
 

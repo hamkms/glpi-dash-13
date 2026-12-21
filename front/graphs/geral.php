@@ -82,7 +82,7 @@ $sql =	"SELECT COUNT(glpi_tickets.id) as total
       WHERE glpi_tickets.is_deleted = '0'
       ".$entidade." ";
 
-$result = $DB->doQuery($sql) or die ("erro");
+$result = $DB->doQuery($sql);
 $total_mes = $DB->fetchAssoc($result);
 
 ?>

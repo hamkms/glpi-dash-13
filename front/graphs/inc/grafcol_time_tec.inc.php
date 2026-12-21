@@ -28,7 +28,7 @@ else
 	ORDER BY time DESC
 	LIMIT 30 ";
 	
-	$result2 = $DB->doQuery($query2) or die('erro');
+	$result2 = $DB->doQuery($query2);
 	
 	$arr_grft2 = array();
 	

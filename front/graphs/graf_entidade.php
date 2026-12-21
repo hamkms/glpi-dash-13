@@ -265,7 +265,7 @@ $selected = $id_ent;
 			AND glpi_tickets.date ".$datas." 
 			AND glpi_tickets.entities_id = ".$id_ent." ";
 
-			$result2 = $DB->doQuery($query2) or die('erro');
+			$result2 = $DB->doQuery($query2);
 			$total = $DB->fetchAssoc($result2);
 
 			//count by status

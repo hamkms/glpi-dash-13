@@ -19,7 +19,7 @@ $query_if = "
 SELECT COUNT(id) AS id
 FROM glpi_ticketsatisfactions ";
 
-$result_if = $DB->doQuery($query_if) or die('erro');
+$result_if = $DB->doQuery($query_if);
 $sat_if = $DB->fetchAssoc($result_if);
 
 
@@ -40,7 +40,7 @@ if($interval >= "31") {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resultm = $DB->doQuery($querym) or die('erro');
+	$resultm = $DB->doQuery($querym);
 
 	$contador = $DB->numrows($resultm);
 
@@ -65,7 +65,7 @@ else {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resultm = $DB->doQuery($querym) or die('erro');
+	$resultm = $DB->doQuery($querym);
 
 	$contador = $DB->numrows($resultm);
 
@@ -124,7 +124,7 @@ if($interval >= "31") {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resulta = $DB->doQuery($querya) or die('erro');
+	$resulta = $DB->doQuery($querya);
 
 	$arr_grfa = array();
 	while ($row_result = $DB->fetchAssoc($resulta)){
@@ -148,7 +148,7 @@ else {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resulta = $DB->doQuery($querya) or die('erro');
+	$resulta = $DB->doQuery($querya);
 
 	$arr_grfa = array();
 	while ($row_result = $DB->fetchAssoc($resulta)){
@@ -181,7 +181,7 @@ if($interval >= "31") {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resultf = $DB->doQuery($queryf) or die('erro');
+	$resultf = $DB->doQuery($queryf);
 
 	$arr_grff = array();
 	while ($row_result = $DB->fetchAssoc($resultf)){
@@ -205,7 +205,7 @@ else {
 	GROUP BY month
 	ORDER BY month ";
 
-	$resultf = $DB->doQuery($queryf) or die('erro');
+	$resultf = $DB->doQuery($queryf);
 
 	$arr_grff = array();
 	while ($row_result = $DB->fetchAssoc($resultf)) {
@@ -239,7 +239,7 @@ if($interval >= "31") {
 	GROUP BY month
 	ORDER BY month";
 
-	$result_sat = $DB->doQuery($query_sat) or die('erro');
+	$result_sat = $DB->doQuery($query_sat);
 
 //array with satisfaction average
 $arr_grfsat = array();
@@ -266,7 +266,7 @@ else {
 	GROUP BY month
 	ORDER BY month";
 
-	$result_sat = $DB->doQuery($query_sat) or die('erro');
+	$result_sat = $DB->doQuery($query_sat);
 
 //array with satisfaction average
 $arr_grfsat = array();

@@ -4,7 +4,7 @@ global $DB;
 
 $sql_loc = "SELECT COUNT(id) AS id FROM `glpi_locations` ";
 
-$result_loc = $DB->doQuery($sql_loc) or die('erro');
+$result_loc = $DB->doQuery($sql_loc);
 $num_loc = $DB->fetchAssoc($result_loc);
 
 
@@ -33,7 +33,7 @@ ORDER BY conta DESC
 LIMIT 10
 ";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 while ($row_result = $DB->fetchAssoc($result3)){ 

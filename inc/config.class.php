@@ -48,7 +48,7 @@ class PluginDashboardConfig extends CommonDBTM {
 
       if ($ent_id > 0) {
          $query_coo = "SELECT * FROM glpi_plugin_dashboard_map WHERE entities_id = ".$ent_id;
-         $result_coo = $DB->doQuery($query_coo) or die ("erro");
+         $result_coo = $DB->doQuery($query_coo);
          $ent_info = $DB->fetchAssoc($result_coo);
 
          $LNG = isset($ent_info['lng']) ? $ent_info['lng'] : '';

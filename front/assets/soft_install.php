@@ -17,7 +17,7 @@ ORDER BY conta DESC
 LIMIT 10 ";
 
 		
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 
 $arr_grf_os = array();
 

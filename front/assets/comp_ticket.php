@@ -14,7 +14,7 @@ AND glpi_computers.is_deleted =0
 GROUP BY items_id
 ORDER BY `conta` DESC ";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 	
 echo ' 

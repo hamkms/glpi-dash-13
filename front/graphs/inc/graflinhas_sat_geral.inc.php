@@ -11,7 +11,7 @@ WHERE glpi_tickets.is_deleted = '0'
 GROUP BY MONTH
 ORDER BY MONTH ASC ";
 
-$resultm = $DB->doQuery($querym) or die('erro');
+$resultm = $DB->doQuery($querym);
 
 $arr_grfm = array();
 while ($row_result = $DB->fetchAssoc($resultm))
@@ -56,7 +56,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 	GROUP BY month
 	ORDER BY month";
 
-	$resulta2 = $DB->doQuery($querya2) or die('erronb');
+	$resulta2 = $DB->doQuery($querya2);
 	$row_result2 = $DB->fetchAssoc($resulta2);
 
 	$v_row_result = $row_result['month_l'];
@@ -94,7 +94,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 	GROUP BY month
 	ORDER BY month";
 
-	$results2 = $DB->doQuery($querys2) or die('erronb');
+	$results2 = $DB->doQuery($querys2);
 	$row_result2 = $DB->fetchAssoc($results2);
 
 	$v_row_result = $row_result['month_l'];
@@ -131,7 +131,7 @@ while ($row_result = $DB->fetchAssoc($resultm))
 	GROUP BY month
 	ORDER BY month ";
 
-	$resultf = $DB->doQuery($queryf) or die('errof');
+	$resultf = $DB->doQuery($queryf);
 	$row_resultf = $DB->fetchAssoc($resultf);
 
 	$v_row_result = $row_result['month_l'];
@@ -163,7 +163,7 @@ AND `glpi_ticketsatisfactions`.tickets_id = glpi_tickets.id
 GROUP BY month
 ORDER BY month";
 
-$result_sat = $DB->doQuery($query_sat) or die('erro');
+$result_sat = $DB->doQuery($query_sat);
 
 //array with satisfaction average
 

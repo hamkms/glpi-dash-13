@@ -13,7 +13,7 @@ GROUP BY glpi_computertypes.name
 ORDER BY count( glpi_computers.id ) DESC ";
 
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 $arr_grf2 = array();
 while ($row_result = $DB->fetchAssoc($result2))		

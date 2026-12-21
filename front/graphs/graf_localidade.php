@@ -280,7 +280,7 @@ $selected = $id_loc;
 		AND glpi_tickets.is_deleted = 0
 		AND glpi_tickets.locations_id = ".$id_loc." ";
 		
-		$result2 = $DB->doQuery($query2) or die('erro');
+		$result2 = $DB->doQuery($query2);
 		$total = $DB->fetchAssoc($result2);
 		
 		echo '<div id="entidade" class="col-md-12 fluid">';

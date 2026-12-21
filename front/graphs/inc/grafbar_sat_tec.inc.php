@@ -23,7 +23,7 @@ AND glpi_ticketsatisfactions.satisfaction <> 'NULL'
 GROUP BY name
 ORDER BY media DESC";
 
-$result = $DB->doQuery($query_sat) or die('erro');
+$result = $DB->doQuery($query_sat);
 $contador = $DB->numrows($result);
 
 

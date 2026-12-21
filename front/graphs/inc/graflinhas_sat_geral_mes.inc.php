@@ -26,7 +26,7 @@ if($interval <= "31") {
 	GROUP BY day
 	ORDER BY day ";
 
-	$resultd = $DB->doQuery($queryd) or die('erro');
+	$resultd = $DB->doQuery($queryd);
 
 	$arr_days = array();
 	while ($row_result = $DB->fetchAssoc($resultd))
@@ -55,7 +55,7 @@ if($interval >= "31") {
 	GROUP BY day
 	ORDER BY day ";
 
-	$resultm = $DB->doQuery($querym) or die('erro');
+	$resultm = $DB->doQuery($querym);
 
 	while ($row_result = $DB->fetchAssoc($resultm)) {
 		$v_row_result = $row_result['day_l'];
@@ -78,7 +78,7 @@ else {
 			GROUP BY day
 			ORDER BY day ";
 
-			$resultm = $DB->doQuery($querym) or die('erro');
+			$resultm = $DB->doQuery($querym);
 			$row_result2 = $DB->fetchAssoc($resultm);
 
 			$v_row_result = $row_result['day'];
@@ -125,7 +125,7 @@ if($interval >= "31") {
 	GROUP BY day
 	ORDER BY day  ";
 
-	$resulta = $DB->doQuery($querya) or die('erro');
+	$resulta = $DB->doQuery($querya);
 }
 else {
 
@@ -138,7 +138,7 @@ else {
 	GROUP BY day
 	ORDER BY day  ";
 
-	$resulta = $DB->doQuery($querya) or die('erro');
+	$resulta = $DB->doQuery($querya);
 }
 
 if($interval >= "31") {
@@ -158,7 +158,7 @@ if($interval >= "31") {
 		GROUP BY day
 		ORDER BY day";
 
-		$resulta2 = $DB->doQuery($querya2) or die('erro a');
+		$resulta2 = $DB->doQuery($querya2);
 		$row_result2 = $DB->fetchAssoc($resulta2);
 
 		$v_row_result = $row_result['day_l'];
@@ -188,7 +188,7 @@ else {
 		GROUP BY day
 		ORDER BY day";
 
-		$resulta2 = $DB->doQuery($querya2) or die('erro a');
+		$resulta2 = $DB->doQuery($querya2);
 		$row_result2 = $DB->fetchAssoc($resulta2);
 
 		$v_row_result = $row_result['day'];
@@ -224,7 +224,7 @@ if($interval >= "31") {
 	GROUP BY day
 	ORDER BY day ";
 
-	$results = $DB->doQuery($querys) or die('erro');
+	$results = $DB->doQuery($querys);
 
 	while ($row_result = $DB->fetchAssoc($results)) {
 
@@ -254,7 +254,7 @@ else {
 		GROUP BY day
 		ORDER BY day  ";
 		
-		$results = $DB->doQuery($querys) or die('erro s' . $DB->error());
+		$results = $DB->doQuery($querys);
 		$row_result2 = $DB->fetchAssoc($results);
 	
 		$v_row_result = $row_result['day'];
@@ -291,7 +291,7 @@ if($interval >= "31") {
 	GROUP BY day
 	ORDER BY day ";
 	
-	$resultf = $DB->doQuery($queryf) or die('erro');
+	$resultf = $DB->doQuery($queryf);
 	
 	while ($row_result = $DB->fetchAssoc($resultf)) {
 	
@@ -321,7 +321,7 @@ else {
 		GROUP BY day
 		ORDER BY day  ";
 		
-		$resultf = $DB->doQuery($queryf) or die('erro f' . $DB->error());
+		$resultf = $DB->doQuery($queryf);
 		$row_result2 = $DB->fetchAssoc($resultf);
 	
 		$v_row_result = $row_result['day'];
@@ -372,7 +372,7 @@ else {
 
 }
 
-$result_sat = $DB->doQuery($query_sat) or die('erro');
+$result_sat = $DB->doQuery($query_sat);
 
 
 //array with satisfaction average

@@ -18,7 +18,7 @@ AND items.entities_id IN (" . $entityFilter . ")
 GROUP BY items.id, items.name, items.ref
 ORDER BY conta DESC ";
 
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 
 $arr_grf_os = array();
 

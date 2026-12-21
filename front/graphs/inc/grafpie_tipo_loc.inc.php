@@ -19,7 +19,7 @@ AND glpi_problems.date ".$datas."
 AND glpi_problems.entities_id = ".$id_loc." 
  ";		
  
-$result_p = $DB->doQuery($query_p) or die('erro');
+$result_p = $DB->doQuery($query_p);
 $problems = $DB->fetchAssoc($result_p);
 
 //tickets by type
@@ -32,7 +32,7 @@ AND glpi_tickets.locations_id = ".$id_loc."
 GROUP BY glpi_tickets.type
 ORDER BY tipo  ASC ";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 $arr_grft2 = array();
 while ($row_result = $DB->fetchAssoc($result2))		

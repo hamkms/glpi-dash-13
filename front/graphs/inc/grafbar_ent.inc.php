@@ -4,7 +4,7 @@ global $DB;
 
 $sql_ent = "SELECT COUNT(id) AS id FROM `glpi_entities` ";
 
-$result_ent = $DB->doQuery($sql_ent) or die('erro');
+$result_ent = $DB->doQuery($sql_ent);
 $num_ent = $DB->fetchAssoc($result_ent);
 
 
@@ -30,7 +30,7 @@ GROUP BY `users_id`
 ORDER BY conta DESC
 LIMIT 10 ";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 while ($row_result = $DB->fetchAssoc($result3))		

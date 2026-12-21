@@ -9,7 +9,7 @@ AND glpi_tickets.is_deleted = 0
 AND glpi_tickets.id = glpi_groups_tickets.tickets_id
 GROUP BY days ";
 		
-$resultdays = $DB->doQuery($querydays) or die('erro');
+$resultdays = $DB->doQuery($querydays);
 
 $arr_keys = array();
 $arr_days = array();
@@ -39,7 +39,7 @@ AND glpi_tickets.date ".$datas."
 ".$entidade_age."
 GROUP BY days ";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 while ($row_result = $DB->fetchAssoc($result2)){ 	
 	$v_row_result = $row_result['days'];

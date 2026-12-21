@@ -171,7 +171,7 @@ else {
 					AND date ".$datas."
 					".$entidade." ";
 					
-					$result_total = $DB->doQuery($query_total) or die('erro');
+					$result_total = $DB->doQuery($query_total);
 					$total = $DB->fetchAssoc($result_total);
 					
 				 

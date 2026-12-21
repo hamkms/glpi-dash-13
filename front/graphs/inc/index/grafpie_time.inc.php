@@ -7,7 +7,7 @@ WHERE solvedate IS NOT NULL
 AND is_deleted = 0
 GROUP BY days ";
 		
-$resultdays = $DB->doQuery($querydays) or die('erro');
+$resultdays = $DB->doQuery($querydays);
 
 $arr_keys = array();
 $arr_days = array();
@@ -34,7 +34,7 @@ AND DATE_FORMAT( date, '%Y' ) IN (".$years.")
 ".$entidade."
 GROUP BY days ";
 
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 
 $arr_keys = array();
 

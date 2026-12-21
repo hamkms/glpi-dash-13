@@ -14,7 +14,7 @@ AND items.is_deleted = 0
 GROUP BY items.id, items.name
 ORDER BY name ASC ";
 		
-$result2 = $DB->doQuery($query2) or die('erro');
+$result2 = $DB->doQuery($query2);
 	
 echo ' 
 <table cellpadding="0" cellspacing="0" border="0" class="table table-striped table-bordered table-hover dataTable" id="consumables">

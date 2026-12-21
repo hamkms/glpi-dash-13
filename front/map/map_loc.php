@@ -217,7 +217,7 @@ while ($row_id = $DB->fetchAssoc($res_coo)) {
 	GROUP BY id
 	ORDER BY id DESC";	
 	
-	$result = $DB->doQuery($query_loc) or die ("error query_loc");
+	$result = $DB->doQuery($query_loc);
 	$row = $DB->fetchAssoc($result);
 	
 	// get location tickets
@@ -231,7 +231,7 @@ while ($row_id = $DB->fetchAssoc($res_coo)) {
 	GROUP BY gt.locations_id
 	ORDER BY gt.locations_id DESC";
 	
-	$result_cham = $DB->doQuery($query_cham) or die ("error query_cham");
+	$result_cham = $DB->doQuery($query_cham);
 	$row_cham = $DB->fetchAssoc($result_cham); 
  
   $id = $row['entities_id'];

@@ -39,7 +39,7 @@ while ($row = $DB->fetchAssoc($result_grp)) {
 	AND closedate IS NOT NULL
 	AND gt.id = ggt.tickets_id ";
 	
-	$result2 = $DB->doQuery($query2) or die('erro');
+	$result2 = $DB->doQuery($query2);
 	
 	$row_result = $DB->fetchAssoc($result2);		
 		 			

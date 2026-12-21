@@ -253,7 +253,7 @@ AND glpi_locations.id = ".$id_loc['id']."
 AND glpi_tickets.date ".$datas2."
 ". $entidade ."  ";
 
-$result_cham = $DB->doQuery($sql_cham) or die ("erro_cham");
+$result_cham = $DB->doQuery($sql_cham);
 $data_cham = $DB->fetchAssoc($result_cham);
 
 $chamados = $data_cham['total'];
@@ -269,7 +269,7 @@ AND glpi_tickets.status NOT IN ".$status_close."
 AND glpi_tickets.date ".$datas2."
 ". $entidade ."  ";
 
-$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+$result_ab = $DB->doQuery($sql_ab);
 $data_ab = $DB->fetchAssoc($result_ab);
 
 $abertos = $data_ab['total'];
@@ -285,7 +285,7 @@ AND glpi_tickets.status = 5
 AND glpi_tickets.date ".$datas2."
 ". $entidade ."  ";
 
-$result_sol = $DB->doQuery($sql_sol) or die ("erro_ab");
+$result_sol = $DB->doQuery($sql_sol);
 $data_sol = $DB->fetchAssoc($result_sol);
 
 $solucionados = $data_sol['total'];
@@ -301,7 +301,7 @@ AND glpi_tickets.status = 6
 AND glpi_tickets.date ".$datas2."
 ". $entidade ."  ";
 
-$result_clo = $DB->doQuery($sql_clo) or die ("erro_ab");
+$result_clo = $DB->doQuery($sql_clo);
 $data_clo = $DB->fetchAssoc($result_clo);
 
 $fechados = $data_clo['total'];

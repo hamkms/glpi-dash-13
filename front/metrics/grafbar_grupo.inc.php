@@ -15,7 +15,7 @@ GROUP BY glpi_users.name
 ORDER BY conta DESC
 LIMIT 5";
 
-$result3 = $DB->doQuery($query3) or die('erro');
+$result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 while ($row_result = $DB->fetchAssoc($result3)){

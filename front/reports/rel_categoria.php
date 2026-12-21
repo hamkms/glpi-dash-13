@@ -344,7 +344,7 @@ else {
 			AND glpi_tickets.status IN ".$status_open."
 			".$entidade." ";
 
-			$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+			$result_ab = $DB->doQuery($sql_ab);
 			$data_ab = $DB->numrows($result_ab);
 
 			$abertos = $data_ab;

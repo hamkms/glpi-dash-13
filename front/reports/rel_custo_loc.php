@@ -352,7 +352,7 @@ if($con == "1") {
 	AND glpi_tickets.locations_id = ".$id_loc."
 	".$entidade." " ;
 	
-	$result_ab = $DB->doQuery($sql_ab) or die ("erro_ab");
+	$result_ab = $DB->doQuery($sql_ab);
 	$data_ab = $DB->fetchAssoc($result_ab);
 	
 	$abertos = $data_ab['total'];

@@ -10,7 +10,7 @@ AND `phonemodels_id` = 0
 AND is_template = 0 
 ".$ent_phone." ";
 
-$result = $DB->doQuery($query_unk) or die('erro');
+$result = $DB->doQuery($query_unk);
 $unk = $DB->result($result,0,'total');
 
 
@@ -25,7 +25,7 @@ GROUP BY glpi_phonemodels.name
 ORDER BY count( glpi_phones.id ) DESC ";
 
 		
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 
 $arr_grf_os = array();
 

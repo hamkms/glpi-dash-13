@@ -20,7 +20,7 @@ GROUP BY glpi_items_tickets.`itemtype` , glpi_items_tickets.`items_id`
 ORDER BY conta DESC
 LIMIT 100  ";
 
-$result_os = $DB->doQuery($query_os) or die('erro_global');
+$result_os = $DB->doQuery($query_os);
 
 
 $arr_grf_os = array();

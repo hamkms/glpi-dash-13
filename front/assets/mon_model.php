@@ -9,7 +9,7 @@ WHERE `is_deleted` = 0
 AND `monitormodels_id` = 0
 ".$ent_mon." ";
 
-$result = $DB->doQuery($query_unk) or die('erro');
+$result = $DB->doQuery($query_unk);
 $unk = $DB->result($result,0,'total');
 
 
@@ -22,7 +22,7 @@ AND glpi_monitormodels.id = glpi_monitors.monitormodels_id
 GROUP BY glpi_monitormodels.name
 ORDER BY count( glpi_monitors.id ) DESC ";
 
-$result_os = $DB->doQuery($query_os) or die('erro');
+$result_os = $DB->doQuery($query_os);
 $arr_grf_os = array();
 
 if($unk != 0) {

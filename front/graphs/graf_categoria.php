@@ -307,7 +307,7 @@ if($con == "1") {
 		AND glpi_tickets.itilcategories_id IN (".$id_cat.")
 		". $entidade ."  ";
 		
-		$result2 = $DB->doQuery($query2) or die('erro1');
+		$result2 = $DB->doQuery($query2);
 		
 		$total = $DB->fetchAssoc($result2);
 		

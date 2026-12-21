@@ -38,7 +38,7 @@ AND glpi_tickets.date ".$datas."
 GROUP BY `users_id`
 ORDER BY conta DESC ";
 
-$query_tec = $DB->doQuery($sql_tec) or die('erro t');
+$query_tec = $DB->doQuery($sql_tec);
 
 //$techs = array();
 $arr_techs = array();
@@ -68,7 +68,7 @@ while ($row_result = $DB->fetchAssoc($query_tec)) {
 	GROUP BY `users_id`
 	ORDER BY name ASC ";
 	
-	$query_open = $DB->doQuery($sql_open) or die('erro o');
+	$query_open = $DB->doQuery($sql_open);
 	
 	$res_open = $DB->fetchAssoc($query_open);
 	
@@ -100,7 +100,7 @@ while ($row_result = $DB->fetchAssoc($query_tec)) {
 	GROUP BY `users_id`
 	ORDER BY name ASC ";
 	
-	$query_close = $DB->doQuery($sql_close) or die('erro o');
+	$query_close = $DB->doQuery($sql_close);
 	
 	$res_close = $DB->fetchAssoc($query_close);
 	
