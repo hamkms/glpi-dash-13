@@ -38,8 +38,6 @@
 	<script src="reload_param.js"></script>	
     
     <!--[if lt IE 9]>
-		<script src="../../js/respond.min.js"></script>
-		<script src="../../js/excanvas.min.js"></script>
 	<![endif]-->
         
 	<script>

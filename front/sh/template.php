@@ -90,13 +90,9 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
     <!-- Styles -->   
     <!-- Color theme -->      
     <!-- <link href="css/skin-default.css" rel="stylesheet"> -->
- 	 <?php echo '<link rel="stylesheet" type="text/css" title="currentStyle" href="css/skin-default1.css">'; ?>     
 
 <!-- <link rel="stylesheet" type="text/css" title="currentStyle" href="css/skin-default1.css"> -->		
 				   
-	 <link href="css/styles1.css" rel="stylesheet" type="text/css" />
-    <link href="css/layout11.css" rel="stylesheet" type="text/css" >    
-    <link href="css/elementss.css" rel="stylesheet" type="text/css" >
     <link href="css/icons.css" rel="stylesheet" type="text/css" >
 
     <!-- Custom Styles -->
@@ -128,13 +124,10 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
 
 <script src="./js/bootstrap-datepicker.js"></script>
 <link href="./css/datepicker.css" rel="stylesheet" type="text/css">
-<link href="./less/datepicker.less" rel="stylesheet" type="text/css">
 
 <script src="./js/media/js/jquery.dataTables.min.js"></script>
 <link href="./js/media/css/dataTables.bootstrap.css" type="text/css" rel="stylesheet" />  
 <script src="./js/media/js/dataTables.bootstrap.js"></script> 
-<link href="./js/extensions/TableTools/css/dataTables.tableTools.css" type="text/css" rel="stylesheet" />
-<script src="./js/extensions/TableTools/js/dataTables.tableTools.js"></script>
 
 <style type="text/css" >	
 	select { width: 60px; }
@@ -1103,12 +1096,7 @@ echo "
 <script src="js/jquery-ui-1.10.2.custom.min.js"></script>
 <!-- <script src="js/less-1.5.0.min.js"></script> -->
  
-<script src="js/jquery.storage.js"></script>        
 <script src="js/jquery.accordion.js"></script>
-<script src="js/bootstrap-typeahead.js"></script>                
-<script src="js/bootstrap-progressbar.js"></script>
-<script src="js/galaxy/hovermenu.js" charset="utf-8"></script>
-<script src="js/jquery.mCustomScrollbar.concat.min.js"></script>
 <script src="js/jquery.easy-pie-chart.js"></script>
 
 <script src="js/bootstrap-switch.js"></script>

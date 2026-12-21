@@ -663,14 +663,8 @@ $('html, body').animate({ scrollTop: 0 }, 'slow');
 <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
 <!-- Include all compiled plugins (below), or include individual files as needed -->
 <script src="js/jquery-ui-1.10.2.custom.min.js"></script>
-<script src="js/less-1.5.0.min.js"></script>
  
-<script src="js/jquery.storage.js"></script>        
 <script src="js/jquery.accordion.js"></script>
-<script src="js/bootstrap-typeahead.js"></script>                
-<script src="js/bootstrap-progressbar.js"></script>
-<script src="js/galaxy/hovermenu.js" charset="utf-8"></script>
-<script src="js/jquery.mCustomScrollbar.concat.min.js"></script>
 <script src="js/jquery.easy-pie-chart.js"></script>
 
 <script src="js/bootstrap-switch.js"></script>

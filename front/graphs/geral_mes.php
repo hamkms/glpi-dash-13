@@ -219,9 +219,6 @@ else {
 <!-- Highcharts export xls, csv -->
 <script src="../js/export-csv.js"></script>
 
-<!-- This module, after the dependencies 
-<script src="../js/highcharts-export-clientside.js"></script>
--->
 
 </body>
 </html>
