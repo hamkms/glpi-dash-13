@@ -1,12 +1,14 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
 $query_unk = "SELECT count(*) AS total
 FROM `glpi_cartridgeitems`
 WHERE `is_deleted` = 0
-AND `manufacturers_id` = 0";
+AND `manufacturers_id` = 0
+" . $ent_cart;
 
 $result = $DB->doQuery($query_unk);
 $unk = $DB->result($result,0,'total');
@@ -17,6 +19,7 @@ SELECT glpi_manufacturers.name AS name, count( glpi_cartridgeitems.id ) AS conta
 FROM glpi_manufacturers, glpi_cartridgeitems
 WHERE glpi_cartridgeitems.is_deleted = 0
 AND glpi_manufacturers.id = glpi_cartridgeitems.manufacturers_id
+" . $ent_cart . "
 GROUP BY glpi_manufacturers.name
 ORDER BY count( glpi_cartridgeitems.id ) DESC ";
 

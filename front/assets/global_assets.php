@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
 $assetTables = [
@@ -10,10 +11,7 @@ $assetTables = [
 	'Phone' => 'glpi_phones',
 	'Peripheral' => 'glpi_peripherals',
 ];
-$globalEntities = ($sel_ent == '' || $sel_ent == -1)
-	? array_map('intval', $_SESSION['glpiactiveentities'])
-	: [(int) $sel_ent];
-$entityFilter = implode(',', $globalEntities);
+$entityFilter = $assetEntityList;
 $arr_totals = [];
 
 foreach ($assetTables as $asset => $table) {

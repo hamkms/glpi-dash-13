@@ -1,10 +1,9 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
-$entityFilter = ($sel_ent == '' || $sel_ent == -1)
-	? implode(',', array_map('intval', $_SESSION['glpiactiveentities']))
-	: (string) (int) $sel_ent;
+$entityFilter = $assetEntityList;
 $query2 = "
 SELECT items.id, items.name, COUNT(consumables.id) AS quantity
 FROM glpi_consumableitems AS items

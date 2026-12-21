@@ -10,14 +10,23 @@ Session::checkRight("profile", READ);
 $sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
 $result_e = $DB->doQuery($sql_e);
 $sel_ent = $DB->result($result_e,0,'value');
+$activeAssetEntities = array_map('intval', $_SESSION['glpiactiveentities'] ?? []);
+$selectedAssetEntity = (int) $sel_ent;
+if ($sel_ent !== '' && $sel_ent !== null && $selectedAssetEntity !== -1 && in_array($selectedAssetEntity, $activeAssetEntities, true)) {
+	$sel_ent = $selectedAssetEntity;
+} else {
+	$sel_ent = '';
+}
 
 $asset = '';
 
 //select entity
 if($sel_ent == '' || $sel_ent == -1) {	
 
-	$entities = $_SESSION['glpiactiveentities'];	
-	$ent = implode(",",$entities);
+	$ent = implode(",",$activeAssetEntities);
+	if ($ent === '') {
+		$ent = '-1';
+	}
 
 	$ent_comp = "AND glpi_computers.entities_id IN (".$ent.")"; 
 	$ent_mon = "AND glpi_monitors.entities_id IN (".$ent.")";
@@ -81,12 +90,14 @@ else {
 //Count assets 
 function conta($asset, $sel_ent) {
 
-	global $DB;
+	global $DB, $activeAssetEntities;
 	
 	if($sel_ent == '' || $sel_ent == -1) {
 		
-		$entities = $_SESSION['glpiactiveentities'];	
-		$ent = implode(",",$entities);
+		$ent = implode(",",$activeAssetEntities);
+		if ($ent === '') {
+			$ent = '-1';
+		}
 		$ent_global= "AND entities_id IN (".$ent.")";	
 	}
 	else {
@@ -115,12 +126,14 @@ function conta($asset, $sel_ent) {
 // Count cartridges and consumables
 function conta1($asset,$sel_ent) {
 
-	global $DB;
+	global $DB, $activeAssetEntities;
 	
 	if($sel_ent == '' || $sel_ent == -1) {
 		
-		$entities = $_SESSION['glpiactiveentities'];	
-		$ent = implode(",",$entities);
+		$ent = implode(",",$activeAssetEntities);
+		if ($ent === '') {
+			$ent = '-1';
+		}
 		$ent_global= "WHERE entities_id IN (".$ent.")";
 	}
 	else {
@@ -151,8 +164,10 @@ $global = 0;
 foreach($arr_assets as $asset) {
 	
 	if($sel_ent == '' || $sel_ent == -1) {
-		$entities = $_SESSION['glpiactiveentities'];	
-		$ent = implode(",",$entities);
+		$ent = implode(",",$activeAssetEntities);
+		if ($ent === '') {
+			$ent = '-1';
+		}
 		$ent_global= "AND entities_id IN (".$ent.")";
 	}
 	else {

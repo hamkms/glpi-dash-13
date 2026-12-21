@@ -1,10 +1,9 @@
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
-$entityFilter = ($sel_ent == '' || $sel_ent == -1)
-	? implode(',', array_map('intval', $_SESSION['glpiactiveentities']))
-	: (string) (int) $sel_ent;
+$entityFilter = $assetEntityList;
 $query_os = "
 SELECT items.id, items.name AS name, items.ref,
        COUNT(cartridges.id) AS conta,
