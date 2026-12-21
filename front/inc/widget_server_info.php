@@ -40,22 +40,6 @@ if (($showServerInfo == 1 || $showServerInfo === '' || $showServerInfo === null)
 	$gaugeTotald = max(1, (float) ($totald ?? 1));
 	$gaugeTitled = (string) ($titled ?? 'Disk');
 	$gaugeUdisk = (float) ($udisk ?? 0);
-
-	ob_start();
-	include __DIR__ . '/../sh/mem.php';
-	ob_end_clean();
-	$gaugeUsedmem = (float) ($usedmem ?? 0);
-	$gaugeTotalmem = max(1, (float) ($totalmem ?? 1));
-	$gaugeTitlem = (string) ($titlem ?? 'Memory');
-	$gaugeUmem = (float) ($umem ?? 0);
-
-	ob_start();
-	include __DIR__ . '/../sh/df.php';
-	ob_end_clean();
-	$gaugeUsedd = (float) ($usedd ?? 0);
-	$gaugeTotald = max(1, (float) ($totald ?? 1));
-	$gaugeTitled = (string) ($titled ?? 'Disk');
-	$gaugeUdisk = (float) ($udisk ?? 0);
 ?>
 <div id="server_info" class="widget widget-table action-table striped card1">
 	<div class="widget-header wblue">

@@ -152,30 +152,11 @@ function chart(theme) {
 					//$arr_ent[-2] = "-- ". __('Select a entity', 'dashboard') . " --" ;
 				   $arr_ent[-1] = __('All', 'dashboard') ;
 				   		
-					//reload page	
-					if(isset($_REQUEST['up'])) {						
-						echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";						
-						}	
-						
-					//reload page	
-					if(isset($_REQUEST['layout'])) {						
-						echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";						
-						}	
-					
-					//reload page	
-					if(isset($_REQUEST['info'])) {						
-						echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";						
-						}		
-						
-					//reload page	
-					if(isset($_REQUEST['due']) || isset($_REQUEST['loc']) || isset($_REQUEST['pop']) ) {						
-						echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";						
-						}				
-						
-					//reload page	
-					if(isset($_REQUEST['met'])) {						
-						echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";						
-						}													
+				// reload page after settings change (meta-refresh; header() cannot
+				// be used here because HTML output has already started)
+				if (isset($_REQUEST['up']) || isset($_REQUEST['layout']) || isset($_REQUEST['info']) || isset($_REQUEST['due']) || isset($_REQUEST['loc']) || isset($_REQUEST['pop']) || isset($_REQUEST['met'])) {
+					echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";
+				}
 																		
 															
 		echo '<div id="datas-tecx" class="col-md-12 fluid">'; 																															 
