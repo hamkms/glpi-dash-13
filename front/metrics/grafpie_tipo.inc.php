@@ -72,93 +72,65 @@ if($conta > 1) {
 }
 
 	
+$chartData = array();
+for($i = 0; $i < $conta; $i++) {
+	$chartData[] = array(
+		'name' => (string) $grft2[$i],
+		'value' => (int) $quantt2[$i],
+		'selected' => $i === 0
+	);
+}
+if($conta > 1) {
+	$chartData[] = array(
+		'name' => (string) $grft2[$conta],
+		'value' => (int) $quantt2[$conta],
+		'selected' => false
+	);
+}
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#cf-rag-1').highcharts({
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false,
-                height:260,
-                backgroundColor:'transparent'                
-                //backgroundColor: '#2b2b2b'
-            },
-            title: {
-                text: ''
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-            },
-            credits: {
-   	         enabled: false
-	   	     },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '105%',
-                    x: -20,    
- 					dataLabels: {
-								//format: '{point.y} - ( {point.percentage:.1f}% )',
-								format: '{point.percentage:.1f}% ',
-                   		style: {
-                        color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        		}
-                        //connectorColor: 'black'
-                    },
-                showInLegend: true
-                }
-            },
-            legend: {
-                enabled: true,
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'middle',
-                itemStyle: {
-                 font: '10pt Trebuchet MS, Verdana, sans-serif',
-                 color: '#A0A0A0'
-              }                
-            },
-            series: [{
-                type: 'pie',
-                name: '".__('Tickets','dashboard')."',                  
-                dataLabels: {
-                            color:'black',
-                            distance: -20,
-                            style: {fontWeight: 'bold'},
-                            formatter: function () {
-                                if(this.percentage!=0)  return Math.round(this.percentage)  + '%';
+$(function () {
 
-                            }
-                         },
-                data: [
-                   {
-                        name: '" . $grft2[0] . "',
-                        y: $quantt2[0],
-                        sliced: true,
-                        selected: true
-                    },";
-					if($conta == 1) {                                      
-						for($i = 1; $i < $conta; $i++) {    
-						     echo '[ "' . $grft2[$i] . '", '.$quantt2[$i].'],';
-						        }
-					        }  
-					        
-					if($conta > 1) {                                      
-						for($i = 1; $i <= $conta; $i++) {    
-						     echo '[ "' . $grft2[$i] . '", '.$quantt2[$i].'],';
-						        }
-					        }                           
-					                                                         
-					echo "],
-            }]
-        });
-    });
+	window.dashboardChart('cf-rag-1', {
+		title: {
+			text: ''
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+			}
+		},
+		legend: {
+			orient: 'vertical',
+			right: 10,
+			top: 'middle',
+			textStyle: {
+				color: '#A0A0A0',
+				fontSize: 13
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '".__('Tickets','dashboard')."',
+			radius: '52.5%',
+			center: ['45%', '50%'],
+			selectedMode: 'single',
+			label: {
+				position: 'inside',
+				color: '#000',
+				fontWeight: 'bold',
+				formatter: function (p) {
+					return p.percent ? Math.round(p.percent) + '%' : '';
+				}
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
 
-		</script>"; 
+</script>"; 
 		
 		?>

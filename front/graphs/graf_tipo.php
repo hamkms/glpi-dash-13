@@ -43,6 +43,8 @@ switch (date("m")) {
 <link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 
 <script src="../js/highcharts.js"></script>
+<script src="../js/echarts.min.js"></script>
+<script src="../js/dashboard-echarts.js"></script>
 <script src="../js/modules/exporting.js"></script>
 <script src="../js/modules/no-data-to-display.js"></script>
 

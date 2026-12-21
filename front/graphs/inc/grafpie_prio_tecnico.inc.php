@@ -55,58 +55,49 @@ $grf2 = array_keys($arr_grf2);
 $quant2 = array_values($arr_grf2);
 $conta = count($arr_grf2);
 
+$chartData = array();
+for($i = 0; $i < $conta; $i++) {
+	$chartData[] = array(
+		'name' => (string) $grf2[$i],
+		'value' => (int) $quant2[$i],
+		'selected' => $i === 0
+	);
+}
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#graf_prio').highcharts({
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false
-            },
-            title: {
-                text: '".__('Tickets by Priority','dashboard')."'
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-            },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '85%',
-						  dataLabels: {
-								format: '{point.y} - ( {point.percentage:.1f}% )',
-                   		style: {
-                        	color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        		},
-                        connectorColor: 'black'
-                    },
-                showInLegend: true
-                }
-            },
-            series: [{
-                type: 'pie',
-                name: '".__('Tickets','dashboard')."',
-                data: [
-                    {
-                        name: '" . $grf2[0] . "',
-                        y: $quant2[0],
-                        sliced: true,
-                        selected: true
-                    },";
-                    
-for($i = 1; $i < $conta; $i++) {    
-     echo '[ "' . $grf2[$i] . '", '.$quant2[$i].'],';
-        }                    
-                                                         
-echo "                ]
-            }]
-        });
-    });
+$(function () {
 
-		</script>"; 
+	window.dashboardChart('graf_prio', {
+		title: {
+			text: '".__('Tickets by Source','dashboard')."'
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '".__('Tickets','dashboard')."',
+			radius: '42.5%',
+			center: ['50%', '55%'],
+			selectedMode: 'single',
+			label: {
+				position: 'outside',
+				formatter: function (p) {
+					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+				}
+			},
+			labelLine: {
+				show: true
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
+
+</script>"; 
 		?>

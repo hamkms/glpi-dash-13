@@ -30,6 +30,8 @@
 	<link href="../css/font-awesome.css" type="text/css" rel="stylesheet" /> 
 	
 	<script src="../js/highcharts.js" type="text/javascript" ></script>
+<script src="../js/echarts.min.js"></script>
+<script src="../js/dashboard-echarts.js"></script>
 	<!--<script src="../js/highcharts-3d.js" type="text/javascript" ></script>-->
 	<script src="../js/themes/dark-unica.js" type="text/javascript" ></script>
 	

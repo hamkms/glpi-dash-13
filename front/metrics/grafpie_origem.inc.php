@@ -44,93 +44,56 @@ $quant2 = array_values($arr_grf2);
 $conta = count($arr_grf2);
 
 
+$chartData = array();
+for($i = 0; $i < $conta; $i++) {
+	$chartData[] = array(
+		'name' => (string) $grf2[$i],
+		'value' => (int) $quant2[$i],
+		'selected' => $i === 0
+	);
+}
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#cf-funnel-1').highcharts({
-            chart: {
-            type: 'pie',
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false,                
-                height:290,
-                backgroundColor:'transparent',
-                marginTop: -35               
-                //backgroundColor: '#2b2b2b'
-            },
-            title: {
-                text: ''
-            },
-             legend: {
-                layout: 'horizontal',
-                align: 'top',
-                verticalAlign: 'bottom',
-                floating: false,
-                borderWidth: 0,
-                x: 0,
-                y: 10,
-                //backgroundColor: '#FFFFFF',
-                adjustChartSize: true,
-                format: '{series.name}: <b>{point.percentage:.1f}%</b>',
-                 itemStyle: {
-	                 font: '9pt Trebuchet MS, Verdana, sans-serif',                 
-   	              color: '#A0A0A0'                 
-               } 
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.y} - ( {point.percentage:.1f}% )</b>'
-            },
-            credits: {
-   	         enabled: false
-	   	     },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '65%',
-                    x:0,
-                    dataLabels: {
-									//format: '{point.y} - ( {point.percentage:.1f}% )',
-									format: '{point.percentage:.1f}% ',
-                   		   style: {
-                        			color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        				}
-                    },
-                showInLegend: true
-                }
-            },
-            series: [{
-                type: 'pie',
-                name: '".__('Tickets','dashboard')."',
+$(function () {
 
-					dataLabels: {
-                   color:'black',
-                   distance: -25,
-                   style: {fontWeight: 'bold'},
-                   formatter: function () {
-                       if(this.percentage!=0)  return Math.round(this.percentage)  + '%';
+	window.dashboardChart('cf-funnel-1', {
+		title: {
+			text: ''
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.value + ' - ( ' + p.percent.toFixed(1) + '% )</b>';
+			}
+		},
+		legend: {
+			bottom: 0,
+			left: 'center',
+			textStyle: {
+				color: '#A0A0A0',
+				fontSize: 12
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '".__('Tickets','dashboard')."',
+			radius: '32.5%',
+			center: ['50%', '50%'],
+			selectedMode: 'single',
+			label: {
+				position: 'inside',
+				color: '#000',
+				fontWeight: 'bold',
+				formatter: function (p) {
+					return p.percent ? Math.round(p.percent) + '%' : '';
+				}
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
 
-                   }
-                }, 
-                data: [
-                    {
-                        name: '" .$grf2[0]."',
-                        y: $quant2[0],
-                        sliced: false,
-                        selected: false
-                    },";
-                    
-for($i = 1; $i < $conta; $i++) {    
-     echo '[ "'.$grf2[$i].'", '.$quant2[$i].'],';
-        }                    
-                                                         
-echo "                ]
-            }]
-        });
-    });
-
-		</script>"; 
+</script>"; 
 		?>

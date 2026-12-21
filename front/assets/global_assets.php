@@ -26,51 +26,45 @@ foreach ($assetTables as $asset => $table) {
 
 $chartData = [];
 foreach ($arr_totals as $asset => $total) {
-	$chartData[] = ['name' => __($asset, 'dashboard'), 'y' => $total];
+	$chartData[] = ['name' => __($asset, 'dashboard'), 'value' => (int) $total];
 }
 $chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#graf_global1').highcharts({
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false
-            },
-            title: {
-                text: '".__('Assets by Type','dashboard')."'
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-            },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '72.25%',
- 					dataLabels: {
-								format: '{point.y} - ( {point.percentage:.1f}% )',
-                   		style: {
-                        	color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        		},
-                        //connectorColor: 'black'
-                    },
-                showInLegend: true
-                }
-            },
-            series: [{
-                type: 'pie',
-                name: '',
-                data: " . $chartDataJson . "
-            }]
-        });
-    });
+$(function () {
 
-		</script>"; 
+	window.dashboardChart('graf_global1', {
+		title: {
+			text: '".__('Assets by Type','dashboard')."'
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '',
+			radius: '36.125%',
+			center: ['50%', '55%'],
+			selectedMode: 'single',
+			label: {
+				position: 'outside',
+				formatter: function (p) {
+					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+				}
+			},
+			labelLine: {
+				show: true
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
+
+</script>"; 
 
 ?>

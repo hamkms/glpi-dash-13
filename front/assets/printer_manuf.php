@@ -47,58 +47,49 @@ $quant_os2 = array_values($arr_grf_os);
 $conta_os = count($arr_grf_os);
 
 
+$chartData = array();
+for($i = 0; $i < $conta_os; $i++) {
+	$chartData[] = array(
+		'name' => (string) $grf_os2[$i],
+		'value' => (int) $quant_os2[$i],
+		'selected' => $i === 0
+	);
+}
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#graf_printer1').highcharts({
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false
-            },
-            title: {
-                text: '".__('Printers by Manufacturer','dashboard')."'
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-            },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '72.25%',
- 					dataLabels: {
-								format: '{point.y} - ( {point.percentage:.1f}% )',
-                   		style: {
-                        	color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        		},
-                        //connectorColor: 'black'
-                    },
-                showInLegend: true
-                }
-            },
-            series: [{
-                type: 'pie',
-                name: '',
-                data: [
-                    {
-                        name: '" . $grf_os2[0] . "',
-                        y: $quant_os2[0],
-                        sliced: true,
-                        selected: true
-                    },";
-                    
-for($i = 1; $i < $conta_os; $i++) {    
-     echo '[ "' . $grf_os2[$i] . '", '.$quant_os2[$i].'],';
-        }                    
-                                                         
-echo "                ]
-            }]
-        });
-    });
+$(function () {
 
-		</script>"; 
+	window.dashboardChart('graf_printer1', {
+		title: {
+			text: '".__('Printers by Manufacturer','dashboard')."'
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '',
+			radius: '36.125%',
+			center: ['50%', '55%'],
+			selectedMode: 'single',
+			label: {
+				position: 'outside',
+				formatter: function (p) {
+					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+				}
+			},
+			labelLine: {
+				show: true
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
+
+</script>"; 
 		?>

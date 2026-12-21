@@ -74,66 +74,57 @@ if($conta > 1) {
 }
 
 	
+$chartData = array();
+for($i = 0; $i < $conta; $i++) {
+	$chartData[] = array(
+		'name' => (string) $grft2[$i],
+		'value' => (int) $quantt2[$i],
+		'selected' => $i === 0
+	);
+}
+if($conta > 1) {
+	$chartData[] = array(
+		'name' => (string) $grft2[$conta],
+		'value' => (int) $quantt2[$conta],
+		'selected' => false
+	);
+}
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 echo "
 <script type='text/javascript'>
 
-$(function () {		
-    	   		
-		// Build the chart
-        $('#graf_tipo').highcharts({
-            chart: {
-                plotBackgroundColor: null,
-                plotBorderWidth: null,
-                plotShadow: false
-            },
-            title: {
-                text: '".__('Tickets','dashboard')." ".__('by Type','dashboard')."'
-            },
-            tooltip: {
-        	    pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-            },
-            plotOptions: {
-                pie: {
-                    allowPointSelect: true,
-                    cursor: 'pointer',
-                    size: '85%',
- 					dataLabels: {
-								format: '{point.y} - ( {point.percentage:.1f}% )',
-                   		style: {
-                        	color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
-                        		},
-                        connectorColor: 'black'
-                    },
-                showInLegend: true
-                }
-            },
-            series: [{
-                type: 'pie',
-                name: '".__('Tickets','dashboard')."',
-                data: [
-                   {
-                        name: '" . $grft2[0] . "',
-                        y: $quantt2[0],
-                        sliced: true,
-                        selected: true
-                    },";
-if($conta == 1) {                                      
-	for($i = 1; $i < $conta; $i++) {    
-	     echo '[ "' . $grft2[$i] . '", '.$quantt2[$i].'],';
-	        }
-        }  
-        
-if($conta > 1) {                                      
-	for($i = 1; $i <= $conta; $i++) {    
-	     echo '[ "' . $grft2[$i] . '", '.$quantt2[$i].'],';
-	        }
-        }                           
-                                                         
-echo "                ],
-            }]
-        });
-    });
+$(function () {
 
-		</script>"; 
+	window.dashboardChart('graf_tipo', {
+		title: {
+			text: '".__('Tickets','dashboard')." ".__('by Type','dashboard')."'
+		},
+		tooltip: {
+			trigger: 'item',
+			formatter: function (p) {
+				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+			}
+		},
+		series: [{
+			type: 'pie',
+			name: '".__('Tickets','dashboard')."',
+			radius: '42.5%',
+			center: ['50%', '55%'],
+			selectedMode: 'single',
+			label: {
+				position: 'outside',
+				formatter: function (p) {
+					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+				}
+			},
+			labelLine: {
+				show: true
+			},
+			data: " . $chartDataJson . "
+		}]
+	});
+});
+
+</script>"; 
 		
 		?>
