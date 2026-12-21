@@ -71,6 +71,27 @@
         return id;
     }
 
+    function pointHasPositive(point) {
+        if (typeof point === 'number') {
+            return point > 0;
+        }
+        if (!point || typeof point !== 'object') {
+            return false;
+        }
+        if (Array.isArray(point)) {
+            for (var i = 0; i < point.length; i++) {
+                if (pointHasPositive(point[i])) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (point.value !== undefined) {
+            return pointHasPositive(point.value);
+        }
+        return false;
+    }
+
     function hasData(option) {
         var series = option && option.series;
         if (!series || !series.length) {
@@ -81,8 +102,7 @@
             return false;
         }
         for (var i = 0; i < data.length; i++) {
-            var value = data[i] && typeof data[i] === 'object' ? data[i].value : data[i];
-            if (typeof value === 'number' && value > 0) {
+            if (pointHasPositive(data[i])) {
                 return true;
             }
         }
