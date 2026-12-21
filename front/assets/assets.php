@@ -88,9 +88,9 @@ else {
 }
 
 //Count assets 
-function conta($asset, $sel_ent) {
+function conta($asset, $sel_ent, $activeAssetEntities) {
 
-	global $DB, $activeAssetEntities;
+	global $DB;
 	
 	if($sel_ent == '' || $sel_ent == -1) {
 		
@@ -124,9 +124,9 @@ function conta($asset, $sel_ent) {
 }	
 
 // Count cartridges and consumables
-function conta1($asset,$sel_ent) {
+function conta1($asset, $sel_ent, $activeAssetEntities) {
 
-	global $DB, $activeAssetEntities;
+	global $DB;
 	
 	if($sel_ent == '' || $sel_ent == -1) {
 		
@@ -276,30 +276,30 @@ foreach($arr_assets as $asset) {
             <tr>
 				<?php
 				$assetCounts = [
-					['computers', __('Computers'), conta('computers', $sel_ent)],
-					['monitors', __('Monitors'), conta('monitors', $sel_ent)],
-					['printers', __('Printers'), conta('printers', $sel_ent)],
-					['net', __('Networks'), conta('networkequipments', $sel_ent)],
-					['phone', __('Phones'), conta('phones', $sel_ent)],
-					['peripheral', __('Devices'), conta('peripherals', $sel_ent)],
-					['soft', __('Softwares'), conta('softwares', $sel_ent)],
-					['cart', __('Cartridges', 'dashboard'), conta1('cartridgeitems', $sel_ent)],
-					['consum', __('Consumables'), conta1('consumableitems', $sel_ent)],
+					['computers', __('Computers'), conta('computers', $sel_ent, $activeAssetEntities)],
+					['monitors', __('Monitors'), conta('monitors', $sel_ent, $activeAssetEntities)],
+					['printers', __('Printers'), conta('printers', $sel_ent, $activeAssetEntities)],
+					['net', __('Networks'), conta('networkequipments', $sel_ent, $activeAssetEntities)],
+					['phone', __('Phones'), conta('phones', $sel_ent, $activeAssetEntities)],
+					['peripheral', __('Devices'), conta('peripherals', $sel_ent, $activeAssetEntities)],
+					['soft', __('Softwares'), conta('softwares', $sel_ent, $activeAssetEntities)],
+					['cart', __('Cartridges', 'dashboard'), conta1('cartridgeitems', $sel_ent, $activeAssetEntities)],
+					['consum', __('Consumables'), conta1('consumableitems', $sel_ent, $activeAssetEntities)],
 					['global', __('Global'), $global],
 				];
 				foreach ($assetIcons as [$sectionId, $label, $symbolId]) {
 					$safeLabel = htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8');
 					$safeSection = htmlspecialchars($sectionId, ENT_QUOTES, 'UTF-8');
 					$count = match ($sectionId) {
-						'computers' => conta('computers', $sel_ent),
-						'monitors' => conta('monitors', $sel_ent),
-						'printers' => conta('printers', $sel_ent),
-						'net' => conta('networkequipments', $sel_ent),
-						'phone' => conta('phones', $sel_ent),
-						'peripheral' => conta('peripherals', $sel_ent),
-						'soft' => conta('softwares', $sel_ent),
-						'cart' => conta1('cartridgeitems', $sel_ent),
-						'consum' => conta1('consumableitems', $sel_ent),
+						'computers' => conta('computers', $sel_ent, $activeAssetEntities),
+						'monitors' => conta('monitors', $sel_ent, $activeAssetEntities),
+						'printers' => conta('printers', $sel_ent, $activeAssetEntities),
+						'net' => conta('networkequipments', $sel_ent, $activeAssetEntities),
+						'phone' => conta('phones', $sel_ent, $activeAssetEntities),
+						'peripheral' => conta('peripherals', $sel_ent, $activeAssetEntities),
+						'soft' => conta('softwares', $sel_ent, $activeAssetEntities),
+						'cart' => conta1('cartridgeitems', $sel_ent, $activeAssetEntities),
+						'consum' => conta1('consumableitems', $sel_ent, $activeAssetEntities),
 						'global' => $global,
 					};
 						echo '<td class="asset-count-cell" nowrap><a href="#" data-asset-section="' . $safeSection . '">' . $safeLabel . '<br>' . (int) $count . '</a></td>';
