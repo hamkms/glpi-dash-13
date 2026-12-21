@@ -26,7 +26,7 @@ else {
 	$usedmem = $usedm;
 }
 	
-$perc = round(($usedm*100)/$totalm ,1);
+$perc = ($totalm > 0) ? round(($usedm*100)/$totalm ,1) : 0;
 $umem = $perc;	
 	
 if($umem > 90) { $corm = "progress-bar-danger"; }

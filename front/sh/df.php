@@ -13,7 +13,7 @@ if($count == 1) {
 	if($size[2] >= 1024) {
 		
 		echo round($size[2] / '1024',2)." / ". round($size[1] / '1024',2)." GB";
-		$percd = round(($size[2]*100)/$size[1] ,1);
+		$percd = ($size[1] > 0) ? round(($size[2]*100)/$size[1] ,1) : 0;
 		$udisk = $percd;
 		$dname = $size[5];
 		$usedd = round($size[2] / '1024',1);
@@ -24,7 +24,7 @@ if($count == 1) {
 	else {
 	
 		echo $size[2] . " / " . $size[1] . " MB";	
-		$percd = round(($size[2]*100)/$size[1] ,1);
+		$percd = ($size[1] > 0) ? round(($size[2]*100)/$size[1] ,1) : 0;
 		$udisk = $percd;
 		$dname = $size[5];
 		$usedd = $size[2] ;
@@ -48,7 +48,7 @@ if($count > 1) {
 	if($size2 >= 1024) {
 		
 		echo round($size2 / '1024',2)." / ". round($size1 / '1024',2)." GB";
-		$percd = round(($size2*100)/$size1 ,1);
+		$percd = ($size1 > 0) ? round(($size2*100)/$size1 ,1) : 0;
 		$udisk = $percd;
 		
 		$usedd = round($size2 / '1024',1);
@@ -60,7 +60,7 @@ if($count > 1) {
 	else {
 	
 		echo $size2 . " / " . $size1 . " MB";
-		$percd = round(($size2*100)/$size1 ,1);
+		$percd = ($size1 > 0) ? round(($size2*100)/$size1 ,1) : 0;
 		$udisk = $percd;	
 		
 		$usedd = $size2;

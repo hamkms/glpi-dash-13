@@ -7,7 +7,7 @@ $cores = exec('/bin/grep -c ^processor /proc/cpuinfo');
 
 $loadavg = exec('/bin/cat /proc/loadavg | /usr/bin/awk \'{print $2}\'');
 
-$load = round(($loadavg*100)/$cores ,1);
+$load = ($cores > 0) ? round(($loadavg*100)/$cores ,1) : 0;
 
 
 if($cores == 1) {
