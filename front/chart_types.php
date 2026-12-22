@@ -75,6 +75,10 @@ $chartTypeSpecs = array(
 	array('id' => 'stackedArea', 'title' => 'Stacked area', 'sub' => __('Stacked areas', 'dashboard'), 'type' => 'stackedArea'),
 	array('id' => 'scatter', 'title' => 'Scatter', 'sub' => __('Scatter plot', 'dashboard'), 'type' => 'scatter'),
 	array('id' => 'gauge', 'title' => 'Gauge', 'sub' => __('Gauge chart', 'dashboard'), 'type' => 'gauge'),
+	array('id' => 'gaugeSemi', 'title' => 'Gauge (semicircle)', 'sub' => __('Half-circle gauge', 'dashboard'), 'type' => 'gaugeSemi'),
+	array('id' => 'gaugeProgress', 'title' => 'Gauge (progress)', 'sub' => __('Progress ring gauge', 'dashboard'), 'type' => 'gaugeProgress'),
+	array('id' => 'gaugeRanges', 'title' => 'Gauge (zones)', 'sub' => __('Gauge with colored zones', 'dashboard'), 'type' => 'gaugeRanges'),
+	array('id' => 'gaugeMulti', 'title' => 'Gauge (multi-ring)', 'sub' => __('Concentric progress rings', 'dashboard'), 'type' => 'gaugeMulti'),
 	array('id' => 'radar', 'title' => 'Radar', 'sub' => __('Radar chart', 'dashboard'), 'type' => 'radar'),
 	array('id' => 'funnel', 'title' => 'Funnel', 'sub' => __('Funnel chart', 'dashboard'), 'type' => 'funnel'),
 	array('id' => 'treemap', 'title' => 'Treemap', 'sub' => __('Treemap', 'dashboard'), 'type' => 'treemap'),
@@ -200,6 +204,107 @@ $assetNames = array(
 					type: 'gauge',
 					data: [{ value: randInt(20, 80) }]
 				}];
+				break;
+
+			case 'gaugeSemi':
+				base.series = [{
+					type: 'gauge',
+					startAngle: 180,
+					endAngle: 0,
+					data: [{ value: randInt(20, 80) }]
+				}];
+				break;
+
+			case 'gaugeProgress':
+				base.series = [{
+					type: 'gauge',
+					startAngle: 90,
+					endAngle: -270,
+					pointer: { show: false },
+					progress: {
+						show: true,
+						overlap: false,
+						roundCap: true,
+						width: 14
+					},
+					axisLine: {
+						lineStyle: { width: 14 }
+					},
+					splitLine: { distance: -14, length: 14, lineStyle: { width: 2, color: '#fff' } },
+					axisTick: { splitNumber: 2, distance: -14, splitNumber: 0, lineStyle: { width: 1, color: '#fff' } },
+					detail: {
+						offsetCenter: ['0%', '0%'],
+						fontSize: 20,
+						formatter: '{value}%'
+					},
+					data: [{ value: randInt(20, 80) }]
+				}];
+				break;
+
+			case 'gaugeRanges':
+				base.series = [{
+					type: 'gauge',
+					min: 0,
+					max: 100,
+					axisLine: {
+						lineStyle: {
+							width: 18,
+							color: [
+								[0.3, '#ee6666'],
+								[0.7, '#fac858'],
+								[1, '#91cc75']
+							]
+						}
+					},
+					data: [{ value: randInt(10, 95) }]
+				}];
+				break;
+
+			case 'gaugeMulti':
+				base.series = [
+					{
+						type: 'gauge',
+						radius: '90%',
+						startAngle: 90,
+						endAngle: -270,
+						pointer: { show: false },
+						progress: { show: true, width: 10, roundCap: true },
+						axisLine: { lineStyle: { width: 10 } },
+						splitLine: { show: false },
+						axisTick: { show: false },
+						axisLabel: { show: false },
+						detail: { show: false },
+						data: [{ value: randInt(40, 95) }]
+					},
+					{
+						type: 'gauge',
+						radius: '68%',
+						startAngle: 90,
+						endAngle: -270,
+						pointer: { show: false },
+						progress: { show: true, width: 10, roundCap: true },
+						axisLine: { lineStyle: { width: 10 } },
+						splitLine: { show: false },
+						axisTick: { show: false },
+						axisLabel: { show: false },
+						detail: { show: false },
+						data: [{ value: randInt(25, 80) }]
+					},
+					{
+						type: 'gauge',
+						radius: '46%',
+						startAngle: 90,
+						endAngle: -270,
+						pointer: { show: false },
+						progress: { show: true, width: 10, roundCap: true },
+						axisLine: { lineStyle: { width: 10 } },
+						splitLine: { show: false },
+						axisTick: { show: false },
+						axisLabel: { show: false },
+						detail: { show: false },
+						data: [{ value: randInt(10, 60) }]
+					}
+				];
 				break;
 
 			case 'radar':
