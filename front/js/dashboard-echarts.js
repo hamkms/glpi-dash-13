@@ -97,13 +97,15 @@
         if (!series || !series.length) {
             return false;
         }
-        var data = series[0].data;
-        if (!data || !data.length) {
-            return false;
-        }
-        for (var i = 0; i < data.length; i++) {
-            if (pointHasPositive(data[i])) {
-                return true;
+        for (var s = 0; s < series.length; s++) {
+            var data = series[s] && series[s].data;
+            if (!data || !data.length) {
+                continue;
+            }
+            for (var i = 0; i < data.length; i++) {
+                if (pointHasPositive(data[i])) {
+                    return true;
+                }
             }
         }
         return false;

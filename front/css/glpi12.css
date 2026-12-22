@@ -510,6 +510,19 @@ body > .site-holder {
   min-width: 140px;
 }
 
+#choices .dashboard-year-filter {
+  display: inline-block;
+  margin-right: 0.75rem;
+  font-weight: 400;
+  color: var(--dashboard-text);
+  white-space: nowrap;
+}
+
+#choices .dashboard-year-filter input[type="checkbox"] {
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
 .widget-header,
 .widget-header2,
 .widget-header2,
