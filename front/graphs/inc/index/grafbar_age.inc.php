@@ -1,295 +1,140 @@
 <?php
 
 
-$datai_s = date("Y-m-d");  //hoje
-$dataf_s = date('Y-m-d', strtotime('-6 days'));
+$today = date("Y-m-d");
 
-$datai_q = date('Y-m-d', strtotime('-6 days'));
-$dataf_q = date('Y-m-d', strtotime('-14 days'));
+$buckets = array(
+	'1-7',
+	'7-15',
+	'15-30',
+	'> 30',
+	'> 60'
+);
 
-$datai_m = date('Y-m-d', strtotime('-15 days'));
-$dataf_m = date('Y-m-d', strtotime('-29 days'));
+$bucketsSql = array(
+	'(DATEDIFF(solvedate, date) >= 1 AND DATEDIFF(solvedate, date) < 7)',
+	'(DATEDIFF(solvedate, date) >= 7 AND DATEDIFF(solvedate, date) < 15)',
+	'(DATEDIFF(solvedate, date) >= 15 AND DATEDIFF(solvedate, date) < 30)',
+	'(DATEDIFF(solvedate, date) >= 30 AND DATEDIFF(solvedate, date) < 60)',
+	'(DATEDIFF(solvedate, date) >= 60)'
+);
 
-$datai_m1 = date('Y-m-d', strtotime('-30 days'));
-$dataf_m1 = date('Y-m-d', strtotime('-59 days'));
+$typeNames = array(
+	2 => __('Request'),
+	1 => __('Incident')
+);
 
-$datai_m2 = date('Y-m-d', strtotime('-60 days'));
-$dataf_m2 = date('Y-m-d', strtotime('-365 days'));
+$seriesJson = array();
 
-
-//REQUESTS
-//semana
-$sql_s = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
+foreach ($typeNames as $type => $typeName) {
+	$counts = array();
+	foreach ($bucketsSql as $condition) {
+		$sql = "
+SELECT COUNT(id) as conta
 FROM glpi_tickets
 WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 2
-AND glpi_tickets.date BETWEEN '" . $dataf_s ." 00:00:00' AND '".$datai_s." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
+AND glpi_tickets.type = " . (int) $type . "
+AND glpi_tickets.solvedate IS NOT NULL
+AND " . $condition . "
+AND DATE_FORMAT( date, '%Y' ) IN (" . $years . ")
+" . $entidade . "
+AND DATE( solvedate ) <= '" . $today . "'";
+		$query = $DB->doQuery($sql);
+		$counts[] = (int) $DB->result($query, 0, 'conta');
+	}
+	$seriesJson[] = array(
+		'name' => $typeName,
+		'counts' => $counts
+	);
+}
 
-$query_s = $DB->doQuery($sql_s);
+$seriesDataJson = json_encode($seriesJson, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$daysNameJson = json_encode(__('days','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-$week = $DB->result($query_s,0,'conta');
-
-//quinzena
-$sql_q = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 2
-AND glpi_tickets.date BETWEEN '" . $dataf_q ." 00:00:00' AND '".$datai_q." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_q = $DB->doQuery($sql_q);
-
-$quinz = $DB->result($query_q,0,'conta');
-
-//mes
-$sql_m = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 2
-AND glpi_tickets.date BETWEEN '" . $dataf_m ." 00:00:00' AND '".$datai_m." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_m = $DB->doQuery($sql_m);
-
-$month = $DB->result($query_m,0,'conta');
-
-// > 30 e <60
-$sql_m1 = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 2
-AND glpi_tickets.date BETWEEN '" . $dataf_m1 ." 00:00:00' AND '".$datai_m1." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_m1 = $DB->doQuery($sql_m1);
-
-$month1 = $DB->result($query_m1,0,'conta');
-
-// > 60
-$sql_m2 = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 2
-AND glpi_tickets.date BETWEEN '" . $dataf_m2 ." 00:00:00' AND '".$datai_m2." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_m2 = $DB->doQuery($sql_m2);
-
-$month2 = $DB->result($query_m2,0,'conta');
-
-//INCIDENTS
-//semana
-$sql_si = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 1
-AND glpi_tickets.date BETWEEN '" . $dataf_s ." 00:00:00' AND '".$datai_s." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_si = $DB->doQuery($sql_si);
-
-$weeki = $DB->result($query_si,0,'conta');
-
-//quinzena
-$sql_qi = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 1
-AND glpi_tickets.date BETWEEN '" . $dataf_q ." 00:00:00' AND '".$datai_q." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_qi = $DB->doQuery($sql_qi);
-
-$quinzi = $DB->result($query_qi,0,'conta');
-
-//mes
-$sql_mi = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 1
-AND glpi_tickets.date BETWEEN '" . $dataf_m ." 00:00:00' AND '".$datai_m." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_mi = $DB->doQuery($sql_mi);
-
-$monthi = $DB->result($query_mi,0,'conta');
-
-// > 30 e <60
-$sql_m1i = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 1
-AND glpi_tickets.date BETWEEN '" . $dataf_m1 ." 00:00:00' AND '".$datai_m1." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_m1i = $DB->doQuery($sql_m1i);
-
-$month1i = $DB->result($query_m1i,0,'conta');
-
-
-// > 60
-$sql_m2i = "
-SELECT DATE_FORMAT(date, '%b-%d') as data, COUNT(id) as conta
-FROM glpi_tickets
-WHERE glpi_tickets.is_deleted = 0
-AND glpi_tickets.type = 1
-AND glpi_tickets.date BETWEEN '" . $dataf_m2 ." 00:00:00' AND '".$datai_m2." 23:59:59'
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")  
-". $entidade ."
-AND status NOT IN (5,6) ";
-
-$query_m2i = $DB->doQuery($sql_m2i);
-
-$month2i = $DB->result($query_m2i,0,'conta');
-
-
-echo "<script type='text/javascript'>
+$script = <<<'HTML'
+<script type='text/javascript'>
 
 $(function () {
-        $('#graf8').highcharts({
-            chart: {
-                type: 'column',
-					 height: 330,
-                plotBorderColor: '#ffffff',
-            	 plotBorderWidth: 0
-            },
-            title: {
-                //text: '" .__('Open Tickets Age','dashboard')."'
-                text: ''
-            },
 
-            xAxis: {
-                categories: [ '1-7','7-15','15-30','> 30','> 60' ],
-                labels: {
-                	  text: '',
-                    align: 'center',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    },
-                    overflow: 'justify'
-                     },
-//                     crosshair:true,
-                    title: {
-						  	text: '" .__('days','dashboard')."',
-                    	align: 'middle'
-              		  		}
-                    },
-            yAxis: {
-                min: 0,
-                title: {
-						  text: '',
-                    align: 'middle'
-                },
-                labels: {
-                    overflow: 'justify'
-                },
-                stackLabels: {
-                enabled: true,
-                y:-15,
-                style: {
-                    //fontWeight: 'bold',
-                    //color: (Highcharts.theme && Highcharts.theme.textColor) || 'gray'
-                }
-            }
-            },
+	if (!window.dashboardChart) {
+		return;
+	}
 
-          tooltip: {
-            formatter: function () {
-                return '<b>' + this.x + '</b><br/>' +
-                    this.series.name + ': ' + this.y + '<br/>' +
-                    'Total: ' + this.point.stackTotal;
-            }
-        },
-			legend: {
-	            layout: 'horizontal',
-	            align: 'left',
-	            x: 20,
-	            y: -10,
-	            verticalAlign: 'top',
-	            floating: true,
-               adjustChartSize: true,
-	            borderWidth: 0	
-        },
-         credits: {
-            enabled: false
-            },
-         plotOptions: {
-             column: {
-             	stacking: 'normal',
-                 dataLabels: {
-                     enabled: true,
-                     color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white',
-                     style: {
-                        textShadow: '0 0 3px black'
-                    }
-                 },
-                  borderWidth: 2,
-             		borderColor: '#fff',
-             		shadow:true,
-             		showInLegend: true,
-             },
-             series: {
-             cursor: 'pointer',
-				 colorByPoint: true, 
-             point: {
-                    events: {
-                        click: function () {
-                            location.href = this.options.url;
-                        }
-                    }
-                }
-            }
-        
-            },
-            series: [
-            	{
-                name: '" .__('Request')."',
-                data: [{ y:$week, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_s."&date2=".$datai_s."' }, {y:$quinz, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_q."&date2=".$datai_q."'}, {y:$month, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m."&date2=".$datai_m."'}, {y:$month1, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m1."&date2=".$datai_m1."'}, {y:$month2, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m2."&date2=".$datai_m2."' }]},
- 					 {
-                name: '" .__('Incident')."',
-                data: [{ y:$weeki, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_s."&date2=".$datai_s."'}, {y:$quinzi, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_q."&date2=".$datai_q."'}, {y:$monthi, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m."&date2=".$datai_m."'}, {y:$month1i, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m1."&date2=".$datai_m1."'}, {y:$month2i, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m2."&date2=".$datai_m2."'}],
+	var seriesData = __SERIES_DATA__;
 
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }
-                }
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-            }]
-        });
-    });
+	var series = [];
 
-		</script>";
+	$.each(seriesData, function (index, def) {
+		series.push({
+			name: def.name,
+			type: 'bar',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: def.counts
+		});
+	});
 
-		?>
+	window.dashboardChart('graf8', {
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			top: '4%',
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		grid: {
+			left: 16,
+			right: 16,
+			top: 44,
+			bottom: 12,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: __BUCKETS__,
+			name: __DAYS_NAME__,
+			nameLocation: 'middle',
+			nameGap: 26,
+			nameTextStyle: {
+				color: themeColor('--dashboard-muted', '#687385')
+			},
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: series
+	});
+});
+
+</script>
+HTML;
+
+$bucketsJson = json_encode($buckets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$script = str_replace('__SERIES_DATA__', $seriesDataJson, $script);
+$script = str_replace('__BUCKETS__', $bucketsJson, $script);
+$script = str_replace('__DAYS_NAME__', $daysNameJson, $script);
+
+echo $script;
