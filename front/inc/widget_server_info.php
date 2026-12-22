@@ -77,6 +77,7 @@ $(function () {
                 {
                     type: 'gauge',
                     center: ['50%', '55%'],
+                    radius: '95%',
                     startAngle: 200,
                     endAngle: -20,
                     min: 0,
@@ -101,6 +102,7 @@ $(function () {
                     axisTick: {
                         distance: -18,
                         splitNumber: 4,
+                        length: 3,
                         lineStyle: {
                             width: 1,
                             color: muted
@@ -108,7 +110,7 @@ $(function () {
                     },
                     splitLine: {
                         distance: -20,
-                        length: 6,
+                        length: 4,
                         lineStyle: {
                             width: 2,
                             color: muted
@@ -141,6 +143,7 @@ $(function () {
                 {
                     type: 'gauge',
                     center: ['50%', '55%'],
+                    radius: '95%',
                     startAngle: 200,
                     endAngle: -20,
                     min: 0,
