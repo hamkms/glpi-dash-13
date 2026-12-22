@@ -79,7 +79,8 @@ $chartTypeSpecs = array(
 	array('id' => 'gaugeProgress', 'title' => 'Gauge (progress)', 'sub' => __('Progress ring gauge', 'dashboard'), 'type' => 'gaugeProgress'),
 	array('id' => 'gaugeRanges', 'title' => 'Gauge (zones)', 'sub' => __('Gauge with colored zones', 'dashboard'), 'type' => 'gaugeRanges'),
 	array('id' => 'gaugeMulti', 'title' => 'Gauge (multi-ring)', 'sub' => __('Concentric progress rings', 'dashboard'), 'type' => 'gaugeMulti'),
-	array('id' => 'gaugeTemperature', 'title' => 'Temperature gauge', 'sub' => __('Thermometer gauge with zones', 'dashboard'), 'type' => 'gaugeTemperature'),
+		array('id' => 'gaugeTemperature', 'title' => 'Temperature gauge', 'sub' => __('Temperature gauge with double ring', 'dashboard'), 'type' => 'gaugeTemperature'),
+		array('id' => 'gaugeTempDial', 'title' => 'Temperature gauge (dial)', 'sub' => __('Dial gauge with temperature zones', 'dashboard'), 'type' => 'gaugeTempDial'),
 	array('id' => 'radar', 'title' => 'Radar', 'sub' => __('Radar chart', 'dashboard'), 'type' => 'radar'),
 	array('id' => 'funnel', 'title' => 'Funnel', 'sub' => __('Funnel chart', 'dashboard'), 'type' => 'funnel'),
 	array('id' => 'treemap', 'title' => 'Treemap', 'sub' => __('Treemap', 'dashboard'), 'type' => 'treemap'),
@@ -384,7 +385,7 @@ $assetNames = array(
 				}];
 				break;
 
-			case 'gaugeTemperature':
+			case 'gaugeTempDial':
 				base.series = [{
 					type: 'gauge',
 					min: 0,
