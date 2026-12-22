@@ -171,134 +171,125 @@ $query_m2i = $DB->doQuery($sql_m2i);
 $month2i = $DB->result($query_m2i,0,'conta');
 
 
-$requestNameJson = json_encode(__('Request'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$incidentNameJson = json_encode(__('Incident'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-
-$buckets = array(
-	'1-7',
-	'7-15',
-	'15-30',
-	'> 30',
-	'> 60'
-);
-$bucketDates = array(
-	array('from' => $dataf_s, 'to' => $datai_s),
-	array('from' => $dataf_q, 'to' => $datai_q),
-	array('from' => $dataf_m, 'to' => $datai_m),
-	array('from' => $dataf_m1, 'to' => $datai_m1),
-	array('from' => $dataf_m2, 'to' => $datai_m2)
-);
-$requestCounts = array($week, $quinz, $month, $month1, $month2);
-$incidentCounts = array($weeki, $quinzi, $monthi, $month1i, $month2i);
-
-$seriesJson = array();
-foreach (array($requestNameJson => $requestCounts, $incidentNameJson => $incidentCounts) as $name => $counts) {
-	$points = array();
-	foreach ($buckets as $i => $bucket) {
-		$url = 'reports/rel_data.php?con=1&stat=open&date1=' . urlencode($bucketDates[$i]['from'])
-			. '&date2=' . urlencode($bucketDates[$i]['to']);
-		$points[] = array(
-			'name' => $bucket,
-			'value' => (int) $counts[$i],
-			'url' => $url
-		);
-	}
-	$seriesJson[] = array(
-		'name' => $name,
-		'data' => $points
-	);
-}
-$seriesDataJson = json_encode($seriesJson, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-
-$script = <<<'HTML'
-<script type='text/javascript'>
+echo "<script type='text/javascript'>
 
 $(function () {
+        $('#graf8').highcharts({
+            chart: {
+                type: 'column',
+					 height: 330,
+                plotBorderColor: '#ffffff',
+            	 plotBorderWidth: 0
+            },
+            title: {
+                //text: '" .__('Open Tickets Age','dashboard')."'
+                text: ''
+            },
 
-	if (!window.dashboardChart) {
-		return;
-	}
+            xAxis: {
+                categories: [ '1-7','7-15','15-30','> 30','> 60' ],
+                labels: {
+                	  text: '',
+                    align: 'center',
+                    style: {
+                        //fontSize: '11px',
+                        //fontFamily: 'Verdana, sans-serif'
+                    },
+                    overflow: 'justify'
+                     },
+//                     crosshair:true,
+                    title: {
+						  	text: '" .__('days','dashboard')."',
+                    	align: 'middle'
+              		  		}
+                    },
+            yAxis: {
+                min: 0,
+                title: {
+						  text: '',
+                    align: 'middle'
+                },
+                labels: {
+                    overflow: 'justify'
+                },
+                stackLabels: {
+                enabled: true,
+                y:-15,
+                style: {
+                    //fontWeight: 'bold',
+                    //color: (Highcharts.theme && Highcharts.theme.textColor) || 'gray'
+                }
+            }
+            },
 
-	var seriesData = __SERIES_DATA__;
+          tooltip: {
+            formatter: function () {
+                return '<b>' + this.x + '</b><br/>' +
+                    this.series.name + ': ' + this.y + '<br/>' +
+                    'Total: ' + this.point.stackTotal;
+            }
+        },
+			legend: {
+	            layout: 'horizontal',
+	            align: 'left',
+	            x: 20,
+	            y: -10,
+	            verticalAlign: 'top',
+	            floating: true,
+               adjustChartSize: true,
+	            borderWidth: 0	
+        },
+         credits: {
+            enabled: false
+            },
+         plotOptions: {
+             column: {
+             	stacking: 'normal',
+                 dataLabels: {
+                     enabled: true,
+                     color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white',
+                     style: {
+                        textShadow: '0 0 3px black'
+                    }
+                 },
+                  borderWidth: 2,
+             		borderColor: '#fff',
+             		shadow:true,
+             		showInLegend: true,
+             },
+             series: {
+             cursor: 'pointer',
+				 colorByPoint: true, 
+             point: {
+                    events: {
+                        click: function () {
+                            location.href = this.options.url;
+                        }
+                    }
+                }
+            }
+        
+            },
+            series: [
+            	{
+                name: '" .__('Request')."',
+                data: [{ y:$week, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_s."&date2=".$datai_s."' }, {y:$quinz, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_q."&date2=".$datai_q."'}, {y:$month, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m."&date2=".$datai_m."'}, {y:$month1, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m1."&date2=".$datai_m1."'}, {y:$month2, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m2."&date2=".$datai_m2."' }]},
+ 					 {
+                name: '" .__('Incident')."',
+                data: [{ y:$weeki, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_s."&date2=".$datai_s."'}, {y:$quinzi, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_q."&date2=".$datai_q."'}, {y:$monthi, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m."&date2=".$datai_m."'}, {y:$month1i, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m1."&date2=".$datai_m1."'}, {y:$month2i, url:'reports/rel_data.php?con=1&stat=open&date1=".$dataf_m2."&date2=".$datai_m2."'}],
 
-	function themeColor(name, fallback) {
-		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
-		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
-		return value || fallback;
-	}
+                dataLabels: {
+                    enabled: true,
+                    style: {
+                        fontSize: '11px',
+                        fontFamily: 'Verdana, sans-serif'
+                    }
+                }
 
-	var series = [];
+            }]
+        });
+    });
 
-	$.each(seriesData, function (index, def) {
-		series.push({
-			name: def.name,
-			type: 'pie',
-			radius: ['40%', '70%'],
-			center: ['50%', '58%'],
-			avoidLabelOverlap: false,
-			itemStyle: {
-				borderRadius: 10,
-				borderColor: '#fff',
-				borderWidth: 2
-			},
-			label: {
-				show: false,
-				position: 'center',
-				formatter: '{bucket|{b}}\n{count|{c}}',
-				rich: {
-					bucket: {
-						fontSize: 12,
-						color: themeColor('--dashboard-muted', '#687385'),
-						lineHeight: 16,
-						align: 'center'
-					},
-					count: {
-						fontSize: 32,
-						fontWeight: 'bold',
-						color: themeColor('--dashboard-text', '#252b36'),
-						lineHeight: 38,
-						align: 'center'
-					}
-				}
-			},
-			emphasis: {
-				label: {
-					show: true
-				}
-			},
-			labelLine: {
-				show: false
-			},
-			data: def.data
-		});
-	});
+		</script>";
 
-	var chart = window.dashboardChart('graf8', {
-		tooltip: {
-			trigger: 'item'
-		},
-		legend: {
-			top: '4%',
-			left: 'center',
-			textStyle: {
-				color: themeColor('--dashboard-text', '#252b36')
-			}
-		},
-		series: series
-	});
-
-	if (chart) {
-		chart.on('click', function (params) {
-			if (params && params.data && params.data.url) {
-				location.href = params.data.url;
-			}
-		});
-	}
-});
-
-</script>
-HTML;
-
-$script = str_replace('__SERIES_DATA__', $seriesDataJson, $script);
-
-echo $script;
+		?>
