@@ -4,6 +4,7 @@
 $today = date("Y-m-d");
 
 $buckets = array(
+	'< 1',
 	'1-7',
 	'7-15',
 	'15-30',
@@ -12,6 +13,7 @@ $buckets = array(
 );
 
 $bucketsSql = array(
+	'(DATEDIFF(solvedate, date) < 1)',
 	'(DATEDIFF(solvedate, date) >= 1 AND DATEDIFF(solvedate, date) < 7)',
 	'(DATEDIFF(solvedate, date) >= 7 AND DATEDIFF(solvedate, date) < 15)',
 	'(DATEDIFF(solvedate, date) >= 15 AND DATEDIFF(solvedate, date) < 30)',
