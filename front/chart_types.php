@@ -79,6 +79,7 @@ $chartTypeSpecs = array(
 	array('id' => 'gaugeProgress', 'title' => 'Gauge (progress)', 'sub' => __('Progress ring gauge', 'dashboard'), 'type' => 'gaugeProgress'),
 	array('id' => 'gaugeRanges', 'title' => 'Gauge (zones)', 'sub' => __('Gauge with colored zones', 'dashboard'), 'type' => 'gaugeRanges'),
 	array('id' => 'gaugeMulti', 'title' => 'Gauge (multi-ring)', 'sub' => __('Concentric progress rings', 'dashboard'), 'type' => 'gaugeMulti'),
+	array('id' => 'gaugeTemperature', 'title' => 'Temperature gauge', 'sub' => __('Thermometer gauge with zones', 'dashboard'), 'type' => 'gaugeTemperature'),
 	array('id' => 'radar', 'title' => 'Radar', 'sub' => __('Radar chart', 'dashboard'), 'type' => 'radar'),
 	array('id' => 'funnel', 'title' => 'Funnel', 'sub' => __('Funnel chart', 'dashboard'), 'type' => 'funnel'),
 	array('id' => 'treemap', 'title' => 'Treemap', 'sub' => __('Treemap', 'dashboard'), 'type' => 'treemap'),
@@ -305,6 +306,116 @@ $assetNames = array(
 						data: [{ value: randInt(10, 60) }]
 					}
 				];
+				break;
+
+			case 'gaugeTemperature':
+				var temp = randInt(-20, 45);
+				var minT = -30, maxT = 50;
+				var ticks = [-30, -10, 10, 30, 50];
+				base.xAxis = { type: 'value', min: 0, max: 1, show: false };
+				base.yAxis = { type: 'value', min: 0, max: 1, show: false };
+				base.grid = { left: 'center', right: 70, top: 60, bottom: 40 };
+				base.series = [{
+					type: 'custom',
+					renderItem: function (params, api) {
+						var v = api.value(1);
+						var norm = (v - minT) / (maxT - minT);
+						var cx = api.coord([0.5, 0])[0];
+						var yTop = api.coord([0, 1])[1];
+						var yBot = api.coord([0, 0])[1];
+						var h = yBot - yTop;
+						var tubeW = 26;
+						var bulbR = 20;
+						var fillH = Math.max(0, Math.min(h, h * norm));
+						var color = v < 0 ? '#5470c6' : (v > 30 ? '#ee6666' : '#91cc75');
+						var children = [
+							{
+								type: 'rect',
+								shape: { x: cx - tubeW / 2, y: yTop - bulbR, width: tubeW, height: h + bulbR },
+								r: [tubeW / 2, tubeW / 2, 4, 4],
+								style: { fill: '#f2f2f2', stroke: '#aaaaaa', lineWidth: 1 }
+							},
+							{
+								type: 'rect',
+								shape: { x: cx - tubeW / 2 + 5, y: yBot - fillH, width: tubeW - 10, height: fillH },
+								style: { fill: color }
+							},
+							{
+								type: 'circle',
+								shape: { cx: cx, cy: yBot, r: bulbR },
+								style: { fill: color, stroke: '#aaaaaa', lineWidth: 1 }
+							},
+							{
+								type: 'text',
+								style: {
+									text: v + '°',
+									x: cx,
+									y: yTop - bulbR - 26,
+									textAlign: 'center',
+									textVerticalAlign: 'middle',
+									fill: '#333333',
+									font: 'bold 14px sans-serif'
+								}
+							}
+						];
+						for (var ti = 0; ti < ticks.length; ti++) {
+							var tv = ticks[ti];
+							var ty = yBot - ((tv - minT) / (maxT - minT)) * h;
+							children.push({
+								type: 'line',
+								shape: { x1: cx + tubeW / 2 + 2, y1: ty, x2: cx + tubeW / 2 + 10, y2: ty },
+								style: { stroke: '#888888', lineWidth: 1 }
+							});
+							children.push({
+								type: 'text',
+								style: {
+									text: String(tv),
+									x: cx + tubeW / 2 + 14,
+									y: ty,
+									textVerticalAlign: 'middle',
+									fill: '#666666',
+									font: '11px sans-serif'
+								}
+							});
+						}
+						return { type: 'group', children: children };
+					},
+					data: [[1, temp]]
+				}];
+				break;
+
+			case 'gaugeTemperature':
+				base.series = [{
+					type: 'gauge',
+					min: 0,
+					max: 100,
+					splitNumber: 5,
+					axisLine: {
+						lineStyle: {
+							width: 16,
+							color: [
+								[0.35, '#5ab1ef'],
+								[0.65, '#91cc75'],
+								[0.85, '#fac858'],
+								[1, '#ee6666']
+							]
+						}
+					},
+					pointer: {
+						width: 6,
+						length: '60%',
+						itemStyle: { color: 'auto' }
+					},
+					axisTick: { distance: -16, length: 4, lineStyle: { width: 1, color: '#fff' } },
+					splitLine: { distance: -16, length: 16, lineStyle: { width: 2, color: '#fff' } },
+					axisLabel: { distance: 22, fontSize: 11 },
+					detail: {
+						offsetCenter: [0, '32%'],
+						fontSize: 18,
+						formatter: function (value) { return value.toFixed(1) + ' \u00B0C'; }
+					},
+					data: [{ value: randInt(100, 950) / 10 }]
+				}];
 				break;
 
 			case 'radar':
