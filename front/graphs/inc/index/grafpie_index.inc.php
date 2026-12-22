@@ -30,45 +30,91 @@ $chartData = array();
 for($i = 0; $i < $conta; $i++) {
 	$chartData[] = array(
 		'name' => (string) Ticket::getStatus($grf2[$i]),
-		'value' => (int) $quant2[$i],
-		'selected' => $i === 0
+		'value' => (int) $quant2[$i]
 	);
 }
 $chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-echo "
+
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
 
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var pieData = __CHART_DATA__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
 	window.dashboardChart('pie1', {
-		title: {
-			text: ''
-		},
 		tooltip: {
-			trigger: 'item',
-			formatter: function (p) {
-				return p.seriesName + ': <b>' + p.value + ' - ( ' + p.percent.toFixed(1) + '% )</b>';
+			trigger: 'item'
+		},
+		legend: {
+			top: '4%',
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
 			}
 		},
 		series: [{
+			name: __SERIES_NAME__,
 			type: 'pie',
-			name: '".__('Tickets','dashboard')."',
-			radius: ['25%', '47.5%'],
-			center: ['50%', '45%'],
-			selectedMode: 'single',
+			radius: ['40%', '70%'],
+			center: ['50%', '58%'],
+			avoidLabelOverlap: false,
+			itemStyle: {
+				borderRadius: 10,
+				borderColor: '#fff',
+				borderWidth: 2
+			},
 			label: {
-				position: 'outside',
-				formatter: function (p) {
-					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+				show: false,
+				position: 'center',
+				formatter: '{status|{b}}\n{count|{c}}',
+				rich: {
+					status: {
+						fontSize: 12,
+						color: themeColor('--dashboard-muted', '#687385'),
+						lineHeight: 16,
+						width: 132,
+						overflow: 'break',
+						align: 'center'
+					},
+					count: {
+						fontSize: 32,
+						fontWeight: 'bold',
+						color: themeColor('--dashboard-text', '#252b36'),
+						lineHeight: 38,
+						align: 'center'
+					}
+				}
+			},
+			emphasis: {
+				label: {
+					show: true
 				}
 			},
 			labelLine: {
-				show: true
+				show: false
 			},
-			data: " . $chartDataJson . "
+			data: pieData
 		}]
 	});
 });
 
-</script>"; 
-		?>
+</script>
+HTML;
+
+$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
