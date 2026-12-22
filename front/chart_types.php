@@ -310,79 +310,107 @@ $assetNames = array(
 				break;
 
 			case 'gaugeTemperature':
-				var temp = randInt(-20, 45);
-				var minT = -30, maxT = 50;
-				var ticks = [-30, -10, 10, 30, 50];
-				base.xAxis = { type: 'value', min: 0, max: 1, show: false };
-				base.yAxis = { type: 'value', min: 0, max: 1, show: false };
-				base.grid = { left: 'center', right: 70, top: 60, bottom: 40 };
-				base.series = [{
-					type: 'custom',
-					renderItem: function (params, api) {
-						var v = api.value(1);
-						var norm = (v - minT) / (maxT - minT);
-						var cx = api.coord([0.5, 0])[0];
-						var yTop = api.coord([0, 1])[1];
-						var yBot = api.coord([0, 0])[1];
-						var h = yBot - yTop;
-						var tubeW = 26;
-						var bulbR = 20;
-						var fillH = Math.max(0, Math.min(h, h * norm));
-						var color = v < 0 ? '#5470c6' : (v > 30 ? '#ee6666' : '#91cc75');
-						var children = [
-							{
-								type: 'rect',
-								shape: { x: cx - tubeW / 2, y: yTop - bulbR, width: tubeW, height: h + bulbR },
-								r: [tubeW / 2, tubeW / 2, 4, 4],
-								style: { fill: '#f2f2f2', stroke: '#aaaaaa', lineWidth: 1 }
-							},
-							{
-								type: 'rect',
-								shape: { x: cx - tubeW / 2 + 5, y: yBot - fillH, width: tubeW - 10, height: fillH },
-								style: { fill: color }
-							},
-							{
-								type: 'circle',
-								shape: { cx: cx, cy: yBot, r: bulbR },
-								style: { fill: color, stroke: '#aaaaaa', lineWidth: 1 }
-							},
-							{
-								type: 'text',
-								style: {
-									text: v + '°',
-									x: cx,
-									y: yTop - bulbR - 26,
-									textAlign: 'center',
-									textVerticalAlign: 'middle',
-									fill: '#333333',
-									font: 'bold 14px sans-serif'
-								}
+				var tempValue = randInt(0, 600) / 10;
+				var tempData = [{ value: tempValue }];
+				base.series = [
+					{
+						type: 'gauge',
+						center: ['50%', '60%'],
+						startAngle: 200,
+						endAngle: -20,
+						min: 0,
+						max: 60,
+						splitNumber: 12,
+						itemStyle: {
+							color: '#FFAB91'
+						},
+						progress: {
+							show: true,
+							width: 30
+						},
+						pointer: {
+							show: false
+						},
+						axisLine: {
+							lineStyle: {
+								width: 30
 							}
-						];
-						for (var ti = 0; ti < ticks.length; ti++) {
-							var tv = ticks[ti];
-							var ty = yBot - ((tv - minT) / (maxT - minT)) * h;
-							children.push({
-								type: 'line',
-								shape: { x1: cx + tubeW / 2 + 2, y1: ty, x2: cx + tubeW / 2 + 10, y2: ty },
-								style: { stroke: '#888888', lineWidth: 1 }
-							});
-							children.push({
-								type: 'text',
-								style: {
-									text: String(tv),
-									x: cx + tubeW / 2 + 14,
-									y: ty,
-									textVerticalAlign: 'middle',
-									fill: '#666666',
-									font: '11px sans-serif'
-								}
-							});
-						}
-						return { type: 'group', children: children };
+						},
+						axisTick: {
+							distance: -45,
+							splitNumber: 5,
+							lineStyle: {
+								width: 2,
+								color: '#999'
+							}
+						},
+						splitLine: {
+							distance: -52,
+							length: 14,
+							lineStyle: {
+								width: 3,
+								color: '#999'
+							}
+						},
+						axisLabel: {
+							distance: -20,
+							color: '#999',
+							fontSize: 20
+						},
+						anchor: {
+							show: false
+						},
+						title: {
+							show: false
+						},
+						detail: {
+							valueAnimation: true,
+							width: '60%',
+							lineHeight: 40,
+							borderRadius: 8,
+							offsetCenter: [0, '-15%'],
+							fontSize: 60,
+							fontWeight: 'bolder',
+							formatter: '{value} \u00B0C',
+							color: 'inherit'
+						},
+						data: tempData
 					},
-					data: [[1, temp]]
-				}];
+					{
+						type: 'gauge',
+						center: ['50%', '60%'],
+						startAngle: 200,
+						endAngle: -20,
+						min: 0,
+						max: 60,
+						itemStyle: {
+							color: '#FD7347'
+						},
+						progress: {
+							show: true,
+							width: 8
+						},
+						pointer: {
+							show: false
+						},
+						axisLine: {
+							show: false
+						},
+						axisTick: {
+							show: false
+						},
+						splitLine: {
+							show: false
+						},
+						axisLabel: {
+							show: false
+						},
+						detail: {
+							show: false
+						},
+						data: tempData
+					}
+				];
 				break;
 
 			case 'gaugeTempDial':
