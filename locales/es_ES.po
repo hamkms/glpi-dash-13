@@ -432,6 +432,9 @@ msgstr "días"
 msgid "Ticket Solving Period"
 msgstr "Tiempo de solución de peticiones"
 
+msgid "Ticket Lifetime"
+msgstr "Tiempo de vida de las peticiones"
+
 msgid "Open Tickets Age"
 msgstr "Edad de las peticones abiertas"
 

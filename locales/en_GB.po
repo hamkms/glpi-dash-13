@@ -426,6 +426,9 @@ msgstr "days"
 msgid "Ticket Solving Period"
 msgstr "Ticket Solving Period"
 
+msgid "Ticket Lifetime"
+msgstr "Ticket Lifetime"
+
 msgid "Open Tickets Age"
 msgstr "Open Tickets Age"
 

@@ -435,6 +435,9 @@ msgstr "дней"
 msgid "Ticket Solving Period"
 msgstr "Заявки по сроку решения"
 
+msgid "Ticket Lifetime"
+msgstr "Время жизни заявок"
+
 msgid "Open Tickets Age"
 msgstr "Срок открытия заявки"
 

@@ -622,7 +622,7 @@ $info = $DB->result($result_info,0,'value');
 	<div class="col-sm-6 col-md-6"> 	 				              
    	<div id="tickets_time" class="widget widget-table action-table striped card1" >
 	      <div class="widget-header wpurple">                
-	      	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Open Tickets Age','dashboard'); ?></h3>
+	      	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Ticket Lifetime','dashboard'); ?></h3>
 	      	 <span  class="fa fa-times hide-widget"></span>             
 	      </div> 
 	      <!-- /widget-header -->

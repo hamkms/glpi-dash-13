@@ -433,6 +433,9 @@ msgstr "dni"
 msgid "Ticket Solving Period"
 msgstr "Czas rozwiązywania Zgłoszenia"
 
+msgid "Ticket Lifetime"
+msgstr "Czas życia zgłoszeń"
+
 msgid "Open Tickets Age"
 msgstr "Wiek Otwartych Zgłoszeń"
 

@@ -103,7 +103,7 @@ $(function () {
 			left: 16,
 			right: 16,
 			top: 44,
-			bottom: 12,
+			bottom: 30,
 			containLabel: true
 		},
 		xAxis: {

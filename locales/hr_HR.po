@@ -433,6 +433,9 @@ msgstr "dana"
 msgid "Ticket Solving Period"
 msgstr "Vrijeme rješavanja naloga"
 
+msgid "Ticket Lifetime"
+msgstr "Vrijeme trajanja naloga"
+
 msgid "Open Tickets Age"
 msgstr "Starost otvorenih naloga"
 

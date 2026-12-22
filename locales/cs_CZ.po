@@ -433,6 +433,9 @@ msgstr "dnů"
 msgid "Ticket Solving Period"
 msgstr "Období řešení požadavku"
 
+msgid "Ticket Lifetime"
+msgstr "Doba života požadavků"
+
 msgid "Open Tickets Age"
 msgstr "Stáří otevřených požadavků"
 

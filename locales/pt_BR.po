@@ -432,6 +432,9 @@ msgstr "dias"
 msgid "Ticket Solving Period"
 msgstr "Tempo de Solução de Chamados"
 
+msgid "Ticket Lifetime"
+msgstr "Tempo de vida dos chamados"
+
 msgid "Open Tickets Age"
 msgstr "Idade dos Chamados Abertos"
 
