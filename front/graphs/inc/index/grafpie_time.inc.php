@@ -82,7 +82,7 @@ echo "
 
 $(function () {
 
-	window.dashboardChart('graf9', {
+	window.dashboardChart('graf8', {
 		title: {
 			text: ''
 		},
