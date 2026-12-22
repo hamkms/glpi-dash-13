@@ -76,8 +76,8 @@ $(function () {
             series: [
                 {
                     type: 'gauge',
-                    center: ['50%', '55%'],
-                    radius: '95%',
+                    center: ['50%', '68%'],
+                    radius: '88%',
                     startAngle: 200,
                     endAngle: -20,
                     min: 0,
@@ -142,8 +142,8 @@ $(function () {
                 },
                 {
                     type: 'gauge',
-                    center: ['50%', '55%'],
-                    radius: '95%',
+                    center: ['50%', '68%'],
+                    radius: '88%',
                     startAngle: 200,
                     endAngle: -20,
                     min: 0,
