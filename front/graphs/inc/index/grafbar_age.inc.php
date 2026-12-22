@@ -273,7 +273,7 @@ $(function () {
 		});
 	});
 
-	var chart = window.dashboardChart('graf9', {
+	var chart = window.dashboardChart('graf8', {
 		tooltip: {
 			trigger: 'item'
 		},

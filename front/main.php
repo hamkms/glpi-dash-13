@@ -613,7 +613,7 @@ $info = $DB->result($result_info,0,'value');
       <!-- /widget-header -->
 			<div id="graf9"> 			
 				<?php
-					include ("graphs/inc/index/grafbar_age.inc.php");
+					include ("graphs/inc/index/grafpie_time.inc.php");
 				?> 	 						            
 			</div> 
 	</div>
@@ -628,7 +628,7 @@ $info = $DB->result($result_info,0,'value');
 	      <!-- /widget-header -->
 			<div id="graf8"> 
 				<?php
-					include ("graphs/inc/index/grafpie_time.inc.php");
+					include ("graphs/inc/index/grafbar_age.inc.php");
 				?> 	 				              
 			</div> 
   		</div>      

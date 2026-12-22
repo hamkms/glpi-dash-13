@@ -77,45 +77,86 @@ for($i = 0; $i < 9; $i++) {
 	}
 }
 $chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-echo "
+
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
 
-	window.dashboardChart('graf8', {
-		title: {
-			text: ''
-		},
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var pieData = __CHART_DATA__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf9', {
 		tooltip: {
-			trigger: 'item',
-			formatter: function (p) {
-				return p.seriesName + ': <b>' + p.value + ' - (' + p.percent.toFixed(1) + '%)</b>';
-			}
+			trigger: 'item'
 		},
 		legend: {
-			orient: 'vertical',
-			right: 10,
-			top: 'middle'
+			top: '4%',
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
 		},
 		series: [{
+			name: __SERIES_NAME__,
 			type: 'pie',
-			name: '".__('Tickets','dashboard')."',
-			radius: ['23.6%', '45%'],
-			center: ['40%', '50%'],
-			selectedMode: 'single',
+			radius: ['40%', '70%'],
+			center: ['50%', '58%'],
+			avoidLabelOverlap: false,
+			itemStyle: {
+				borderRadius: 10,
+				borderColor: '#fff',
+				borderWidth: 2
+			},
 			label: {
-				position: 'outside',
-				formatter: function (p) {
-					return p.value + ' - (' + p.percent.toFixed(1) + '%)';
+				show: false,
+				position: 'center',
+				formatter: '{day|{b}}\n{count|{c}}',
+				rich: {
+					day: {
+						fontSize: 12,
+						color: themeColor('--dashboard-muted', '#687385'),
+						lineHeight: 16,
+						align: 'center'
+					},
+					count: {
+						fontSize: 32,
+						fontWeight: 'bold',
+						color: themeColor('--dashboard-text', '#252b36'),
+						lineHeight: 38,
+						align: 'center'
+					}
+				}
+			},
+			emphasis: {
+				label: {
+					show: true
 				}
 			},
 			labelLine: {
-				show: true
+				show: false
 			},
-			data: " . $chartDataJson . "
+			data: pieData
 		}]
 	});
 });
 
-</script>";
+</script>
+HTML;
+
+$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
 		?>
