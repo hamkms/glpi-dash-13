@@ -496,10 +496,18 @@ body > .site-holder {
   color: var(--dashboard-text) !important;
 }
 
+.server-info-gauges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 .server-info-gauge {
+  flex: 1 1 45%;
   width: 100%;
-  max-width: 18rem;
-  margin: 0 auto;
+  max-width: 14rem;
+  min-width: 140px;
 }
 
 .widget-header,
