@@ -173,7 +173,42 @@ $month2i = $DB->result($query_m2i,0,'conta');
 
 $requestNameJson = json_encode(__('Request'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $incidentNameJson = json_encode(__('Incident'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$daysNameJson = json_encode(__('days','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$buckets = array(
+	'1-7',
+	'7-15',
+	'15-30',
+	'> 30',
+	'> 60'
+);
+$bucketDates = array(
+	array('from' => $dataf_s, 'to' => $datai_s),
+	array('from' => $dataf_q, 'to' => $datai_q),
+	array('from' => $dataf_m, 'to' => $datai_m),
+	array('from' => $dataf_m1, 'to' => $datai_m1),
+	array('from' => $dataf_m2, 'to' => $datai_m2)
+);
+$requestCounts = array($week, $quinz, $month, $month1, $month2);
+$incidentCounts = array($weeki, $quinzi, $monthi, $month1i, $month2i);
+
+$seriesJson = array();
+foreach (array($requestNameJson => $requestCounts, $incidentNameJson => $incidentCounts) as $name => $counts) {
+	$points = array();
+	foreach ($buckets as $i => $bucket) {
+		$url = 'reports/rel_data.php?con=1&stat=open&date1=' . urlencode($bucketDates[$i]['from'])
+			. '&date2=' . urlencode($bucketDates[$i]['to']);
+		$points[] = array(
+			'name' => $bucket,
+			'value' => (int) $counts[$i],
+			'url' => $url
+		);
+	}
+	$seriesJson[] = array(
+		'name' => $name,
+		'data' => $points
+	);
+}
+$seriesDataJson = json_encode($seriesJson, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $script = <<<'HTML'
 <script type='text/javascript'>
@@ -184,19 +219,7 @@ $(function () {
 		return;
 	}
 
-	var buckets = ['1-7', '7-15', '15-30', '> 30', '> 60'];
-	var bucketDates = [
-		{ from: '__DATE_S__', to: '__DATEI_S__' },
-		{ from: '__DATE_Q__', to: '__DATEI_Q__' },
-		{ from: '__DATE_M__', to: '__DATEI_M__' },
-		{ from: '__DATE_M1__', to: '__DATEI_M1__' },
-		{ from: '__DATE_M2__', to: '__DATEI_M2__' }
-	];
-	var reportBase = 'reports/rel_data.php?con=1&stat=open';
-	var seriesDefs = [
-		{ name: __REQUEST_NAME__, counts: [__WEEK__, __QUINZ__, __MONTH__, __MONTH1__, __MONTH2__] },
-		{ name: __INCIDENT_NAME__, counts: [__WEEKI__, __QUINZI__, __MONTHI__, __MONTH1I__, __MONTH2I__] }
-	];
+	var seriesData = __SERIES_DATA__;
 
 	function themeColor(name, fallback) {
 		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
@@ -206,75 +229,59 @@ $(function () {
 
 	var series = [];
 
-	$.each(seriesDefs, function (index, def) {
-		var data = [];
-		$.each(def.counts, function (i, count) {
-			var url = reportBase + '&date1=' + encodeURIComponent(bucketDates[i].from)
-				+ '&date2=' + encodeURIComponent(bucketDates[i].to);
-			data.push({
-				value: parseInt(count, 10) || 0,
-				url: url
-			});
-		});
+	$.each(seriesData, function (index, def) {
 		series.push({
 			name: def.name,
-			type: 'bar',
-			stack: 'total',
-			barMaxWidth: 56,
+			type: 'pie',
+			radius: ['40%', '70%'],
+			center: ['50%', '58%'],
+			avoidLabelOverlap: false,
 			itemStyle: {
+				borderRadius: 10,
 				borderColor: '#fff',
-				borderWidth: 1
+				borderWidth: 2
 			},
-			emphasis: {
-				itemStyle: {
-					shadowBlur: 6,
-					shadowColor: 'rgba(0, 0, 0, 0.25)'
+			label: {
+				show: false,
+				position: 'center',
+				formatter: '{bucket|{b}}\n{count|{c}}',
+				rich: {
+					bucket: {
+						fontSize: 12,
+						color: themeColor('--dashboard-muted', '#687385'),
+						lineHeight: 16,
+						align: 'center'
+					},
+					count: {
+						fontSize: 32,
+						fontWeight: 'bold',
+						color: themeColor('--dashboard-text', '#252b36'),
+						lineHeight: 38,
+						align: 'center'
+					}
 				}
 			},
-			data: data
+			emphasis: {
+				label: {
+					show: true
+				}
+			},
+			labelLine: {
+				show: false
+			},
+			data: def.data
 		});
 	});
 
 	var chart = window.dashboardChart('graf9', {
 		tooltip: {
-			trigger: 'axis',
-			axisPointer: {
-				type: 'shadow'
-			}
+			trigger: 'item'
 		},
 		legend: {
-			top: 4,
+			top: '4%',
 			left: 'center',
 			textStyle: {
 				color: themeColor('--dashboard-text', '#252b36')
-			}
-		},
-		grid: {
-			left: 16,
-			right: 16,
-			top: 44,
-			bottom: 12,
-			containLabel: true
-		},
-		xAxis: {
-			type: 'category',
-			data: buckets,
-			name: __DAYS_NAME__,
-			nameLocation: 'middle',
-			nameGap: 26,
-			nameTextStyle: {
-				color: themeColor('--dashboard-muted', '#687385')
-			},
-			axisLabel: {
-				color: themeColor('--dashboard-text', '#252b36')
-			}
-		},
-		yAxis: {
-			type: 'value',
-			min: 0,
-			minInterval: 1,
-			axisLabel: {
-				color: themeColor('--dashboard-muted', '#687385')
 			}
 		},
 		series: series
@@ -292,28 +299,6 @@ $(function () {
 </script>
 HTML;
 
-$script = str_replace('__DATE_S__', $dataf_s, $script);
-$script = str_replace('__DATEI_S__', $datai_s, $script);
-$script = str_replace('__DATE_Q__', $dataf_q, $script);
-$script = str_replace('__DATEI_Q__', $datai_q, $script);
-$script = str_replace('__DATE_M__', $dataf_m, $script);
-$script = str_replace('__DATEI_M__', $datai_m, $script);
-$script = str_replace('__DATE_M1__', $dataf_m1, $script);
-$script = str_replace('__DATEI_M1__', $datai_m1, $script);
-$script = str_replace('__DATE_M2__', $dataf_m2, $script);
-$script = str_replace('__DATEI_M2__', $datai_m2, $script);
-$script = str_replace('__REQUEST_NAME__', $requestNameJson, $script);
-$script = str_replace('__INCIDENT_NAME__', $incidentNameJson, $script);
-$script = str_replace('__DAYS_NAME__', $daysNameJson, $script);
-$script = str_replace('__WEEK__', (int) $week, $script);
-$script = str_replace('__QUINZ__', (int) $quinz, $script);
-$script = str_replace('__MONTH__', (int) $month, $script);
-$script = str_replace('__MONTH1__', (int) $month1, $script);
-$script = str_replace('__MONTH2__', (int) $month2, $script);
-$script = str_replace('__WEEKI__', (int) $weeki, $script);
-$script = str_replace('__QUINZI__', (int) $quinzi, $script);
-$script = str_replace('__MONTHI__', (int) $monthi, $script);
-$script = str_replace('__MONTH1I__', (int) $month1i, $script);
-$script = str_replace('__MONTH2I__', (int) $month2i, $script);
+$script = str_replace('__SERIES_DATA__', $seriesDataJson, $script);
 
 echo $script;
