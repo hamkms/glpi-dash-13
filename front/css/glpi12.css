@@ -458,6 +458,42 @@ body > .site-holder {
   overflow: visible;
 }
 
+/* Home page widget grid: keep every widget the same height so that rows
+   align when widgets are reordered (sortable). Content height matches the
+   chart containers (#pie1/#graf7/#graf8/#graf9: 320px styles.css, 323px
+   material theme) plus the 40px widget header. */
+.dashboard-home-page #widgets > [class*="col-"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dashboard-home-page #widgets .widget {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.dashboard-home-page #widgets .widget-content,
+.dashboard-home-page #widgets .widget-content.striped {
+  height: 320px;
+  overflow-y: auto;
+}
+
+@media (min-width: 992px) {
+  .dashboard-home-page #widgets .widget-content,
+  .dashboard-home-page #widgets .widget-content.striped {
+    height: 323px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-home-page #widgets .widget-content,
+  .dashboard-home-page #widgets .widget-content.striped {
+    height: auto;
+    max-height: 360px;
+  }
+}
+
 .server-info-content {
   padding: 0.75rem 1rem;
 }

@@ -22,12 +22,12 @@ $( "#widgets" ).sortable({
       stop: function(event, ui) {
             // save widget order in localStorage
             var newOrder = new Array();
-            $('.widget').each(function() {
+            $('#widgets .widget').each(function() {
                 newOrder.push($(this).attr("id"));
             });
             localStorage.setItem('positions', JSON.stringify(newOrder));
         }
- });
+  });
 
 
 //localStorage.setItem('hidden', 0);
@@ -41,7 +41,7 @@ $( "#widgets" ).sortable({
 // general cached DOM objects
     var closedWidgetCount = $('#closed-widget-count, #closed-widget-count1');
 var closedWidgets = $('#closed-widget-list');
-var allWidgets = $('.widget');
+var allWidgets = $('#widgets .widget');
 
 function setDashboardControls(open) {
     var panel = $('#dashboard-display-controls');
@@ -204,11 +204,30 @@ function keepWidgetOrdered(){
         return;
     }
 
+    var widgets = $('#widgets .widget');
+    var ordered = [];
+    var seen = {};
+
     localData.forEach(function (id) {
-        var widget = document.getElementById(id);
-        if (widget && widget.classList.contains('widget') && widget.closest('#widgets')) {
-            $('#widgets').append($(widget).parent());
+        if (!id || seen[id]) {
+            return;
         }
+        var widget = widgets.filter('#' + id);
+        if (widget.length === 1) {
+            seen[id] = true;
+            ordered.push(widget.parent());
+        }
+    });
+
+    widgets.each(function () {
+        var col = $(this).parent();
+        if (ordered.indexOf(col) === -1) {
+            ordered.push(col);
+        }
+    });
+
+    $.each(ordered, function (index, col) {
+        $('#widgets').append(col);
     });
 }
 

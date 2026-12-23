@@ -635,9 +635,9 @@ $info = $DB->result($result_info,0,'value');
 	</div> 
 
 	<div class="col-sm-12 col-md-12 align2" style="display:none;"> 	 				              
-	   <div id="tickets_status" class="widget widget-table action-table striped card1" >
-	      <div class="widget-header wred">                 
-	      	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets by Category','dashboard'); ?></h3>
+   <div id="tickets_category" class="widget widget-table action-table striped card1" >
+      <div class="widget-header wred">
+	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets by Category','dashboard'); ?></h3>
 	      	 <span  class="fa fa-times hide-widget"></span>               
 	      </div> 
 	      <!-- /widget-header -->      
@@ -674,7 +674,7 @@ $info = $DB->result($result_info,0,'value');
 	      
 	      $result_wid = $DB->doQuery($query_wid);			            	      
 	      ?>    
-	        <table id="last_tickets" class="table table-hover table-condensed" >
+	        <table class="table table-hover table-condensed last_tickets_table" >
 	        <tr>
 		        <th style="text-align: center;"><?php echo __('Tickets','dashboard'); ?></th>
 		        <th style="text-align: center;" ><?php echo __('Title','dashboard'); ?></th>	        
@@ -719,7 +719,7 @@ $info = $DB->result($result_info,0,'value');
             
             $result_tec = $DB->doQuery($query_tec);			                        
             ?>    
-           <table id="open_tickets" class="table table-hover table-condensed" >
+           <table class="table table-hover table-condensed open_tickets_table" >
            	  <tr>
 	           <th style="text-align: center;"><?php echo __('Technician','dashboard'); ?></th>
 	           <th style="text-align: center;">
@@ -746,7 +746,7 @@ $info = $DB->result($result_info,0,'value');
                <span  class="fa fa-times hide-widget"></span>
             </div>
             <!-- /widget-header -->
-            <div class="widget-content">   
+            <div class="widget-content" style="height:322px; overflow-y:auto;">
 				<?php				
 				$query_evt = "
 				SELECT *
@@ -899,13 +899,10 @@ $info = $DB->result($result_info,0,'value');
             </div>
             <!-- /widget-header -->
             
-				<?php
-	          if($num_users <= 10) {
-	          	echo '<div class="widget-content striped" style="min-height:318px;">'; }
-	          else {
-	          	echo '<div class="widget-content striped" style="min-height:318px;">'; }	          		          	
-				?>        
-              <table id="logged_users" class="table table-hover table-condensed" >                         
+			<?php
+	          echo '<div class="widget-content striped" style="height:322px; overflow-y:auto;">';
+			?>
+              <table class="table table-hover table-condensed logged_users_table" >
 				<?php
 								
 				while($row_name = $DB->fetchAssoc($result_name)) 
