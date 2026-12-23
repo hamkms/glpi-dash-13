@@ -105,35 +105,26 @@ $(function () {
 			text: ''
 		},
 		tooltip: {
-			trigger: 'item',
-			formatter: function (p) {
-				return p.seriesName + ': <b>' + p.value + ' - ( ' + p.percent.toFixed(1) + '% )</b>';
-			}
+			trigger: 'item'
 		},
 		legend: {
 			orient: 'vertical',
-			right: 10,
-			top: 'middle',
-			textStyle: {
-				color: '#A0A0A0',
-				fontSize: 12
-			}
+			left: 'left',
+			top: 'middle'
 		},
 		series: [{
-			type: 'pie',
 			name: '".__('Tickets','dashboard')."',
-			radius: '52.5%',
-			center: ['35%', '50%'],
-			selectedMode: 'single',
-			label: {
-				position: 'inside',
-				color: '#000',
-				fontWeight: 'bold',
-				formatter: function (p) {
-					return p.percent ? Math.round(p.percent) + '%' : '';
+			type: 'pie',
+			radius: '50%',
+			center: ['65%', '50%'],
+			data: " . $chartDataJson . ",
+			emphasis: {
+				itemStyle: {
+					shadowBlur: 10,
+					shadowOffsetX: 0,
+					shadowColor: 'rgba(0, 0, 0, 0.5)'
 				}
-			},
-			data: " . $chartDataJson . "
+			}
 		}]
 	});
 });
