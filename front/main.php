@@ -592,7 +592,7 @@ $info = $DB->result($result_info,0,'value');
 	<div class="col-sm-6 col-md-6 align2"> 	 				              
    <div id="last_week" class="widget widget-table action-table striped card1" >
       <div class="widget-header wred">                
-      	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets')." - ". __('Last 7 days','dashboard') ; ?></h3>
+	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets Last 7 Days','dashboard'); ?></h3>
       	 <span  class="fa fa-times hide-widget"></span>             
       </div> 
       <!-- /widget-header -->      

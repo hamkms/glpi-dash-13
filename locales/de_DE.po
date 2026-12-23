@@ -435,6 +435,9 @@ msgstr "Lösungszeitraum"
 msgid "Ticket Lifetime"
 msgstr "Lebensdauer der Tickets"
 
+msgid "Tickets Last 7 Days"
+msgstr "Tickets der letzten 7 Tage"
+
 msgid "Open Tickets Age"
 msgstr "Alter offenener Tickets"
 

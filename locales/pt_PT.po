@@ -435,6 +435,9 @@ msgstr "Tempo de Solução de Incidentes"
 msgid "Ticket Lifetime"
 msgstr "Tempo de vida dos incidentes"
 
+msgid "Tickets Last 7 Days"
+msgstr "Incidentes dos últimos 7 dias"
+
 msgid "Open Tickets Age"
 msgstr "Idade dos Incidentes Abertos"
 

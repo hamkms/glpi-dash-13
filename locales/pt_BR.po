@@ -435,6 +435,9 @@ msgstr "Tempo de Solução de Chamados"
 msgid "Ticket Lifetime"
 msgstr "Tempo de vida dos chamados"
 
+msgid "Tickets Last 7 Days"
+msgstr "Chamados dos últimos 7 dias"
+
 msgid "Open Tickets Age"
 msgstr "Idade dos Chamados Abertos"
 

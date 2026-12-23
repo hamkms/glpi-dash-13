@@ -436,6 +436,9 @@ msgstr "Vrijeme rješavanja naloga"
 msgid "Ticket Lifetime"
 msgstr "Vrijeme trajanja naloga"
 
+msgid "Tickets Last 7 Days"
+msgstr "Nalozi iz zadnjih 7 dana"
+
 msgid "Open Tickets Age"
 msgstr "Starost otvorenih naloga"
 
