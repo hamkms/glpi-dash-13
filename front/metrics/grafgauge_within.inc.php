@@ -13,42 +13,67 @@ $(function () {
 
 	var val = " . $gaugeVal . ";
 
+	var zoneGreen = '#90ee7e';
+	var zoneYellow = '#DDDF0D';
+	var zoneRed = '#f45b5b';
+	var progressColor = val >= 97 ? zoneGreen : (val >= 80 ? zoneYellow : zoneRed);
+
+	var detailBg = (typeof themeColour !== 'undefined' && themeColour === 'white') ? '#ffffff' : '#2b2b2b';
+	var detailText = (typeof metric !== 'undefined') ? metric : gaugePointerColor;
+
 	window.dashboardChart('cf-gauge-1', {
 		series: [{
 			type: 'gauge',
-			radius: '90%',
-			center: ['50%', '58%'],
+			radius: '85%',
+			center: ['50%', '56%'],
 			startAngle: 180,
 			endAngle: 0,
 			min: 0,
 			max: 100,
+			splitNumber: 4,
 			progress: {
 				show: true,
-				width: 16,
+				roundCap: true,
+				width: 14,
 				itemStyle: {
-					color: gaugeBarColor
+					color: progressColor
 				}
 			},
 			axisLine: {
-				roundCap: false,
+				roundCap: true,
 				lineStyle: {
-					width: 16,
-					color: [[1, gaugeTrackColor]]
+					width: 14,
+					color: [
+						[0.80, zoneRed],
+						[0.97, zoneYellow],
+						[1, zoneGreen]
+					]
+				}
+			},
+			axisTick: {
+				splitNumber: 2,
+				lineStyle: {
+					width: 2,
+					color: gaugeTrackColor
 				}
 			},
 			splitLine: {
-				show: false
-			},
-			axisTick: {
-				show: false
+				length: 10,
+				lineStyle: {
+					width: 3,
+					color: gaugeTrackColor
+				}
 			},
 			axisLabel: {
-				show: false
+				distance: 22,
+				color: gaugeTrackColor,
+				fontSize: 12
 			},
 			pointer: {
-				show: true,
+				icon: 'path://M2090.36389,615.30999 L2090.36389,615.30999 C2091.48372,615.30999 2092.40383,616.194028 2092.44859,617.312956 L2096.90698,728.755929 C2097.05155,732.369577 2094.2393,735.416212 2090.62566,735.56078 C2090.53845,735.564269 2090.45117,735.566014 2090.36389,735.566014 L2090.36389,735.566014 C2086.74736,735.566014 2083.81557,732.63423 2083.81557,729.017692 C2083.81557,728.930412 2083.81732,728.84314 2083.82081,728.755929 L2088.2792,617.312956 C2088.32396,616.194028 2089.24407,615.30999 2090.36389,615.30999 Z',
 				length: '60%',
-				width: 4,
+				width: 12,
+				offsetCenter: [0, '5%'],
 				itemStyle: {
 					color: gaugePointerColor
 				}
@@ -61,11 +86,34 @@ $(function () {
 					color: gaugePointerColor
 				}
 			},
-			detail: {
-				show: false
-			},
 			title: {
 				show: false
+			},
+			detail: {
+				backgroundColor: detailBg,
+				borderColor: gaugeTrackColor,
+				borderWidth: 2,
+				width: '60%',
+				lineHeight: 28,
+				height: 28,
+				borderRadius: 6,
+				offsetCenter: [0, '38%'],
+				valueAnimation: true,
+				formatter: function (value) {
+					return '{value|' + value.toFixed(1) + '}{unit|%}';
+				},
+				rich: {
+					value: {
+						fontSize: 24,
+						fontWeight: 'bolder',
+						color: detailText
+					},
+					unit: {
+						fontSize: 14,
+						color: gaugeTrackColor,
+						padding: [0, 0, -10, 6]
+					}
+				}
 			},
 			data: [{
 				value: val
@@ -73,7 +121,6 @@ $(function () {
 		}]
 	});
 
-	$('#cf-gauge-1-m').text(val);
 	$('#cf-gauge-1 .val-min .metric-small').text(0);
 	$('#cf-gauge-1 .val-max .metric-small').text(100);
 
