@@ -80,7 +80,7 @@ else {
     
 <style type="text/css">.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}</style></head>
 
-<body class="black" onload="reloadPage(); initSpark('<?php echo $quantm2; ?>'); initSparkDay('<?php echo $quantd2; ?>'); initPie('<?php echo $res_days; ?>'); initFunnel('<?php echo $sta_values; ?>','<?php echo $sta_labels; ?>'); initRag('<?php echo $types; ?>','<?php echo $rag_labels; ?>'); initSingle1('<?php echo $satisf; ?>');">
+<body class="black" onload="reloadPage(); initSpark('<?php echo $quantm2; ?>'); initPie('<?php echo $res_days; ?>'); initFunnel('<?php echo $sta_values; ?>','<?php echo $sta_labels; ?>'); initRag('<?php echo $types; ?>','<?php echo $rag_labels; ?>'); initSingle1('<?php echo $satisf; ?>');">
 	
 	<div class="cf-nav cf-nav-state-min">
 		<a href="" class="cf-nav-toggle">
@@ -264,11 +264,12 @@ else {
 						</div>
 						<div class="cf-sparkline clearfix" style="margin-top:15px;">
 							<div id="spark-2" class="sparkline">
-								<canvas height="90" width="235" style="display: inline-block; width: 235px; height: 90; vertical-align: top;"></canvas>
+								<div id="spark-2-chart" style="width: 100%; height: 90px;"></div>
 							</div>
 							<div style="height: 117px;" class="sparkline-value">
 								<div class="metric-small"></div>
 							</div>
+							<?php include ("grafspark_today.inc.php"); ?>
 						</div>
 					</div>					
 				</div>
