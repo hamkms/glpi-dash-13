@@ -79,9 +79,7 @@ $(function () {
 			}
 		}],
 		legend: {
-			show: true,
-			top: 0,
-			right: 0
+			show: false
 		},
 		animationDuration: 0,
 		animationDurationUpdate: 3000,
