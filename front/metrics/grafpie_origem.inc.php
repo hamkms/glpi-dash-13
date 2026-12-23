@@ -92,7 +92,7 @@ $(function () {
 			},
 			data: " . $chartDataJson . "
 		}]
-	});
+	}, { height: 250 });
 });
 
 </script>"; 
