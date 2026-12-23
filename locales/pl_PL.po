@@ -388,6 +388,9 @@ msgstr "Drukuj"
 msgid "by SLA"
 msgstr "wg. SLA"
 
+msgid "SLA Level"
+msgstr "Poziom SLA - %"
+
 msgid "Select a SLA"
 msgstr "Wybierz SLA"
 

@@ -388,6 +388,9 @@ msgstr "Vytisknout"
 msgid "by SLA"
 msgstr "podle SLA"
 
+msgid "SLA Level"
+msgstr "Úroveň SLA - %"
+
 msgid "Select a SLA"
 msgstr "Vybrat SLA"
 

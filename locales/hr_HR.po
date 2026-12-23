@@ -388,6 +388,9 @@ msgstr "Ispiši"
 msgid "by SLA"
 msgstr "prema ugovoru o razini usluge (SLA)"
 
+msgid "SLA Level"
+msgstr "Razina SLA - %"
+
 msgid "Select a SLA"
 msgstr "Odaberi ugovor o razini usluge (SLA)"
 

@@ -387,6 +387,9 @@ msgstr "Stampa"
 msgid "by SLA"
 msgstr "per SLA"
 
+msgid "SLA Level"
+msgstr "Livello SLA - %"
+
 msgid "Select a SLA"
 msgstr "Seleziona uno SLA"
 

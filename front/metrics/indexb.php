@@ -254,7 +254,7 @@
 
 			<div style="" class="col-lg-3 cf-item">
 				<header>
-					<p><span></span><?php echo _n('Ticket','Tickets',2)." ".__('Within','dashboard');?> - %</p>
+					<p><span></span><?php echo __('SLA Level','dashboard').' - %';?></p>
 				</header>				
 				<div class="content cf-gauge" id="cf-gauge-1">
 				
