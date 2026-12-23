@@ -165,7 +165,7 @@ $_SESSION['back'] = $back;
 	  	 if (basename((string) $style) === 'default.css') {
 	  	 	 echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
 	  	 }
-        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261222.1">';
+        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261223.1">';
  	 ?>  	
  	
  	<!-- gauge -->
@@ -993,7 +993,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/theme.js"></script>         
 <script src="js/jquery.jclock.js"></script>
 
-<script src="js/widgets.js?v=20261216.1"></script>
+<script src="js/widgets.js?v=20261223.1"></script>
 
 <!-- Highcharts export xls, csv -->
 <script src="js/export-csv.js"></script>
