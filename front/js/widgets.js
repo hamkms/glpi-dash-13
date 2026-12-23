@@ -207,7 +207,7 @@ function keepWidgetOrdered(){
     var widgets = $('#widgets .widget');
     var ordered = [];
     var seen = {};
-    var seenCols = {};
+    var seenCols = [];
 
     localData.forEach(function (id) {
         if (!id || seen[id]) {
@@ -216,9 +216,9 @@ function keepWidgetOrdered(){
         var widget = widgets.filter('#' + id);
         if (widget.length === 1) {
             var col = widget.parent();
-            if (!seenCols[col[0]]) {
+            if (seenCols.indexOf(col[0]) === -1) {
                 seen[id] = true;
-                seenCols[col[0]] = true;
+                seenCols.push(col[0]);
                 ordered.push(col);
             }
         }
@@ -226,8 +226,8 @@ function keepWidgetOrdered(){
 
     widgets.each(function () {
         var col = $(this).parent();
-        if (!seenCols[col[0]]) {
-            seenCols[col[0]] = true;
+        if (seenCols.indexOf(col[0]) === -1) {
+            seenCols.push(col[0]);
             ordered.push(col);
         }
     });
