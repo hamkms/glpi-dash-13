@@ -34,73 +34,64 @@ echo "
 <script type='text/javascript'>
 
 $(function () {
-        $('#grafsat').highcharts({
-            chart: {
-                type: 'bar',
-                backgroundColor:'transparent',
-                height:240                
-            },
-            title: {                
-                text:''
-            },
 
-            xAxis: {
-                categories: $grf_3,
-                labels: {
-                	  //rotation: -55,
-                    align: 'right',
-                    style: {
-                    	//font: '10pt Trebuchet MS, Verdana, sans-serif',                 
-   	              	color: '#A0A0A0' 
-                    }
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                },
+	if (!window.dashboardChart) {
+		return;
+	}
 
-            },
+	window.dashboardChart('grafsat', {
+		xAxis: {
+			max: 'dataMax'
+		},
+		yAxis: {
+			type: 'category',
+			data: $grf_3,
+			inverse: true,
+			animationDuration: 300,
+			animationDurationUpdate: 300,
+			axisLabel: {
+				color: '#A0A0A0',
+				width: 110,
+				overflow: 'truncate'
+			}
+		},
+		grid: {
+			left: 10,
+			right: 40,
+			top: 30,
+			bottom: 10,
+			containLabel: true
+		},
+		series: [{
+			realtimeSort: true,
+			name: '".__('Tickets','dashboard')."',
+			type: 'bar',
+			data: [$quant_2],
+			itemStyle: {
+				borderColor: '#A0A0A0',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				position: 'right',
+				valueAnimation: true,
+				color: '#A0A0A0'
+			}
+		}],
+		legend: {
+			show: true,
+			top: 0,
+			right: 0
+		},
+		animationDuration: 0,
+		animationDurationUpdate: 3000,
+		animationEasing: 'linear',
+		animationEasingUpdate: 'linear'
+	}, { height: 240 });
 
-             credits: {
-   	         enabled: false
-	   	     },
-            plotOptions: {
-                bar: {
-                  pointPadding: 0.2,
-                  borderWidth: 1,
-                	borderColor: '#A0A0A0',
-                	//shadow:true,
-                	showInLegend: false
-                }
-            },
-            series: [{
-                //name: '".__('Tickets','dashboard')."',
-                name:'',
-                data: [$quant_2],
-                dataLabels: {
-                    enabled: true,                   
-                    align: 'center',
-                    x: 25,
-                    y: 0,
-                    //color: '#A0A0A0',                     
-                    style: {
-                    	//font: 'Trebuchet MS, Verdana, sans-serif',
-                    	//fontSize: '13px',                 
-   	              	//fontWeight: 'bold',
-   	              	//textShadow: false
-                    },
-                    formatter: function () {
-                    return Highcharts.numberFormat(this.y, 0, '', ''); // Remove the thousands sep?
-                }
+});
 
-                }
-            }]
-        });
-    });
-
-	</script>";
+</script>";
 
    echo '</div>';
 
