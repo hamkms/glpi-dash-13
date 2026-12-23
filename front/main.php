@@ -993,7 +993,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/theme.js"></script>         
 <script src="js/jquery.jclock.js"></script>
 
-<script src="js/widgets.js?v=20261223.2"></script>
+<script src="js/widgets.js?v=20261223.3"></script>
 
 <!-- Highcharts export xls, csv -->
 <script src="js/export-csv.js"></script>
