@@ -116,7 +116,7 @@ $(function () {
 			name: '".__('Tickets','dashboard')."',
 			type: 'pie',
 			radius: '50%',
-			center: ['65%', '50%'],
+			center: ['62%', '50%'],
 			data: " . $chartDataJson . ",
 			emphasis: {
 				itemStyle: {
