@@ -468,6 +468,19 @@ body > .site-holder {
   overflow: hidden;
 }
 
+/* Match the fixed height of the chart containers (#pie1/#graf7/#graf8/#graf9:
+   320px in styles.css, 323px in the material theme) so the widget aligns with
+   its neighbours on the home page. */
+#server_info .server-info-content {
+  height: 323px;
+}
+
+@media (max-width: 768px) {
+  #server_info .server-info-content {
+    height: auto;
+  }
+}
+
 #server_info .widget-header {
   position: relative;
   padding-right: 2.5rem;
