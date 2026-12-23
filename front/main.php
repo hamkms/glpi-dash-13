@@ -657,7 +657,7 @@ $info = $DB->result($result_info,0,'value');
       	 <span  class="fa fa-times hide-widget"></span>             
       </div> 
       <!-- /widget-header -->
-      <div class="widget-content" style="height:322px;">
+      <div class="widget-content">
       <?php
       
 			// last tickets
@@ -701,7 +701,7 @@ $info = $DB->result($result_info,0,'value');
             </div>
             <!-- /widget-header -->
             
-            <div class="widget-content" style="height:322px;">
+            <div class="widget-content">
             <?php
                                 
             $query_tec = "
@@ -746,7 +746,7 @@ $info = $DB->result($result_info,0,'value');
                <span  class="fa fa-times hide-widget"></span>
             </div>
             <!-- /widget-header -->
-            <div class="widget-content" style="height:322px; overflow-y:auto;">
+            <div class="widget-content">
 				<?php				
 				$query_evt = "
 				SELECT *
@@ -900,7 +900,7 @@ $info = $DB->result($result_info,0,'value');
             <!-- /widget-header -->
             
 			<?php
-	          echo '<div class="widget-content striped" style="height:322px; overflow-y:auto;">';
+	          echo '<div class="widget-content striped">';
 			?>
               <table class="table table-hover table-condensed logged_users_table" >
 				<?php
@@ -993,7 +993,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/theme.js"></script>         
 <script src="js/jquery.jclock.js"></script>
 
-<script src="js/widgets.js?v=20261223.1"></script>
+<script src="js/widgets.js?v=20261223.2"></script>
 
 <!-- Highcharts export xls, csv -->
 <script src="js/export-csv.js"></script>
