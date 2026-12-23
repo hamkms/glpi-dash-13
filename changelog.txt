@@ -1,5 +1,14 @@
-dashboard-13 1.1.11
+dashboard-13 1.1.12
 ==================
+
+Release 1.1.12
+-------------
+- Charts migrated to Apache ECharts: metrics page (Top 5 Technician, SLA Level gauge with colored zones, Today Tickets sparkline, Tickets by Source, Resolution time), home page widgets (server info gauges, ticket lifetime, statuses, solving period, last-7-days, tickets evolution), and all 52 pie chart partials.
+- Metrics gauge panel renamed to "SLA Level" with translations in 12 locales.
+- Home page widget layout fixes: unified heights, stable order after drag-and-drop, deduplicated columns.
+- Fixes: empty Tickets by Source panel, duplicate percent sign in SLA Level title, server info widget height.
+- Cleanup: removed unused PDF export, jquery.address, alternate layout (index2), dead resources, and chart types preview page.
+- Asset reports scoped to active entities.
 
 Release 1.1.11
 -------------
