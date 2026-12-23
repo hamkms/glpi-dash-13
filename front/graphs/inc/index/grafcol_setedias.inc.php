@@ -14,16 +14,10 @@ ORDER BY data ASC ";
 
 $query_tecd = $DB->doQuery($sql_tecd);
 
-$arr_data = array();
-while ($row_result = $DB->fetchAssoc($query_tecd)){ 
-	$arr_data[] = $row_result['data'];	
-} 
-
-$datas = json_encode($arr_data, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);	
-	
-
 //REQUESTS 
 $DB->dataSeek($query_tecd, 0);
+
+$arr_grfa = array();
 
 while ($row = $DB->fetchAssoc($query_tecd)) { 
 	
@@ -48,19 +42,11 @@ while ($row = $DB->fetchAssoc($query_tecd)) {
 	}	
 }
 
-$quanta = array();
-
-if( empty($arr_grfa) ) {
-	$quanta = 0;
-	$quanta2 = 0;
-}
-else {		
-	$quanta = array_values($arr_grfa) ;
-	$quanta2 = implode(',',$quanta);		
-}
-
 //INCIDENTS
 $DB->dataSeek($query_tecd, 0);
+
+$arr_grfi = array();
+
 while ($row = $DB->fetchAssoc($query_tecd))	{ 
 
 	$sql_teci = "
@@ -84,129 +70,142 @@ while ($row = $DB->fetchAssoc($query_tecd))	{
 	}	
 }	
 
-$quanti = array();
+$week_days = array();
+$week_labels = array();
+$requests_data = array();
+$incidents_data = array();
 
-if( empty($arr_grfi) ) {
-	$quanti = 0;
-	$quanti2 = 0;
+$cursor = strtotime($data_fins);
+$last = strtotime($data_inis);
+
+while ($cursor <= $last) {
+	$day = date('Y-m-d', $cursor);
+	$week_days[] = $day;
+	$week_labels[] = date('d M', $cursor);
+	$requests_data[] = isset($arr_grfa[$day]) ? (int) $arr_grfa[$day] : 0;
+	$incidents_data[] = isset($arr_grfi[$day]) ? (int) $arr_grfi[$day] : 0;
+	$cursor = strtotime('+1 day', $cursor);
 }
-else {
-	$quanti = array_values($arr_grfi);
-	$quanti2 = implode(',',$quanti);
-}
 
+$seriesJson = json_encode(array(
+	array(
+		'name' => __('Request'),
+		'data' => $requests_data
+	),
+	array(
+		'name' => __('Incident'),
+		'data' => $incidents_data
+	)
+), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-//echo "teste <br>";
-//print_r($quanti);
+$labelsJson = json_encode($week_labels, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-echo "<script type='text/javascript'>
+$script = <<<'HTML'
+<script type='text/javascript'>
 
 $(function () {
-	
-        $('#graf7').highcharts({
-            chart: {
-                type: 'column',
-                height: 330,
-                plotBorderColor: '#ffffff',
-            	 plotBorderWidth: 0            	             	                 
-            },
-            title: {               
-               text: ''
-            },
-            subtitle: {
-                text: ''
-            },
-            xAxis: { 
-                        	 
-            type: 'datetime',
-            dateTimeLabelFormats: {
-            day: '%e - %b'
-            },
-            	 
-            formatter: function() 
-         		{
-               	return ''+ Highcharts.numberFormat(this.x, 0);
-         		},
 
-				categories: $datas,                      
+	if (!window.dashboardChart) {
+		return;
+	}
 
-             title: {
-                 text: ''
-             },
-             labels: {
-             	style: {
-                     fontSize: '11px',
-                     fontFamily: 'Verdana, sans-serif'
-                 }
-             }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-						  text: '',
-                    align: 'middle'
-                },
-                labels: {
-                    overflow: 'justify'
-                },
-                stackLabels: {
-                enabled: true,
-                y:-15,
-                style: {
-                    fontWeight: 'bold',
-                    color: (Highcharts.theme && Highcharts.theme.textColor) || 'gray'
-                }
-              }
-            },
-        
-          tooltip: {
-            formatter: function () {
-                return '<b>' + this.x + '</b><br/>' +
-                    this.series.name + ': ' + this.y + '<br/>' +
-                    'Total: ' + this.point.stackTotal;
-            }
-        },
-            plotOptions: {
-                column: {
-                	stacking: 'normal',
-                    dataLabels: {
-                        enabled: true,
-                        color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white',
-                        style: {
-                        textShadow: '0 0 3px black'
-                    }                                                
-                    },
-                  borderWidth: 2,
-                	borderColor: 'white',
-                	shadow:true,           
-                	showInLegend: true
-                }
-            },
-				legend: {
-	            layout: 'horizontal',
-	            align: 'left',
-	            x: 20,
-	            y: -10,
-	            verticalAlign: 'top',
-	            floating: true,
-               adjustChartSize: true,
-	            borderWidth: 0	            
-	        },
-            credits: {
-                enabled: false
-            },
-            series: [
-                {
-                name: '". __('Request') ."',
-					 data: [$quanta2] },
-					{
-                name: '". __('Incident') ."',
-                data: [$quanti2] }]
-            
-        });
-    });
+	var seriesData = __SERIES_DATA__;
+	var dayLabels = __DAY_LABELS__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	var series = [];
+
+	$.each(seriesData, function (index, def) {
+		if (index === 0) {
+			series.push({
+				name: def.name,
+				type: 'bar',
+				barMaxWidth: 56,
+				itemStyle: {
+					borderColor: '#fff',
+					borderWidth: 1
+				},
+				data: def.data
+			});
+		} else {
+			series.push({
+				name: def.name,
+				type: 'line',
+				symbol: 'circle',
+				symbolSize: 5,
+				lineStyle: {
+					width: 2
+				},
+				data: def.data
+			});
+		}
+	});
+
+	window.dashboardChart('graf7', {
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'cross',
+				label: {
+					backgroundColor: '#6a7985'
+				}
+			},
+			backgroundColor: '#ffffff',
+			borderColor: themeColor('--dashboard-border', '#dce1e7'),
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		legend: {
+			top: 6,
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		dataZoom: {
+			show: false,
+			start: 0,
+			end: 100
+		},
+		grid: {
+			left: 16,
+			right: 24,
+			top: 44,
+			bottom: 12,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			boundaryGap: true,
+			data: dayLabels,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: series
+	});
+});
 
 </script>
-";	
-	
+HTML;
+
+$script = str_replace('__SERIES_DATA__', $seriesJson, $script);
+$script = str_replace('__DAY_LABELS__', $labelsJson, $script);
+
+echo $script;
+
 ?>
