@@ -207,6 +207,7 @@ function keepWidgetOrdered(){
     var widgets = $('#widgets .widget');
     var ordered = [];
     var seen = {};
+    var seenCols = {};
 
     localData.forEach(function (id) {
         if (!id || seen[id]) {
@@ -214,14 +215,19 @@ function keepWidgetOrdered(){
         }
         var widget = widgets.filter('#' + id);
         if (widget.length === 1) {
-            seen[id] = true;
-            ordered.push(widget.parent());
+            var col = widget.parent();
+            if (!seenCols[col[0]]) {
+                seen[id] = true;
+                seenCols[col[0]] = true;
+                ordered.push(col);
+            }
         }
     });
 
     widgets.each(function () {
         var col = $(this).parent();
-        if (ordered.indexOf(col) === -1) {
+        if (!seenCols[col[0]]) {
+            seenCols[col[0]] = true;
             ordered.push(col);
         }
     });
