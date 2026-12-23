@@ -391,7 +391,7 @@ msgid "by SLA"
 msgstr "По SLA"
 
 msgid "SLA Level"
-msgstr "Уровень SLA - %"
+msgstr "Уровень SLA"
 
 msgid "Select a SLA"
 msgstr "Выберите SLA"
