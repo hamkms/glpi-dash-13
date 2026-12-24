@@ -1,4 +1,3 @@
-
 <?php
 global $DB;
 
@@ -33,97 +32,91 @@ while ($row_result = $DB->fetchAssoc($result4))	{
 
 $grf4 = array_keys($arr_grf4) ;
 $quant4 = array_values($arr_grf4) ;
-$soma4 = array_sum($arr_grf4);
 
 $grf_3a = json_encode($grf4, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $quant_2a = implode(',',$quant4);
+$titleJson = json_encode('Top 10 - "' . __('Tickets by Category','dashboard') . '"', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#graf4').highcharts({
-            chart: {
-                type: 'bar'
-            },
-            title: {
-                text: 'Top 10 - ".__('Tickets by Category','dashboard')."'
-            },
 
-            xAxis: {
-                categories: $grf_3a,
-                labels: {
-                    rotation: 0,
-                    align: 'right',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                }
-            },
-            /* tooltip: {
-                headerFormat: '<span style=\"font-size:10px\">{point.key}</span><table>',
-                pointFormat: '<tr><td style=\"color:{series.color};padding:0\">{series.name}: </td>' +
-                    '<td style=\"padding:0\"><b>{point.y:.1f} </b></td></tr>',
-                footerFormat: '</table>',
-                shared: true,
-                useHTML: true
-            }, */
-            plotOptions: {
-                bar: {
-                    pointPadding: 0.2,
-                    borderWidth: 0,
-                    borderWidth: 2,
-               	    borderColor: 'white',
-                	  shadow:true,
-                	  showInLegend: false,
-                }
-            },
-            tooltip: {
-                positioner: function (labelWidth, labelHeight, point) {
-                    var left = point.plotX + this.chart.plotLeft + 10;
-                    var top = point.plotY + this.chart.plotTop - (labelHeight * 2);
-                    var maxLeft = this.chart.chartWidth - labelWidth - 10;
-                    var maxTop = this.chart.chartHeight - labelHeight - 10;
-                    if (left > maxLeft) {
-                        left = point.plotX + this.chart.plotLeft - labelWidth - 10;
-                    }
-                    if (left < 10) {
-                        left = 10;
-                    }
-                    if (top > maxTop) {
-                        top = maxTop;
-                    }
-                    if (top < 10) {
-                        top = 10;
-                    }
-                    return { x: left, y: top };
-                }
-            },
-            series: [{
-					 colorByPoint: true, 
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_2a],
-                dataLabels: {
-                    enabled: true,
-                   // color: '#000099',
-                    align: 'center',
-                    x: 12,
-                    y: 1,
-                    style: {
-                        //fontSize: '13px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            }]
-        });
-    });
+	if (!window.dashboardChart) {
+		return;
+	}
 
-		</script>"; ?>
+	var categories = __CATEGORIES__;
+	var counts = __DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf4', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			confine: true,
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 32,
+			top: 48,
+			bottom: 16,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			name: seriesName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 32,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				position: 'right',
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: counts
+		}]
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CATEGORIES__', $grf_3a, $script);
+$script = str_replace('__DATA__', $quant_2a, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
