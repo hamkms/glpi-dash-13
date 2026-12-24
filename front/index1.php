@@ -193,9 +193,14 @@ else {
 			return;
 		}
 
-		var contentObserver;
+		var contentObserver = null;
+		var observedBody = null;
 		var pendingFrame = null;
 		var settleTimer = null;
+		var measuring = false;
+		var suppressMutations = false;
+		var suppressTimer = null;
+		var lastHeight = '';
 
 		// Content height without the viewport floor: when the frame is taller than its
 		// content, scrollHeight and the content boxes are stretched by min-height:100%,
@@ -214,6 +219,9 @@ else {
 		};
 
 		var measure = function () {
+			if (measuring) {
+				return;
+			}
 			try {
 				var frameDocument = iframe.contentDocument;
 				if (!frameDocument || !frameDocument.documentElement) {
@@ -225,11 +233,40 @@ else {
 				// would report the stale viewport and creep upward on every re-measure.
 				// Doing all three steps before paint keeps the frame from bouncing and
 				// recovers the true content height, shorter or taller than before.
+				//
+				// Resize feedback loop guard: changing the frame height fires a resize
+				// event inside the frame, which makes ECharts re-render (canvas
+				// mutations) and DataTables re-layout. Without this guard each such
+				// mutation batch would re-trigger measure(), and because the collapsed
+				// re-measure can read a slightly larger height each time, the frame
+				// would creep upward forever. Only apply a height that actually
+				// differs from the current one, and suppress the mutation batches the
+				// change itself generates.
+				var current = parseInt(iframe.style.height, 10);
+				measuring = true;
+				suppressMutations = true;
+				if (suppressTimer !== null) {
+					window.clearTimeout(suppressTimer);
+				}
 				iframe.style.height = '600px';
 				var height = contentHeight(frameDocument);
-				iframe.style.height = Math.max(Math.ceil(height + 12), 600) + 'px';
+				var target = Math.max(Math.ceil(height + 12), 600) + 'px';
+				// Only write the height when it actually changes: an identical write
+				// still fires a resize event inside the frame (ECharts re-render,
+				// DataTables re-layout) and feeds the mutation observer, which is how
+				// the frame used to creep upward without ever settling.
+				if (isNaN(current) || target !== iframe.style.height) {
+					lastHeight = target;
+					iframe.style.height = target;
+				}
+				suppressTimer = window.setTimeout(function () {
+					suppressTimer = null;
+					suppressMutations = false;
+				}, 400);
 			} catch (error) {
 				// Ignore cross-origin frames.
+			} finally {
+				measuring = false;
 			}
 		};
 
@@ -249,7 +286,7 @@ else {
 		// section markup is injected, so a single measurement can lag behind the final
 		// content height and briefly clip the table controls. Re-measure on a short
 		// debounce after the last mutation, then confirm once more after the render
-		// settles; the guards keep an unchanged height from re-triggering the observer.
+		// settles.
 		var scheduleSettle = function () {
 			if (settleTimer !== null) {
 				window.clearTimeout(settleTimer);
@@ -265,27 +302,82 @@ else {
 		};
 
 		var handleMutations = function () {
+			if (suppressMutations) {
+				return;
+			}
 			scheduleMeasure();
 			scheduleSettle();
 		};
 
+		// The observer must watch the live body of the current frame document. Attaching
+		// it only from the load event misses documents that finished loading before
+		// setIframeHeight ran (e.g. the Assets menu navigated the frame while the home
+		// page was still loading): the section markup injected afterwards would never
+		// re-measure the height and the table controls below it would stay clipped.
+		// Re-attaching on every body change keeps coverage across navigations. Returns
+		// true when a new body was attached, so callers can re-measure right away.
+		var attachObserver = function () {
+			var frameDocument = null;
+			try {
+				frameDocument = iframe.contentDocument;
+			} catch (error) {
+				return false;
+			}
+			if (!frameDocument || !frameDocument.body) {
+				return false;
+			}
+			if (contentObserver && observedBody === frameDocument.body) {
+				return false;
+			}
+			if (contentObserver) {
+				contentObserver.disconnect();
+			}
+			contentObserver = new MutationObserver(handleMutations);
+			contentObserver.observe(frameDocument.body, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ['style', 'class']
+			});
+			observedBody = frameDocument.body;
+			return true;
+		};
+
 		iframe.addEventListener('load', function () {
 			scheduleMeasure();
-			var frameDocument = iframe.contentDocument;
-			if (frameDocument && frameDocument.body) {
-				if (contentObserver) {
-					contentObserver.disconnect();
-				}
-				contentObserver = new MutationObserver(handleMutations);
-				contentObserver.observe(frameDocument.body, {
-					childList: true,
-					subtree: true,
-					attributes: true,
-					attributeFilter: ['style', 'class']
-				});
-			}
+			attachObserver();
 		});
 		scheduleMeasure();
+		attachObserver();
+
+		// Safety net for a missed observer: after a navigation the frame body can be
+		// replaced right after the observer attached, so mutation batches from the new
+		// document would never arrive and the injected section would leave the frame
+		// clipped. The periodic check re-attaches when the body changed and re-measures
+		// only when the height actually drifted (24px tolerance), so a stable page
+		// stays completely idle and a resize feedback loop cannot creep the frame.
+		window.setInterval(function () {
+			if (attachObserver()) {
+				measure();
+				return;
+			}
+			try {
+				var frameDocument = iframe.contentDocument;
+				if (!frameDocument || !frameDocument.documentElement) {
+					return;
+				}
+				var current = parseInt(iframe.style.height, 10);
+				if (isNaN(current)) {
+					measure();
+					return;
+				}
+				if (contentHeight(frameDocument) > current + 24) {
+					measure();
+				}
+			} catch (error) {
+				// Ignore cross-origin frames.
+			}
+		}, 1000);
 	}
 
 	$(window).on('load', function () {
