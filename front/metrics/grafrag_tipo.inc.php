@@ -100,9 +100,9 @@ $(function () {
 		legend: {
 			show: ragRaw.length > 1,
 			selectedMode: false,
-			orient: 'horizontal',
-			bottom: 0,
-			left: 'center',
+			orient: 'vertical',
+			left: 0,
+			top: 'middle',
 			textStyle: {
 				color: '#A0A0A0',
 				fontSize: 12
