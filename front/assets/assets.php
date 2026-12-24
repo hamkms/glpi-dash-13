@@ -237,7 +237,7 @@ foreach($arr_assets as $asset) {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261217.7">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261224.2">
 <script src="../js/glpi12-bridge.js"></script>
 <script src="../js/assets.js?v=20261216.4" defer></script>
 
