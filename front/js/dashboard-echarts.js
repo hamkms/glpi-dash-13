@@ -150,7 +150,16 @@
 
         for (var key in option) {
             if (Object.prototype.hasOwnProperty.call(option, key) && key !== 'title') {
-                full[key] = option[key];
+                if (key === 'legend' && option[key] && typeof option[key] === 'object'
+                        && full.legend && typeof full.legend === 'object') {
+                    for (var legendKey in option[key]) {
+                        if (Object.prototype.hasOwnProperty.call(option[key], legendKey)) {
+                            full.legend[legendKey] = option[key][legendKey];
+                        }
+                    }
+                } else {
+                    full[key] = option[key];
+                }
             }
         }
 

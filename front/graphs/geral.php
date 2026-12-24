@@ -40,7 +40,7 @@ global $DB;
 
 <script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js"></script>
+<script src="../js/dashboard-echarts.js?v=20261224.1"></script>
 <script src="../js/highcharts-3d.js"></script>
 <script src="../js/modules/boost.js"></script>
 <script src="../js/modules/exporting.js"></script>

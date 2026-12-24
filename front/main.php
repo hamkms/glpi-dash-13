@@ -959,7 +959,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/bootstrap-switch.js"></script> 
 <script src="js/highcharts.js" type="text/javascript" ></script>
 <script src="js/echarts.min.js"></script>
-<script src="js/dashboard-echarts.js"></script>
+<script src="js/dashboard-echarts.js?v=20261224.1"></script>
 <script src="js/highcharts-3d.js" type="text/javascript" ></script>
 <?php if (basename((string) $_SESSION['charts_colors']) === 'default.js') { ?>
 <script src="js/themes/default.js"></script>

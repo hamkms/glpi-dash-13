@@ -67,6 +67,9 @@ $(function () {
 				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
 			}
 		},
+		legend: {
+			bottom: 0
+		},
 		series: [{
 			type: 'pie',
 			name: '',
