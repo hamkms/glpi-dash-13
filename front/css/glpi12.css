@@ -168,6 +168,16 @@ body > .site-holder {
   box-shadow: var(--dashboard-shadow);
 }
 
+/* menu.js pins #menuHeader with .menu-fixo (position:fixed), which pulls it out of
+   the normal flow, so the whole page jumps up by the menu height every time the
+   scroll crosses the 50px threshold. Sticky keeps the menu in flow — nothing jumps —
+   and still pins to the top where the layout allows; where an ancestor clips
+   (.site-holder overflow:hidden) it degrades to scrolling with the page like the
+   toolbar above it. */
+.navbar.nav-delighted.navbar-default#menuHeader.menu-fixo {
+  position: sticky !important;
+}
+
 .navbar.nav-delighted.navbar-default .navbar-brand,
 .navbar.nav-delighted.navbar-default .navbar-brand span,
 .navbar.nav-delighted.navbar-default a.toggle-left-sidebar,

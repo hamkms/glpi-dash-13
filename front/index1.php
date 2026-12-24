@@ -195,6 +195,7 @@ else {
 
 		var contentObserver;
 		var pendingFrame = null;
+		var settleTimer = null;
 
 		// Content height without the viewport floor: when the frame is taller than its
 		// content, scrollHeight and the content boxes are stretched by min-height:100%,
@@ -244,6 +245,30 @@ else {
 			});
 		};
 
+		// Charts and DataTables keep rendering for a few hundred milliseconds after the
+		// section markup is injected, so a single measurement can lag behind the final
+		// content height and briefly clip the table controls. Re-measure on a short
+		// debounce after the last mutation, then confirm once more after the render
+		// settles; the guards keep an unchanged height from re-triggering the observer.
+		var scheduleSettle = function () {
+			if (settleTimer !== null) {
+				window.clearTimeout(settleTimer);
+			}
+			settleTimer = window.setTimeout(function () {
+				settleTimer = null;
+				measure();
+				settleTimer = window.setTimeout(function () {
+					settleTimer = null;
+					measure();
+				}, 350);
+			}, 120);
+		};
+
+		var handleMutations = function () {
+			scheduleMeasure();
+			scheduleSettle();
+		};
+
 		iframe.addEventListener('load', function () {
 			scheduleMeasure();
 			var frameDocument = iframe.contentDocument;
@@ -251,7 +276,7 @@ else {
 				if (contentObserver) {
 					contentObserver.disconnect();
 				}
-				contentObserver = new MutationObserver(scheduleMeasure);
+				contentObserver = new MutationObserver(handleMutations);
 				contentObserver.observe(frameDocument.body, {
 					childList: true,
 					subtree: true,
@@ -293,7 +318,7 @@ else {
     if (basename((string) $style) === 'default.css') {
         echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
     }
-    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.1">';
+    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.2">';
  	 ?>  	  	 
 </head>
 
