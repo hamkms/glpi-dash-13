@@ -359,7 +359,9 @@ $(function () {
 			{
 				name: openedName,
 				type: 'bar',
-				barMaxWidth: 56,
+				barGap: '10%',
+				barCategoryGap: '5%',
+				barMaxWidth: 73,
 				itemStyle: {
 					borderColor: '#fff',
 					borderWidth: 1
@@ -369,7 +371,9 @@ $(function () {
 			{
 				name: closedName,
 				type: 'bar',
-				barMaxWidth: 56,
+				barGap: '10%',
+				barCategoryGap: '5%',
+				barMaxWidth: 73,
 				itemStyle: {
 					borderColor: '#fff',
 					borderWidth: 1
