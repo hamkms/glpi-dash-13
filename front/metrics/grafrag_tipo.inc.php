@@ -40,8 +40,12 @@ $(function () {
 
 	var ragColors = ['#66ce39', '#e89640', '#f23c25'];
 	var ragSeries = [];
+	var ragLegendData = [];
+	var ragValueByName = {};
 	for (var i = 0; i < ragRaw.length; i++) {
 		var pct = ragTotal > 0 ? Math.round(ragRaw[i].value / ragTotal * 1000) / 10 : 0;
+		ragLegendData.push(ragRaw[i].name);
+		ragValueByName[ragRaw[i].name] = ragRaw[i].value;
 		ragSeries.push({
 			name: ragRaw[i].name,
 			type: 'bar',
@@ -62,6 +66,10 @@ $(function () {
 			}
 		});
 	}
+	// The first series stacks at the bottom of the column while the legend
+	// lists series top-down, so stack in reverse: the column then reads
+	// top-down in the same order as the legend.
+	ragSeries.reverse();
 
 	window.dashboardChart('cf-rag-1', {
 		title: {
@@ -70,7 +78,7 @@ $(function () {
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
-				var raw = ragRaw[p.seriesIndex] ? ragRaw[p.seriesIndex].value : 0;
+				var raw = ragValueByName[p.name] !== undefined ? ragValueByName[p.name] : 0;
 				return p.name + ': <b>' + raw + '</b> (' + p.value + '%)';
 			}
 		},
@@ -103,6 +111,7 @@ $(function () {
 			orient: 'vertical',
 			left: 0,
 			top: 'middle',
+			data: ragLegendData,
 			textStyle: {
 				color: '#A0A0A0',
 				fontSize: 12
