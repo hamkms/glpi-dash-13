@@ -208,7 +208,7 @@ foreach($arr_assets as $asset) {
 <script>window.jQuery && (window.$ = window.jQuery);</script>
 <script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261224.1"></script>
+<script src="../js/dashboard-echarts.js?v=20261224.4"></script>
 <?php $chartTheme = dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>
 <script src="../js/themes/<?php echo $chartTheme; ?>"></script>
 <?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>

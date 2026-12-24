@@ -243,6 +243,34 @@ else {
 				// differs from the current one, and suppress the mutation batches the
 				// change itself generates.
 				var current = parseInt(iframe.style.height, 10);
+
+				// Fast path: min-height:100% on html/body floors the measurement at
+				// the frame viewport, so a height above the current frame height can
+				// only mean the content genuinely grew. Apply it directly instead of
+				// collapsing the frame first: the collapse rewrites the frame height
+				// twice within one task, which clamps the page scroll and makes the
+				// charts jump while the user hovers them (chart tooltips rewrite the
+				// style attribute continuously and feed the mutation observer).
+				var grown = contentHeight(frameDocument);
+				if (!isNaN(current) && grown > current + 24) {
+					measuring = true;
+					suppressMutations = true;
+					if (suppressTimer !== null) {
+						window.clearTimeout(suppressTimer);
+					}
+					var grownTarget = Math.max(Math.ceil(grown + 12), 600) + 'px';
+					if (grownTarget !== iframe.style.height) {
+						lastHeight = grownTarget;
+						iframe.style.height = grownTarget;
+					}
+					suppressTimer = window.setTimeout(function () {
+						suppressTimer = null;
+						suppressMutations = false;
+					}, 400);
+					measuring = false;
+					return;
+				}
+
 				measuring = true;
 				suppressMutations = true;
 				if (suppressTimer !== null) {
@@ -301,12 +329,29 @@ else {
 			}, 120);
 		};
 
-		var handleMutations = function () {
+		// Chart internals (ECharts/Highcharts tooltips, canvases) rewrite style
+		// attributes continuously while the user hovers a chart. Those mutations
+		// carry no layout change and must not re-measure the frame: every measure
+		// collapses and restores the frame height, which clamps the page scroll and
+		// makes the whole page jump while hovering.
+		var isChartMutation = function (target) {
+			if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') {
+				return false;
+			}
+			return !!(target.closest('[data-dashboard-chart], .highcharts-container'));
+		};
+
+		var handleMutations = function (mutations) {
 			if (suppressMutations) {
 				return;
 			}
-			scheduleMeasure();
-			scheduleSettle();
+			for (var i = 0; i < mutations.length; i++) {
+				if (!isChartMutation(mutations[i].target)) {
+					scheduleMeasure();
+					scheduleSettle();
+					return;
+				}
+			}
 		};
 
 		// The observer must watch the live body of the current frame document. Attaching

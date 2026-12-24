@@ -163,6 +163,13 @@
                             full.legend[legendKey] = option[key][legendKey];
                         }
                     }
+                } else if (key === 'tooltip' && option[key] && typeof option[key] === 'object'
+                        && full.tooltip && typeof full.tooltip === 'object') {
+                    for (var tooltipKey in option[key]) {
+                        if (Object.prototype.hasOwnProperty.call(option[key], tooltipKey)) {
+                            full.tooltip[tooltipKey] = option[key][tooltipKey];
+                        }
+                    }
                 } else {
                     full[key] = option[key];
                 }
@@ -214,6 +221,8 @@
         }
 
         opts = opts || {};
+
+        el.setAttribute('data-dashboard-chart', '1');
 
         if (opts.height) {
             el.style.height = opts.height + 'px';

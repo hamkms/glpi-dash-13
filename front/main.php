@@ -959,7 +959,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/bootstrap-switch.js"></script> 
 <script src="js/highcharts.js" type="text/javascript" ></script>
 <script src="js/echarts.min.js"></script>
-<script src="js/dashboard-echarts.js?v=20261224.3"></script>
+<script src="js/dashboard-echarts.js?v=20261224.4"></script>
 <script type="text/javascript">
 window.dashboardPalette = [
 	'#1f3b73',
