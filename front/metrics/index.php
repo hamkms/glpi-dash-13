@@ -80,7 +80,7 @@ else {
     
 <style type="text/css">.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}</style></head>
 
-<body class="black" onload="reloadPage(); initSpark('<?php echo $quantm2; ?>'); initPie('<?php echo $res_days; ?>'); initFunnel('<?php echo $sta_values; ?>','<?php echo $sta_labels; ?>'); initRag('<?php echo $types; ?>','<?php echo $rag_labels; ?>'); initSingle1('<?php echo $satisf; ?>');">
+<body class="black" onload="reloadPage(); initSpark('<?php echo $quantm2; ?>'); initPie('<?php echo $res_days; ?>'); initFunnel('<?php echo $sta_values; ?>','<?php echo $sta_labels; ?>'); initSingle1('<?php echo $satisf; ?>');">
 	
 	<div class="cf-nav cf-nav-state-min">
 		<a href="" class="cf-nav-toggle">
@@ -316,10 +316,8 @@ else {
 						<p><span></span><?php echo _n('Ticket','Tickets',2)." ". __('by Type','dashboard') ;?></p>
 					</header>
 					<div class="content" >					
-						<div id="cf-rag-1" class="cf-rag">						
-							<div class="cf-bars"></div>
-								<div class="cf-figs "></div>
-									<div class="cf-txts"></div> 
+						<div id="cf-rag-1" class="cf-rag">
+							<?php include ("grafrag_tipo.inc.php"); ?>
 						</div>
 					</div>				
 			</div> 	<!-- //end cf-item -->	
