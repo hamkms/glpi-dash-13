@@ -419,10 +419,10 @@ echo '<div id="name"  style="margin-top: 15px;">
 				<div id="graf_time1" class="col-md-6 col-sm-6 col-sm-6" style="height: 450px; margin-top:30px; margin-bottom:0px; margin-left: 0px;">
 					<?php  include ("./inc/grafpie_time_tech.inc.php"); ?>
 				</div>
-		
-					<div id="graf_source" class="col-md-6 col-sm-6 col-sm-6" style="height: 450px; margin-top:30px; margin-bottom:0px; margin-left: 0px;">						
-						<?php  include ("./inc/grafpie_origem_tech.inc.php"); ?>
-					</div>	
+
+				<div id="graf_source" class="col-md-6 col-sm-6" style="height: 450px; margin-top:30px; margin-bottom:0px; margin-left: 0%;">
+					<?php  include ("./inc/grafpie_origem_tech.inc.php"); ?>
+				</div>
 				
 					<div id="graf_sat" class="col-md-12 col-sm-12" style="height: 450px; margin-top:20px !important; margin-bottom:30px; margin-left: 0px;">
 						<?php include ("./inc/grafcol_sat_tec.inc.php"); ?>
