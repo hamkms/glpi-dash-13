@@ -49,6 +49,11 @@
     }
 
     function palette() {
+        var override = window.dashboardPalette;
+        if (override && Object.prototype.toString.call(override) === '[object Array]' && override.length) {
+            return override;
+        }
+
         var theme = activeTheme();
         if (FIXED_PALETTES[theme]) {
             return FIXED_PALETTES[theme];
