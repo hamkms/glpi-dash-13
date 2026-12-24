@@ -427,14 +427,14 @@ $prob_label = __('Problem');
 
 $types = array();
 
-$array_type[0] = $req;
-$array_type[1] = $inc;
+$array_type[0] = $inc;
+$array_type[1] = $req;
 $array_type[2] = $prob;
 
 $types = implode(",",$array_type);
 
-$array_label[0] = $req_label;
-$array_label[1] = $inc_label;
+$array_label[0] = $inc_label;
+$array_label[1] = $req_label;
 $array_label[2] = $prob_label;
 
 $rag_labels = implode(",",$array_label);
