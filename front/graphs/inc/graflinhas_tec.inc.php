@@ -283,88 +283,129 @@ else {
 
 $back = implode(',',$arr_bk);
 
-echo "
+$openedJson = json_encode(array_values(array_map('intval', $quant_o)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$closedJson = json_encode(array_values(array_map('intval', $quant_c)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$backlogJson = json_encode(array_values(array_map('intval', $arr_bk)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$openedNameJson = json_encode(__('Opened','dashboard') . ' (' . array_sum($quant_o) . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$closedNameJson = json_encode(__('Closed','dashboard') . ' (' . array_sum($quant_c) . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$backlogNameJson = json_encode(__('Backlog','dashboard') . ' (' . end($arr_bk) . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
 <script type='text/javascript'>
-$(function ()
-{
-        $('#graf_linhas').highcharts({
-            chart: {
-                type: 'column'
-            },
-            title: {
-                text: '".__('Tickets','dashboard')."'
-            },
-            legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                //floating: true,
-                borderWidth: 0,
-					 adjustChartSize: true
-            },
-            xAxis: {
-                categories: $label,
-						  labels: {
-                    rotation: -45,
-                    align: 'right'
-                }
 
-            },
-            yAxis: {
-                title: {
-                    text: ''
-                }
-            },
-            tooltip: {
-                shared: true
-            },
-            credits: {
-                enabled: false
-            },
-            plotOptions: {
-                column: {
-                    fillOpacity: 0.5,
-                    borderWidth: 1,
-                	  borderColor: 'white',
-                	  shadow:true,
-                    dataLabels: {
-	                 	enabled: true
-	                 },
-                },
-                spline: {
-		            lineWidth: 4,
-		            states: {
-		                hover: {
-		                    lineWidth: 5
-		                }
-		            },
-		            marker: {
-		                enabled: false
-		            },
-		        },
-            },
-          series: [{
+$(function () {
 
-                name: '".__('Opened','dashboard')." (".array_sum($quant_o).")',
-                data: [$quant_o2] },
+	if (!window.dashboardChart) {
+		return;
+	}
 
-                {
-                name: '".__('Closed','dashboard')." (".array_sum($quant_c).")',
-                data: [$quant_c2] },
-                
-                {
-                name: '".__('Backlog','dashboard')." (".end($arr_bk).")',
-                type: 'spline',
-                dataLabels: { enabled: false },
-                color: '#db5e5e',
-                data: [$back]
-           
-            }]
-        });
-    });
-  </script>
-";
+	var chartTitle = __TITLE__;
+	var openedName = __OPENED_NAME__;
+	var closedName = __CLOSED_NAME__;
+	var backlogName = __BACKLOG_NAME__;
+	var labels = __LABELS__;
+	var openedData = __OPENED_DATA__;
+	var closedData = __CLOSED_DATA__;
+	var backlogData = __BACKLOG_DATA__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf_linhas', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			top: 30,
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		grid: {
+			left: 16,
+			right: 16,
+			top: 64,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: labels,
+			axisLabel: {
+				rotate: 45,
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [
+			{
+				name: openedName,
+				type: 'bar',
+				barMaxWidth: 56,
+				itemStyle: {
+					borderColor: '#fff',
+					borderWidth: 1
+				},
+				data: openedData
+			},
+			{
+				name: closedName,
+				type: 'bar',
+				barMaxWidth: 56,
+				itemStyle: {
+					borderColor: '#fff',
+					borderWidth: 1
+				},
+				data: closedData
+			},
+			{
+				name: backlogName,
+				type: 'line',
+				smooth: true,
+				showSymbol: false,
+				lineStyle: {
+					width: 3,
+					color: '#db5e5e'
+				},
+				itemStyle: {
+					color: '#db5e5e'
+				},
+				data: backlogData
+			}
+		]
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__OPENED_NAME__', $openedNameJson, $script);
+$script = str_replace('__CLOSED_NAME__', $closedNameJson, $script);
+$script = str_replace('__BACKLOG_NAME__', $backlogNameJson, $script);
+$script = str_replace('__LABELS__', $label, $script);
+$script = str_replace('__OPENED_DATA__', $openedJson, $script);
+$script = str_replace('__CLOSED_DATA__', $closedJson, $script);
+$script = str_replace('__BACKLOG_DATA__', $backlogJson, $script);
+
+echo $script;
 
 ?>
