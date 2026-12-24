@@ -94,6 +94,7 @@ $(function () {
 			text: '".__('Ticket Solving Period','dashboard')."'
 		},
 		tooltip: {
+			confine: true,
 			trigger: 'item',
 			formatter: function (p) {
 				return p.seriesName + ': <b>' + p.value + ' - (' + p.percent.toFixed(1) + '%)</b>';

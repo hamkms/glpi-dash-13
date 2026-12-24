@@ -119,6 +119,7 @@
                 fontFamily: cssVar('--tblr-font-sans-serif', 'system-ui, -apple-system, "Segoe UI", sans-serif')
             },
             tooltip: {
+                confine: true,
                 backgroundColor: '#ffffff',
                 borderColor: cssVar('--dashboard-border', '#dce1e7'),
                 textStyle: {

@@ -320,6 +320,7 @@ $(function () {
 			text: chartTitle
 		},
 		tooltip: {
+			confine: true,
 			trigger: 'axis',
 			axisPointer: {
 				type: 'shadow'

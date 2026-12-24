@@ -56,6 +56,7 @@ $(function () {
 			text: '".__('Tickets by Status','dashboard')."'
 		},
 		tooltip: {
+			confine: true,
 			trigger: 'item',
 			formatter: function (p) {
 				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';

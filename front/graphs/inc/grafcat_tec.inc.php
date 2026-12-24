@@ -86,6 +86,27 @@ $(function () {
                 	  showInLegend: false,
                 }
             },
+            tooltip: {
+                positioner: function (labelWidth, labelHeight, point) {
+                    var left = point.plotX + this.chart.plotLeft + 10;
+                    var top = point.plotY + this.chart.plotTop - (labelHeight * 2);
+                    var maxLeft = this.chart.chartWidth - labelWidth - 10;
+                    var maxTop = this.chart.chartHeight - labelHeight - 10;
+                    if (left > maxLeft) {
+                        left = point.plotX + this.chart.plotLeft - labelWidth - 10;
+                    }
+                    if (left < 10) {
+                        left = 10;
+                    }
+                    if (top > maxTop) {
+                        top = maxTop;
+                    }
+                    if (top < 10) {
+                        top = 10;
+                    }
+                    return { x: left, y: top };
+                }
+            },
             series: [{
 					 colorByPoint: true, 
                 name: '".__('Tickets','dashboard')."',
