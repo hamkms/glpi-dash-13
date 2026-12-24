@@ -165,7 +165,7 @@ $_SESSION['back'] = $back;
 	  	 if (basename((string) $style) === 'default.css') {
 	  	 	 echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
 	  	 }
-        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261223.1">';
+        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.1">';
  	 ?>  	
  	
  	<!-- gauge -->
@@ -922,17 +922,6 @@ $info = $DB->result($result_info,0,'value');
           <!-- content row 2 --> 		
 </div> 
  
-<script>
-	function scrollWin()
-	{
-		$('html, body').animate({ scrollTop: 0 }, 'slow');
-	}
-</script> 
-
-	<div id="go-top" class="go-top" onclick="scrollWin()">
-	   <i class="fa fa-chevron-up"></i>&nbsp; Top     							    
-	</div> 
-	 	
 </div> <!-- end content -->   
  <!--</div>-->		
 	<!-- end main-content 	

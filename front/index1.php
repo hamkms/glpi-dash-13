@@ -262,7 +262,7 @@ else {
     if (basename((string) $style) === 'default.css') {
         echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
     }
-    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261217.3">';
+    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.1">';
  	 ?>  	  	 
 </head>
 
