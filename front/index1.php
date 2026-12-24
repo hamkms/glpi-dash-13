@@ -194,33 +194,64 @@ else {
 		}
 
 		var contentObserver;
-		var resizeFrame = function () {
+		var pendingFrame = null;
+
+		// Content height without the viewport floor: when the frame is taller than its
+		// content, scrollHeight and the content boxes are stretched by min-height:100%,
+		// so a collapsed re-measure is needed to recover the real (shorter) content.
+		var contentHeight = function (frameDocument) {
+			var root = frameDocument.documentElement;
+			var body = frameDocument.body;
+			var height = 0;
+			if (root) {
+				height = Math.max(height, root.scrollHeight, root.getBoundingClientRect ? Math.ceil(root.getBoundingClientRect().height) : 0);
+			}
+			if (body) {
+				height = Math.max(height, body.scrollHeight, body.getBoundingClientRect ? Math.ceil(body.getBoundingClientRect().height) : 0);
+			}
+			return height;
+		};
+
+		var measure = function () {
 			try {
 				var frameDocument = iframe.contentDocument;
 				if (!frameDocument || !frameDocument.documentElement) {
 					return;
 				}
 
-				// Reset before measuring so a previous tall page cannot become the next page's minimum height.
+				// Collapse, measure and restore within one task. With min-height:100%
+				// on html/body the frame viewport floors scrollHeight, so a tall frame
+				// would report the stale viewport and creep upward on every re-measure.
+				// Doing all three steps before paint keeps the frame from bouncing and
+				// recovers the true content height, shorter or taller than before.
 				iframe.style.height = '600px';
-				window.requestAnimationFrame(function () {
-					var body = frameDocument.body;
-					var height = Math.max(frameDocument.documentElement.scrollHeight, body ? body.scrollHeight : 0);
-					iframe.style.height = Math.max(Math.ceil(height + 12), 600) + 'px';
-				});
+				var height = contentHeight(frameDocument);
+				iframe.style.height = Math.max(Math.ceil(height + 12), 600) + 'px';
 			} catch (error) {
 				// Ignore cross-origin frames.
 			}
 		};
 
-		iframe.addEventListener('load', resizeFrame);
+		// Coalesce mutation bursts into a single frame so rapid DOM changes cannot
+		// bounce the frame height, which would re-trigger chart resize loops.
+		var scheduleMeasure = function () {
+			if (pendingFrame !== null) {
+				return;
+			}
+			pendingFrame = window.requestAnimationFrame(function () {
+				pendingFrame = null;
+				measure();
+			});
+		};
+
 		iframe.addEventListener('load', function () {
+			scheduleMeasure();
 			var frameDocument = iframe.contentDocument;
 			if (frameDocument && frameDocument.body) {
 				if (contentObserver) {
 					contentObserver.disconnect();
 				}
-				contentObserver = new MutationObserver(resizeFrame);
+				contentObserver = new MutationObserver(scheduleMeasure);
 				contentObserver.observe(frameDocument.body, {
 					childList: true,
 					subtree: true,
@@ -229,7 +260,7 @@ else {
 				});
 			}
 		});
-		resizeFrame();
+		scheduleMeasure();
 	}
 
 	$(window).on('load', function () {
