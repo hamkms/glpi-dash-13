@@ -1,11 +1,12 @@
 <?php
 
-// RAG status bars for "Tickets by Type" (Request / Incident / Problem).
-// ECharts port of the legacy ControlFrag R.A.G chart: one horizontal bar per
-// type, length proportional to the ticket count, colored green / amber / red
-// (the .m-green / .m-amber / .m-red palette from controlfrog.css) so the
-// red-amber-green status semantics stay intact. Data ($types / $rag_labels)
-// is prepared by metrics*.inc.php exactly as initRag() consumed it.
+// RAG status column for "Tickets by Type" (Request / Incident / Problem).
+// ECharts port of the legacy ControlFrag R.A.G chart, rendered as a single
+// 100% stacked column: one bar split into segments proportional to the ticket
+// count, colored green / amber / red (the .m-green / .m-amber / .m-red palette
+// from controlfrog.css) so the red-amber-green status semantics stay intact.
+// Data ($types / $rag_labels) is prepared by metrics*.inc.php exactly as
+// initRag() consumed it.
 
 $ragColors = array('#66ce39', '#e89640', '#f23c25');
 
@@ -13,17 +14,14 @@ $ragValues = array_map('intval', explode(',', (string) $types));
 $ragNames = array_map('trim', explode(',', (string) $rag_labels));
 $ragTotal = array_sum($ragValues);
 
-$ragChart = array();
+$ragSeries = array();
 for ($i = 0; $i < count($ragValues); $i++) {
-	$ragChart[] = array(
+	$ragSeries[] = array(
 		'name' => isset($ragNames[$i]) ? $ragNames[$i] : '',
-		'value' => $ragValues[$i],
-		'percent' => $ragTotal > 0 ? round($ragValues[$i] / $ragTotal * 100, 1) : 0,
-		'itemStyle' => array('color' => $ragColors[$i % count($ragColors)])
+		'value' => $ragValues[$i]
 	);
 }
-$ragNamesJson = json_encode(array_column($ragChart, 'name'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$ragChartJson = json_encode($ragChart, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$ragSeriesJson = json_encode($ragSeries, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 echo "
 <script type='text/javascript'>
@@ -34,6 +32,37 @@ $(function () {
 		return;
 	}
 
+	var ragTotal = 0;
+	var ragRaw = " . $ragSeriesJson . ";
+	for (var r = 0; r < ragRaw.length; r++) {
+		ragTotal += ragRaw[r].value;
+	}
+
+	var ragColors = ['#66ce39', '#e89640', '#f23c25'];
+	var ragSeries = [];
+	for (var i = 0; i < ragRaw.length; i++) {
+		var pct = ragTotal > 0 ? Math.round(ragRaw[i].value / ragTotal * 1000) / 10 : 0;
+		ragSeries.push({
+			name: ragRaw[i].name,
+			type: 'bar',
+			stack: 'total',
+			barWidth: '22%',
+			data: [pct],
+			itemStyle: {
+				color: ragColors[i % ragColors.length]
+			},
+			label: {
+				show: pct > 0,
+				position: 'inside',
+				color: '#ffffff',
+				fontWeight: 'bold',
+				formatter: function (p) {
+					return p.value + '%';
+				}
+			}
+		});
+	}
+
 	window.dashboardChart('cf-rag-1', {
 		title: {
 			text: ''
@@ -41,56 +70,43 @@ $(function () {
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
-				return p.name + ': <b>' + p.value + '</b> (' + p.data.percent + '%)';
+				var raw = ragRaw[p.seriesIndex] ? ragRaw[p.seriesIndex].value : 0;
+				return p.name + ': <b>' + raw + '</b> (' + p.value + '%)';
 			}
 		},
 		grid: {
-			left: 10,
-			right: 45,
-			top: 10,
-			bottom: 10,
+			left: 20,
+			right: 20,
+			top: 20,
+			bottom: 30,
 			containLabel: true
 		},
 		xAxis: {
+			type: 'category',
+			data: [''],
+			axisLabel: { show: false },
+			axisLine: { show: false },
+			axisTick: { show: false }
+		},
+		yAxis: {
 			type: 'value',
-			max: 'dataMax',
+			max: 100,
 			axisLabel: { show: false },
 			splitLine: { show: false },
 			axisLine: { show: false },
 			axisTick: { show: false }
 		},
-		yAxis: {
-			type: 'category',
-			data: " . $ragNamesJson . ",
-			inverse: true,
-			axisLabel: {
-				color: '#A0A0A0',
-				fontSize: 13
-			},
-			axisLine: { show: false },
-			axisTick: { show: false }
-		},
-		series: [{
-			name: '".__('Tickets','dashboard')."',
-			type: 'bar',
-			data: " . $ragChartJson . ",
-			barWidth: '55%',
-			label: {
-				show: true,
-				position: 'right',
-				color: '#A0A0A0',
-				fontSize: 13
-			},
-			emphasis: {
-				itemStyle: {
-					shadowBlur: 10,
-					shadowOffsetX: 0,
-					shadowColor: 'rgba(0, 0, 0, 0.5)'
-				}
-			}
-		}],
+		series: ragSeries,
 		legend: {
-			show: false
+			show: ragRaw.length > 1,
+			selectedMode: false,
+			orient: 'horizontal',
+			bottom: 0,
+			left: 'center',
+			textStyle: {
+				color: '#A0A0A0',
+				fontSize: 12
+			}
 		}
 	}, { height: 200 });
 
