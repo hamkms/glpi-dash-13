@@ -63,7 +63,7 @@ $(function () {
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
-				return p.seriesName + ': <b>' + p.percent.toFixed(1) + '%</b>';
+				return p.name + ': <b>' + p.percent.toFixed(1) + '%</b>';
 			}
 		},
 		legend: {
@@ -78,7 +78,7 @@ $(function () {
 			label: {
 				position: 'outside',
 				formatter: function (p) {
-					return p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
+					return p.name + ': ' + p.value + ' - ( ' + p.percent.toFixed(1) + '% )';
 				}
 			},
 			labelLine: {
