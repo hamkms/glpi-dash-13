@@ -1,4 +1,3 @@
-
 <?php
 global $DB;
 
@@ -23,108 +22,115 @@ ORDER BY conta DESC";
 $query_tec = $DB->doQuery($sql_tec);
 $contador = $DB->numrows($query_tec);
 
-//chart height
-if($contador > 9) {	
-	$height = '800';	
+$chartData = array();
+while ($entity = $DB->fetchAssoc($query_tec)) {
+	$chartData[] = array(
+		'name' => (string) $entity['cname'],
+		'value' => (int) $entity['conta'],
+		'id' => (int) $entity['id']
+	);
+}
+
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$dateIniJson = json_encode($data_ini, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$dateFinJson = json_encode($data_fin, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+if($contador > 9) {
+	$height = 800;
 }
 else {
-	$height = '450';
+	$height = 450;
 }
 
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#graf1').highcharts({
-            chart: {
-                type: 'bar',
-                height: ".$height."
-            },
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: ''
-            },
-            
-		    xAxis: {
-		        type: 'category'
-		    },
-    
-            yAxis: {
-                min: 0,
-                title: {
-                    text: '',
-                    align: 'high'
-                },
-                labels: {
-                    overflow: 'justify'
-                }
-            },
-            tooltip: {
-                valueSuffix: ''
-            },
-            plotOptions: {
-                bar: {
-                    dataLabels: {
-                        enabled: true
-                    },
-                     borderWidth: 1,
-                	borderColor: 'white',
-                	shadow:true,
-                	showInLegend: false
-                },
-               series: {
-			    	  animation: {
-			        duration: 2000,
-			        easing: 'easeOutBounce'
-			    	  },
-				    cursor: 'pointer',
-		          point: {
-		                events: {
-		                    click: function () {
-		                        window.open('../reports/rel_entidade.php?con=1&sel_ent=' + this.options.key + '&date1=$data_ini&date2=$data_fin','_blank');
-		                    		}
-		                		}
-		            		}
-	            
-					}
-            },
-            legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -40,
-                y: 100,
-                floating: true,
-                borderWidth: 0,
-                backgroundColor: '#FFFFFF',
-                shadow: true,
-                enabled: false
-            },
-            credits: {
-                enabled: false
-            },
-            series: [{
-					 colorByPoint: true, 
-            	 dataLabels: {
-            	 	//color: '#000099'
-            	 	},
-                name: '". __('Tickets','dashboard') ."',
-                data: [";
-                                		
-							while ($entity = $DB->fetchAssoc($query_tec)){
-								$ent_name = substr(json_encode($entity['cname'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1);
-								echo "{y:".$entity['conta'].",name:'".$ent_name."',key:".$entity['id']."},";
-							}                			
-                			
-                echo "]
-	         }]
-        });
-    });
+
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var chartData = __CHART_DATA__;
+	var dateIni = __DATE_INI__;
+	var dateFin = __DATE_FIN__;
+
+	var categories = [];
+	var values = [];
+	var ids = [];
+
+	$.each(chartData, function (index, item) {
+		categories.push(item.name);
+		values.push(item.value);
+		ids.push(item.id);
+	});
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	var chart = window.dashboardChart('graf1', {
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 30,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: 'Tickets',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: values
+		}]
+	}, {
+		height: __HEIGHT__
+	});
+
+	if (chart) {
+		chart.on('click', function (params) {
+			if (params.componentType === 'series' && params.dataIndex !== undefined) {
+				var entId = ids[params.dataIndex];
+				window.open('../reports/rel_entidade.php?con=1&sel_ent=' + entId + '&date1=' + dateIni + '&date2=' + dateFin, '_blank');
+			}
+		});
+	}
+});
 
 </script>
-";
+HTML;
 
-		?>
+$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+$script = str_replace('__DATE_INI__', $dateIniJson, $script);
+$script = str_replace('__DATE_FIN__', $dateFinJson, $script);
+$script = str_replace('__HEIGHT__', (string) $height, $script);
+
+echo $script;

@@ -27,6 +27,20 @@ global $DB;
 <script type="text/javascript" src="../js/jquery.min.js"></script> 
 <script src="../js/jquery-ui.min.js"></script>
 <script src="../js/highcharts.js"></script>
+<script src="../js/echarts.min.js"></script>
+<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script type="text/javascript">
+window.dashboardPalette = [
+	'#1f3b73',
+	'#2563eb',
+	'#38bdf8',
+	'#4338ca',
+	'#7dd3fc',
+	'#1e40af',
+	'#06b6d4',
+	'#a5b4fc'
+];
+</script>
 <script src="../js/modules/exporting.js"></script>
 <script src="../js/modules/no-data-to-display.js"></script>
 <script src="../js/bootstrap-datepicker.js"></script>
