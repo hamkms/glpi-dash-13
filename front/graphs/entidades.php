@@ -95,7 +95,7 @@ else {
 <div id="charts" class="fluid chart"> 
 <div id="head" class="fluid">
 	<a href="../index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:25px;"></i><span></span></a>
-	<div id="titulo_graf"> <?php echo __('Tickets','dashboard') .'  '. __('by Entity','dashboard');  ?> 
+	<div id="titulo_graf" style="text-shadow: none !important;"> <?php echo __('Tickets','dashboard') .'  '. __('by Entity','dashboard');  ?> 
 		<div id="datas" class="col-md-12 fluid" > 
 			<form id="form1" name="form1" class="form1" method="post" action="?date1=<?php echo $data_ini ?>&date2=<?php echo $data_fin ?>"> 
 				<table border="0" cellspacing="0" cellpadding="0">
