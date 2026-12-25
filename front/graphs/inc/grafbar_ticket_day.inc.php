@@ -109,6 +109,8 @@ $(function () {
 			},
 			data: values
 		}]
+	}, {
+		height: 450
 	});
 });
 
@@ -121,6 +123,5 @@ $script = str_replace('__TITLE__', $titleJson, $script);
 $script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
 
 echo $script;
-echo '</div>';
 		 
 ?>
