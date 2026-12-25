@@ -15,44 +15,6 @@ $(function () {
 	var data = [" . $quantd2 . "];
 	var lineColor = (typeof metric !== 'undefined') ? metric : '#f2f2f2';
 
-	window.dashboardChart('spark-2-chart', {
-		grid: {
-			left: 4,
-			right: 4,
-			top: 6,
-			bottom: 4
-		},
-		xAxis: {
-			type: 'category',
-			data: labels,
-			show: false
-		},
-		yAxis: {
-			type: 'value',
-			show: false
-		},
-		tooltip: {
-			trigger: 'axis',
-			formatter: function (params) {
-				var p = params[0];
-				return p.name + ': <b>' + p.value + '</b>';
-			}
-		},
-		series: [{
-			type: 'line',
-			data: data,
-			symbol: 'none',
-			lineStyle: {
-				width: 1.5,
-				color: lineColor
-			},
-			areaStyle: {
-				opacity: 0
-			},
-			animationDuration: 600
-		}]
-	}, { height: 90 });
-
 	var large;
 
 	if (data.length < 2) {
@@ -86,6 +48,71 @@ $(function () {
 		$('.large-2').addClass('m-white');
 		$('.change-2').addClass('m-white');
 	}
+
+	var $chart = $('#spark-2-chart');
+	var $spark = $chart.parent();
+	var $line = $spark.parent();
+	var $block = $line.parent();
+	var $content = $block.parent();
+
+	function renderSpark() {
+		var sparkOptions = {
+			grid: {
+				left: 4,
+				right: 4,
+				top: 6,
+				bottom: 4
+			},
+			xAxis: {
+				type: 'category',
+				data: labels,
+				show: false
+			},
+			yAxis: {
+				type: 'value',
+				show: false
+			},
+			tooltip: {
+				trigger: 'axis',
+				formatter: function (params) {
+					var p = params[0];
+					return p.name + ': <b>' + p.value + '</b>';
+				}
+			},
+			series: [{
+				type: 'line',
+				data: data,
+				symbol: 'none',
+				lineStyle: {
+					width: 1.5,
+					color: lineColor
+				},
+				areaStyle: {
+					opacity: 0
+				},
+				animationDuration: 600
+			}]
+		};
+
+		var height = Math.round($content.outerHeight() - 35 - $block.find('.cf-svmc').first().height());
+		if (!(height >= 40)) {
+			height = 40;
+		}
+
+		var width = Math.floor($block.width() - $block.find('.sparkline-value').width() - 20);
+		if (width > 0) {
+			$spark.css('width', width + 'px');
+		}
+
+		var chart = window.dashboardChart('spark-2-chart', sparkOptions, { height: height });
+		if (chart) {
+			chart.resize();
+		}
+	}
+
+	renderSpark();
+
+	$(window).on('resize', renderSpark);
 
 });
 
