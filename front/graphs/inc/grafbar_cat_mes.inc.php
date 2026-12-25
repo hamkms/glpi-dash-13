@@ -1,4 +1,3 @@
-
 <?php
 global $DB;
 
@@ -46,115 +45,97 @@ $query_cat = $DB->doQuery($sql_cat);
 
 $contador = $DB->numrows($query_cat);
 
-//chart height
-if($contador > 9) {	
-	$height = '1300';	
+$chartData = array();
+while ($entity = $DB->fetchAssoc($query_cat)) {
+	$chartData[] = array(
+		'name' => (string) $entity['name'],
+		'value' => (int) $entity['total']
+	);
+}
+
+$chartDataJson = json_encode($chartData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+if($contador > 9) {
+	$height = 1300;
 }
 else {
-	$height = '500';
+	$height = 500;
 }
 
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#graf1').highcharts({
-            chart: {
-                type: 'bar',
-                height: ".$height."
-            },
-            title: {
-                text: ''
-            },
-            subtitle: {
-                text: ''
-            },
-            xAxis: {
-            categories: ";
 
-				$categories = array();
-				while ($entity = $DB->fetchAssoc($query_cat)) {
-				    $categories[] = $entity['name'];
-				}
-				echo json_encode($categories, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-				
-				echo ",
-                title: {
-                    text: null
-                },
-                labels: {
-                	style: {
-                        fontSize: '12px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: '',
-                    align: 'high'
-                },
-                labels: {
-                    overflow: 'justify'
-                }
-            },
-            tooltip: {
-                valueSuffix: ''
-            },
-            plotOptions: {
-                bar: {
-                    dataLabels: {
-                        enabled: true
-                    },
-                     borderWidth: 1,
-                	borderColor: 'white',
-                	shadow:true,
-                	showInLegend: false
-                },
-              series: {
-		       	  animation: {
-		           duration: 2000,
-		           easing: 'easeOutBounce'
-		       	  }
-		   		}
-            },
-            legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -40,
-                y: 100,
-                floating: true,
-                borderWidth: 0,
-                backgroundColor: '#FFFFFF',
-                shadow: true,
-                enabled: false
-            },
-            credits: {
-                enabled: false
-            },
-            series: [{
-		            	 colorByPoint: true, 
-		            	 dataLabels: {
-		            	 	//color: '#000099'
-		            	 	},
-		                name: '". __('Tickets','dashboard') ."',
-		                data: [";
-		
-						//zerar rows para segundo while
-						$DB->dataSeek($query_cat, 0) ;
-						while ($entity = $DB->fetchAssoc($query_cat)) {
-							echo $entity['total'].",";
-						}
-						
-						echo "]
-				            }]
-				        });
-				    });
-				
-				</script>
-				";
+	if (!window.dashboardChart) {
+		return;
+	}
 
-		?>
+	var chartData = __CHART_DATA__;
+
+	var categories = [];
+	var values = [];
+
+	$.each(chartData, function (index, item) {
+		categories.push(item.name);
+		values.push(item.value);
+	});
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf1', {
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 30,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: 'Tickets',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: values
+		}]
+	}, {
+		height: __HEIGHT__
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+$script = str_replace('__HEIGHT__', (string) $height, $script);
+
+echo $script;
