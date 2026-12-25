@@ -362,12 +362,6 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
                                         </span>
                                     </a>
                                     <ul  class="animated fadeInDown">
-                                         <li class=' '>
-                                              <a href="./graphs/geral.php" data-original-title=' Geral' target="_blank">
-                                                <i class="fa fa-angle-right"></i>
-                                                <span class='hidden-minibar'> <?php echo __('Overall','dashboard'); ?></span>
-                                            </a>
-                                        </li>
                                           <li class=' '>
                                               <a href="./graphs/tecnicos.php" data-original-title=' Técnicos' target="_blank">
                                                 <i class="fa fa-angle-right"></i>
