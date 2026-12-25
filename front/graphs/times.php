@@ -28,6 +28,20 @@ global $DB;
 <script type="text/javascript" src="../js/jquery.min.js"></script> 
 <script src="../js/jquery-ui.min.js"></script>
 <script src="../js/highcharts.js"></script>
+<script src="../js/echarts.min.js"></script>
+<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script type="text/javascript">
+window.dashboardPalette = [
+	'#1f3b73',
+	'#2563eb',
+	'#38bdf8',
+	'#4338ca',
+	'#7dd3fc',
+	'#1e40af',
+	'#06b6d4',
+	'#a5b4fc'
+];
+</script>
 <script src="../js/modules/exporting.js"></script>
 <script src="../js/bootstrap-datepicker.js"></script>
 
@@ -82,7 +96,7 @@ else {
 	<div id="charts" class="fluid chart"> 
 		<div id="head" class="fluid">
 			<a href="../index.php"><i class="fa fa-home" style="font-size:14pt;"></i><span></span></a>
-			<div id="titulo_graf"> <?php echo __('Tickets across time','dashboard') ;  ?>  
+			<div id="titulo_graf" style="text-shadow: none !important;"> <?php echo __('Tickets across time','dashboard') ;  ?>  
 
 				<div id="datas" class="col-md-12" > 
 				<form id="form1" name="form1" class="form1" method="post" action="?date1=<?php echo $data_ini ?>&date2=<?php echo $data_fin ?>"> 

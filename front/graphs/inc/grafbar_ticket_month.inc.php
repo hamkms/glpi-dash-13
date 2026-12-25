@@ -2,11 +2,11 @@
 global $DB;
 
 if($data_ini == $data_fin) {
-$datas = "LIKE '".$data_ini."%'";	
+	$datas = "LIKE '".$data_ini."%'";	
 }	
 
 else {
-$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";	
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";	
 }
 
 $query3 = "
@@ -23,7 +23,7 @@ $result3 = $DB->doQuery($query3);
 
 $arr_grf3 = array();
 
-while ($row_result = $DB->fetchAssoc($result3)) { 	
+while ($row_result = $DB->fetchAssoc($result3)) {	
 
 	 $date=date_create($row_result['day_l']);
 
@@ -31,90 +31,96 @@ while ($row_result = $DB->fetchAssoc($result3)) {
     case "0": $dataf = $date->format('M-Y'); break;
     case "1": $dataf = $date->format('Y-M'); break;
     case "2": $dataf = $date->format('M-Y'); break;    
-    } 	
-	
+    }	
+
 		$v_row_result = $dataf;
 		$arr_grf3[$v_row_result] = $row_result['conta'];			
 } 
 	
 $grf3 = array_keys($arr_grf3) ;
 $quant3 = array_values($arr_grf3) ;
-$soma3 = array_sum($arr_grf3);
 
-$grf_3 = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_2 = implode(',',$quant3);
+$labelsJson = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$dataJson = json_encode(array_values(array_map('intval', $quant3)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode(__('Tickets by month','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#grafmonth').highcharts({
-            chart: {
-                type: 'column',
-                height: 450
-            },
-            title: {
-                text: '".__('Tickets by month','dashboard')."'
-            },
-           
-            xAxis: {
-                categories: $grf_3,
-                labels: {                    
-                    align: 'center',
-                    rotation: -55,
-                    y: 33,
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }                                    
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                }
-            },
-         tooltip: {
-                valueSuffix: ' '
-            },
-            plotOptions: {
-                column: {
-                    dataLabels: {
-                      enabled: true,
-                      x:5,
-                      y:0,                                                
-                    },
-                  borderWidth: 2,
-                	borderColor: 'white',
-                	shadow:true,           
-                	showInLegend: false
-                },
-		          series: {
-		       	  animation: {
-		           duration: 2000,
-		           easing: 'easeOutBounce'
-		       	  }
-		   		}
-            },
-            series: [{
-            	 colorByPoint: true, 
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_2],
-                dataLabels: {
-                    enabled: true,                    
-                    ///color: '#000099',
-                    style: {
-                       // fontSize: '13px',
-                       // fontFamily: 'Verdana, sans-serif'
-                    }
-                }    
-            }]
-        });
-    });
 
-		</script>";
-	echo '</div>';
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var labels = __LABELS__;
+	var values = __DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('grafmonth', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 16,
+			top: 64,
+			bottom: 60,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: labels,
+			axisLabel: {
+				rotate: 45,
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: values
+		}]
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__LABELS__', $labelsJson, $script);
+$script = str_replace('__DATA__', $dataJson, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
+echo '</div>';
 		 
 ?>

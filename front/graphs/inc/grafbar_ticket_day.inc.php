@@ -2,11 +2,11 @@
 global $DB;
 
 if($data_ini == $data_fin) {
-$datas = "LIKE '".$data_ini."%'";	
+	$datas = "LIKE '".$data_ini."%'";	
 }	
 
 else {
-$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";	
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";	
 }
 
 $query3 = "
@@ -41,74 +41,86 @@ while ($row_result = $DB->fetchAssoc($result3))
 	
 $grf3 = array_keys($arr_grf3) ;
 $quant3 = array_values($arr_grf3) ;
-$soma3 = array_sum($arr_grf3);
 
-$grf_3 = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_2 = implode(',',$quant3);
+$labelsJson = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$dataJson = json_encode(array_values(array_map('intval', $quant3)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode(__('Tickets by week day','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#grafday').highcharts({
-            chart: {
-                type: 'areaspline',
-                height: 450
-            },
-            title: {
-                text: '".__('Tickets by week day','dashboard')."'
-            },
-           
-             xAxis: {
-                categories: $grf_3,
-                labels: {                    
-                    align: 'center',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }, 
-                    overflow: 'justify'                                    
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                }
-            },
-         tooltip: {
-                valueSuffix: ' '
-            },
-            plotOptions: {
-                column: {
-                    dataLabels: {
-                      enabled: true,
-                      x:5,
-                      y:0,                                                
-                    },
-                  borderWidth: 2,
-                	borderColor: 'white',
-                	shadow:true,           
-                	showInLegend: false,
-                }
-            },
-            series: [{
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_2],
-                dataLabels: {
-                    enabled: true,                    
-                    ///color: '#000099',
-                    style: {
-                       // fontSize: '13px',
-                       // fontFamily: 'Verdana, sans-serif'
-                    }
-                }    
-            }]
-        });
-    });
 
-		</script>";
-	echo '</div>';
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var labels = __LABELS__;
+	var values = __DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('grafday', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'line'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 16,
+			top: 64,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: labels,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			type: 'line',
+			name: seriesName,
+			smooth: true,
+			areaStyle: {},
+			lineStyle: {
+				width: 3
+			},
+			data: values
+		}]
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__LABELS__', $labelsJson, $script);
+$script = str_replace('__DATA__', $dataJson, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
+echo '</div>';
 		 
 ?>
