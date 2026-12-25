@@ -239,6 +239,14 @@ else {
 			return height;
 		};
 
+		var applyHeight = function (height) {
+			var target = Math.max(Math.ceil(height + 12), 600) + 'px';
+			if (target !== iframe.style.height) {
+				lastHeight = target;
+				iframe.style.height = target;
+			}
+		};
+
 		var measure = function () {
 			if (measuring) {
 				return;
@@ -279,11 +287,7 @@ else {
 					if (suppressTimer !== null) {
 						window.clearTimeout(suppressTimer);
 					}
-					var grownTarget = Math.max(Math.ceil(grown + 12), 600) + 'px';
-					if (grownTarget !== iframe.style.height) {
-						lastHeight = grownTarget;
-						iframe.style.height = grownTarget;
-					}
+					applyHeight(grown);
 					suppressTimer = window.setTimeout(function () {
 						suppressTimer = null;
 						suppressMutations = false;
@@ -299,15 +303,7 @@ else {
 				}
 				iframe.style.height = '600px';
 				var height = contentHeight(frameDocument);
-				var target = Math.max(Math.ceil(height + 12), 600) + 'px';
-				// Only write the height when it actually changes: an identical write
-				// still fires a resize event inside the frame (ECharts re-render,
-				// DataTables re-layout) and feeds the mutation observer, which is how
-				// the frame used to creep upward without ever settling.
-				if (isNaN(current) || target !== iframe.style.height) {
-					lastHeight = target;
-					iframe.style.height = target;
-				}
+				applyHeight(height);
 				suppressTimer = window.setTimeout(function () {
 					suppressTimer = null;
 					suppressMutations = false;
