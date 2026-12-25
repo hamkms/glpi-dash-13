@@ -41,7 +41,7 @@ msgid "by Technician"
 msgstr "По специалисту"
 
 msgid "by Requester"
-msgstr "По заказчику"
+msgstr "по заказчику"
 
 msgid "by Date"
 msgstr "По дате"
