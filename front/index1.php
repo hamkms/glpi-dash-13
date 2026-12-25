@@ -205,15 +205,36 @@ else {
 		// Content height without the viewport floor: when the frame is taller than its
 		// content, scrollHeight and the content boxes are stretched by min-height:100%,
 		// so a collapsed re-measure is needed to recover the real (shorter) content.
+		//
+		// Phantom margin guard: themes with a negative top margin on the first section
+		// (#charts in the material theme) collapse that margin through the un-padded
+		// wrapper chain into the body, which stretches the body border-box above the
+		// document origin. The region above the origin is not scrollable content, but
+		// body.getBoundingClientRect().height includes it, so every measure read a
+		// value above the current frame height and the fast path grew the frame by
+		// the phantom plus its slack, forever. Count only the part of the body box
+		// that starts at or below the document element top; the difference between
+		// the two rect tops stays constant while the frame scrolls.
 		var contentHeight = function (frameDocument) {
 			var root = frameDocument.documentElement;
 			var body = frameDocument.body;
 			var height = 0;
+			var rootTop = 0;
 			if (root) {
-				height = Math.max(height, root.scrollHeight, root.getBoundingClientRect ? Math.ceil(root.getBoundingClientRect().height) : 0);
+				height = Math.max(height, root.scrollHeight);
+				if (root.getBoundingClientRect) {
+					var rootRect = root.getBoundingClientRect();
+					rootTop = rootRect.top;
+					height = Math.max(height, Math.ceil(rootRect.height));
+				}
 			}
 			if (body) {
-				height = Math.max(height, body.scrollHeight, body.getBoundingClientRect ? Math.ceil(body.getBoundingClientRect().height) : 0);
+				height = Math.max(height, body.scrollHeight);
+				if (body.getBoundingClientRect) {
+					var bodyRect = body.getBoundingClientRect();
+					var phantom = rootTop - bodyRect.top;
+					height = Math.max(height, Math.ceil(bodyRect.height - (phantom > 0 ? phantom : 0)));
+				}
 			}
 			return height;
 		};
