@@ -49,11 +49,11 @@ $(function () {
 		$('.change-2').addClass('m-white');
 	}
 
-	var $chart = $('#spark-2-chart');
-	var $spark = $chart.parent();
-	var $line = $spark.parent();
-	var $block = $line.parent();
-	var $content = $block.parent();
+	var \$chart = \$('#spark-2-chart');
+	var \$spark = \$chart.parent();
+	var \$line = \$spark.parent();
+	var \$block = \$line.parent();
+	var \$content = \$block.parent();
 
 	function renderSpark() {
 		var sparkOptions = {
@@ -94,14 +94,14 @@ $(function () {
 			}]
 		};
 
-		var height = Math.round($content.outerHeight() - 35 - $block.find('.cf-svmc').first().height());
+		var height = Math.round(\$content.outerHeight() - 35 - \$block.find('.cf-svmc').first().height());
 		if (!(height >= 40)) {
 			height = 40;
 		}
 
-		var width = Math.floor($block.width() - $block.find('.sparkline-value').width() - 20);
+		var width = Math.floor(\$block.width() - \$block.find('.sparkline-value').width() - 20);
 		if (width > 0) {
-			$spark.css('width', width + 'px');
+			\$spark.css('width', width + 'px');
 		}
 
 		var chart = window.dashboardChart('spark-2-chart', sparkOptions, { height: height });
