@@ -27,8 +27,6 @@ ORDER BY `month` ASC
 
 $result = $DB->doQuery($query_sat);
 
-$contador = $DB->numrows($result);
-
 //array with satisfaction average
 $arr_grfsat = array();
 
@@ -42,145 +40,108 @@ while ($row_result = $DB->fetchAssoc($result))
 $grfsat = array_keys($arr_grfsat) ;
 $quantsat = array_values($arr_grfsat);
 
-$grfsat3 = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantsat2 = implode(',',$quantsat);
+$labelsJson = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$dataJson = json_encode(array_map('floatval', $quantsat), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode(__('Satisfaction','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Satisfaction','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-
-if($contador >= 1) {
-
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
+
 $(function () {
 
-        $('#graf_sat').highcharts({
-            chart: {
-            type: 'column'
+	if (!window.dashboardChart) {
+		return;
+	}
 
-            },
-            title: {
-                text: '".__('Satisfaction','dashboard')."'
-            },
-            legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                //floating: true,
-                borderWidth: 0,
-                //backgroundColor: '#FFFFFF',
-                adjustChartSize: true
-            },
-            xAxis: {
-                categories: $grfsat3,
-                labels: {
-                    rotation: -55,
-                    align: 'right',
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }
-                }
+	var monthLabels = __LABELS__;
+	var satisfactionData = __DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
 
-            },
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-            yAxis: {
-	 						//minPadding: 0,
-   	 					//maxPadding: 0,
-    						min: 0,
-    						//max:1,
-   						showLastLabel:false,
-    						//tickInterval:1,
+	window.dashboardChart('graf_sat', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			confine: true,
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			},
+			formatter: function (items) {
+				if (!items || !items.length) {
+					return '';
+				}
+				var text = items[0].axisValueLabel || items[0].name || '';
+				for (var i = 0; i < items.length; i++) {
+					text += '<br/>' + items[i].marker + ' ' + items[i].seriesName + ': ' + items[i].value + ' %';
+				}
+				return text;
+			}
+		},
+		legend: {
+			bottom: 0,
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		grid: {
+			left: 16,
+			right: 24,
+			top: 64,
+			bottom: 56,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: monthLabels,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			max: 100,
+			axisLabel: {
+				formatter: '{value} %',
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			name: seriesName,
+			type: 'bar',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				position: 'top',
+				formatter: '{c} %',
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: satisfactionData
+		}]
+	});
+});
 
-                title: {
-                    text: '',
-                    style: {
-                       // color: '#4572A7'
-                    }
-                },
-                labels: {
-                    format: '{value} %',
-                    style: {
-                        //color: '#4572A7'
-                    }
-                },
-                opposite: false
-              },
+</script>
+HTML;
 
-				plotOptions: {
-                column: {
-                    pointPadding: 0.2,
-  		              borderWidth: 2,
-      	           borderColor: 'white',
-         	        shadow:true,
-                	  showInLegend: false
-                },
-                areaspline: {
-                    fillOpacity: 0.5
-                }
-                },
+$script = str_replace('__LABELS__', $labelsJson, $script);
+$script = str_replace('__DATA__', $dataJson, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
 
-            tooltip: {
-                shared: true,
-                positioner: function (labelWidth, labelHeight, point) {
-                    var left = point.plotX + this.chart.plotLeft + 10;
-                    var top = point.plotY + this.chart.plotTop - (labelHeight * 2);
-                    var maxLeft = this.chart.chartWidth - labelWidth - 10;
-                    var maxTop = this.chart.chartHeight - labelHeight - 10;
-                    if (left > maxLeft) {
-                        left = point.plotX + this.chart.plotLeft - labelWidth - 10;
-                    }
-                    if (left < 10) {
-                        left = 10;
-                    }
-                    if (top > maxTop) {
-                        top = maxTop;
-                    }
-                    if (top < 10) {
-                        top = 10;
-                    }
-                    return { x: left, y: top };
-                }
-            },
-            credits: {
-                enabled: false
-            },
+echo $script;
 
-          series: [
-
-					{ // satisfacao
-                name: '".__('Satisfaction','dashboard')."',
-                //color: '#C4D9F1',
-                type: 'column',
-               // yAxis: 1,
-
-          		data: [".$quantsat2."],
-
-                tooltip: {
-                    valueSuffix: ' %'
-                },
-                    dataLabels: {
-                    enabled: true,
-                    //color: '#000099',
-                    align: 'center',
-                    x: 0,
-                    y: 0,
-                    format: '{y} %',
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    },
-                    formatter: function () {
-                    return Highcharts.numberFormat(this.y, 0, '','');
-                }
-                }
-
-                }]
-
-        });
-    });
-  </script>
-";
-
-}
-		?>
+?>
