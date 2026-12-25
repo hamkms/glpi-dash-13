@@ -96,7 +96,7 @@ $(function () {
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
-				return p.seriesName + ': <b>' + p.value + ' - (' + p.percent.toFixed(1) + '%)</b>';
+				return p.name + ': <b>' + p.value + ' - (' + p.percent.toFixed(1) + '%)</b>';
 			}
 		},
 		series: [{
