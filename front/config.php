@@ -201,7 +201,17 @@ function chart(theme) {
 							}
 							else {
 
-								$ent = implode(',', $ents_sel);
+								// C4: store only entities the user can actually access
+								$user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL));
+								$valid_sel = array_values(array_intersect($ents_sel, $user_entities));
+
+								if (!empty($ents_sel) && empty($valid_sel)) {
+									http_response_code(400);
+									echo htmlescape(__('No accessible entities found for tickets.'));
+									exit;
+								}
+
+								$ent = implode(',', $valid_sel);
 
 								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
 										  VALUES ('entity', '".$DB->escape($ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($ent)."' ";
