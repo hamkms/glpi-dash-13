@@ -308,37 +308,55 @@ else {
 		// the phantom plus its slack, forever. Count only the part of the body box
 		// that starts at or below the document element top; the difference between
 		// the two rect tops stays constant while the frame scrolls.
+		// Real content height: the deepest bottom of any element inside the frame.
+		// root/body scrollHeight and border-box height are floored by min-height:100%
+		// on html/body and therefore equal the frame's own viewport height: once the
+		// frame grew past the real content, every measure read the frame height back
+		// as "content" and applied it, which grew the frame again — a self-feeding
+		// loop that ran to Infinity (Chrome clamps the reads at INT_MAX). The deepest
+		// element bottom is independent of the frame viewport, so it stays stable.
 		var contentHeight = function (frameDocument) {
 			var root = frameDocument.documentElement;
 			var body = frameDocument.body;
-			var height = 0;
+			var deepest = 0;
+			var label = '';
 			var rootTop = 0;
 			var rootSH = 0;
 			var rootRectH = 0;
 			var bodySH = 0;
 			var bodyRectH = 0;
 			var phantom = 0;
+			var contentTop = 0;
+			if (root && root.getBoundingClientRect) {
+				rootTop = root.getBoundingClientRect().top;
+				contentTop = rootTop;
+			}
+			if (body && body.querySelectorAll) {
+				var els = body.querySelectorAll('*');
+				for (var i = 0; i < els.length; i++) {
+					var r = els[i].getBoundingClientRect();
+					if (r.bottom > deepest) {
+						deepest = r.bottom;
+						label = els[i].id ? '#' + els[i].id : els[i].tagName + '.' + String(els[i].className).slice(0, 20);
+					}
+				}
+			}
 			if (root) {
 				rootSH = root.scrollHeight;
-				height = Math.max(height, rootSH);
 				if (root.getBoundingClientRect) {
-					var rootRect = root.getBoundingClientRect();
-					rootTop = rootRect.top;
-					rootRectH = Math.ceil(rootRect.height);
-					height = Math.max(height, rootRectH);
+					rootRectH = Math.ceil(root.getBoundingClientRect().height);
 				}
 			}
 			if (body) {
 				bodySH = body.scrollHeight;
-				height = Math.max(height, bodySH);
 				if (body.getBoundingClientRect) {
 					var bodyRect = body.getBoundingClientRect();
 					phantom = rootTop - bodyRect.top;
 					bodyRectH = Math.ceil(bodyRect.height - (phantom > 0 ? phantom : 0));
-					height = Math.max(height, bodyRectH);
 				}
 			}
-			diag.components = 'rootSH=' + rootSH + ' rootRect=' + rootRectH + ' bodySH=' + bodySH + ' bodyRect=' + bodyRectH + ' phantom=' + phantom + ' max=' + height;
+			var height = Math.max(Math.ceil(deepest - contentTop), 0);
+			diag.components = 'content=' + height + ' deepest=' + label + ' rootSH=' + rootSH + ' rootRect=' + rootRectH + ' bodySH=' + bodySH + ' bodyRect=' + bodyRectH + ' phantom=' + phantom;
 			return height;
 		};
 
