@@ -244,7 +244,48 @@ else {
 				var canvases = d.querySelectorAll('canvas').length;
 				var hcharts = d.querySelectorAll('.highcharts-container').length;
 				var scripts = d.querySelectorAll('script').length;
-				return 'maxBottom=' + Math.round(maxBottom) + ' ' + label + ' els=' + n + ' frames=' + frames + ' canvases=' + canvases + ' hc=' + hcharts + ' scripts=' + scripts;
+				var parts = [];
+				parts.push('maxBottom=' + Math.round(maxBottom) + ' ' + label);
+				parts.push('els=' + n + ' frames=' + frames + ' canvases=' + canvases + ' hc=' + hcharts + ' scripts=' + scripts);
+				parts.push('odom=' + diagOdomState(d));
+				parts.push('deep=' + diagDeepBottom(d));
+				return parts.join(' | ');
+			} catch (e) {
+				return '';
+			}
+		};
+		var diagOdomState = function (d) {
+			try {
+				var ids = ['odometer1', 'odometer2', 'odometer3', 'odometer4'];
+				var parts = [];
+				for (var i = 0; i < ids.length; i++) {
+					var el = d.getElementById(ids[i]);
+					if (!el) {
+						parts.push(ids[i] + '=MISSING');
+						continue;
+					}
+					var r = el.getBoundingClientRect();
+					parts.push(ids[i] + '=' + Math.round(r.height) + 'h/' + Math.round(r.bottom) + 'b/' + el.className.replace(/\s+/g, '.').slice(0, 24));
+				}
+				return parts.join(' ');
+			} catch (e) {
+				return '';
+			}
+		};
+		var diagDeepBottom = function (d) {
+			try {
+				var ids = ['content', 'container-fluid', 'pad-wrapper', 'charts', 'head', 'entidade2', 'graf_linhas', 'graf2', 'graf_tipo', 'graf4', 'graf_time', 'graf_time1', 'graf_source', 'graf_sat'];
+				var parts = [];
+				for (var i = 0; i < ids.length; i++) {
+					var el = d.getElementById(ids[i]);
+					if (!el) {
+						parts.push(ids[i] + '=-');
+						continue;
+					}
+					var r = el.getBoundingClientRect();
+					parts.push(ids[i] + '=' + Math.round(r.height) + 'h@' + Math.round(r.bottom));
+				}
+				return parts.join(' ');
 			} catch (e) {
 				return '';
 			}
@@ -351,6 +392,7 @@ else {
 				// differs from the current one, and suppress the mutation batches the
 				// change itself generates.
 				var current = parseInt(iframe.style.height, 10);
+				diagDiffOdom('pre-measure cur=' + current);
 
 				// Fast path: min-height:100% on html/body floors the measurement at
 				// the frame viewport, so a height above the current frame height can
@@ -383,6 +425,7 @@ else {
 				}
 				iframe.style.height = '600px';
 				var height = contentHeight(frameDocument);
+				diagDiffOdom('post-collapse');
 				diagPush('slow cur=' + current + ' grown=' + height + ' | ' + diag.components);
 				applyHeight(height);
 				suppressTimer = window.setTimeout(function () {
@@ -440,6 +483,7 @@ else {
 		};
 
 		var diagMutLog = [];
+		var diagOdomSnap = null;
 		var diagDescribe = function (el) {
 			if (!el || !el.tagName) {
 				return '?';
@@ -447,6 +491,44 @@ else {
 			var id = el.id ? '#' + el.id : '';
 			var cls = String(el.className || '').slice(0, 30);
 			return el.tagName + id + '.' + cls;
+		};
+		var diagSnapshotOdom = function () {
+			try {
+				var d = iframe.contentDocument;
+				if (!d) {
+					return null;
+				}
+				var snap = {};
+				var ids = ['odometer1', 'odometer2', 'odometer3', 'odometer4'];
+				for (var i = 0; i < ids.length; i++) {
+					var el = d.getElementById(ids[i]);
+					if (el) {
+						var r = el.getBoundingClientRect();
+						snap[ids[i]] = Math.round(r.height) + '/' + Math.round(r.width) + '/' + el.textContent.replace(/\s+/g, '').slice(0, 12) + '/' + String(el.className).replace(/\s+/g, '.');
+					} else {
+						snap[ids[i]] = 'MISSING';
+					}
+				}
+				return snap;
+			} catch (e) {
+				return null;
+			}
+		};
+		var diagDiffOdom = function (tag) {
+			var now = diagSnapshotOdom();
+			if (!now) {
+				return;
+			}
+			var parts = [];
+			for (var k in now) {
+				if (Object.prototype.hasOwnProperty.call(now, k) && diagOdomSnap && diagOdomSnap[k] !== now[k]) {
+					parts.push(k + ': ' + diagOdomSnap[k] + ' -> ' + now[k]);
+				}
+			}
+			if (parts.length && diagMutLog.length < 60) {
+				diagMutLog.push('odom@' + tag + ': ' + parts.join('; '));
+			}
+			diagOdomSnap = now;
 		};
 		var handleMutations = function (mutations) {
 			if (suppressMutations) {
