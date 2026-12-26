@@ -212,12 +212,15 @@ else {
 			var lines = [];
 			lines.push('measures=' + diag.n);
 			lines.push(diag.components || '');
+			for (var mi = 0; mi < diagMutLog.length; mi++) {
+				lines.push('mut: ' + diagMutLog[mi]);
+			}
 			for (var li = 0; li < diag.last.length; li++) {
 				lines.push(diag.last[li]);
 			}
 			diagPanel.textContent = lines.join('\n');
 			try {
-				window.name = 'DIAG ' + JSON.stringify({ n: diag.n, last: diag.last.slice(-6), log: diag.log.slice(-12) });
+				window.name = 'DIAG ' + JSON.stringify({ n: diag.n, comps: diag.components, muts: diagMutLog, last: diag.last.slice(-6), log: diag.log.slice(-12) });
 			} catch (e) {}
 		};
 		var diagTopEl = function () {
@@ -236,7 +239,12 @@ else {
 						label = els[i].id ? '#' + els[i].id : els[i].tagName + '.' + String(els[i].className).slice(0, 20);
 					}
 				}
-				return 'maxBottom=' + Math.round(maxBottom) + ' ' + label;
+				var n = els.length;
+				var frames = d.querySelectorAll('iframe').length;
+				var canvases = d.querySelectorAll('canvas').length;
+				var hcharts = d.querySelectorAll('.highcharts-container').length;
+				var scripts = d.querySelectorAll('script').length;
+				return 'maxBottom=' + Math.round(maxBottom) + ' ' + label + ' els=' + n + ' frames=' + frames + ' canvases=' + canvases + ' hc=' + hcharts + ' scripts=' + scripts;
 			} catch (e) {
 				return '';
 			}
@@ -431,12 +439,31 @@ else {
 			return !!(target.closest('[data-dashboard-chart], .highcharts-container'));
 		};
 
+		var diagMutLog = [];
+		var diagDescribe = function (el) {
+			if (!el || !el.tagName) {
+				return '?';
+			}
+			var id = el.id ? '#' + el.id : '';
+			var cls = String(el.className || '').slice(0, 30);
+			return el.tagName + id + '.' + cls;
+		};
 		var handleMutations = function (mutations) {
 			if (suppressMutations) {
 				return;
 			}
 			for (var i = 0; i < mutations.length; i++) {
-				if (!isChartMutation(mutations[i].target)) {
+				var m = mutations[i];
+				if (!isChartMutation(m.target)) {
+					if (diagMutLog.length < 60) {
+						diagMutLog.push(
+							m.type + ' ' + diagDescribe(m.target) +
+							(m.attributeName ? ' [' + m.attributeName + ']' : '') +
+							(m.addedNodes && m.addedNodes.length ? ' +' + m.addedNodes.length : '') +
+							(m.removedNodes && m.removedNodes.length ? ' -' + m.removedNodes.length : '')
+						);
+					}
+					diagRender();
 					scheduleMeasure();
 					scheduleSettle();
 					return;
