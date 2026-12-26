@@ -197,109 +197,58 @@ else {
 		var observedBody = null;
 		var pendingFrame = null;
 		var settleTimer = null;
-		var measuring = false;
-		var suppressMutations = false;
-		var suppressTimer = null;
-		var lastHeight = '';
 
-		// Content height without the viewport floor: when the frame is taller than its
-		// content, scrollHeight and the content boxes are stretched by min-height:100%,
-		// so a collapsed re-measure is needed to recover the real (shorter) content.
-		//
-		// Phantom margin guard: themes with a negative top margin on the first section
-		// (#charts in the material theme) collapse that margin through the un-padded
-		// wrapper chain into the body, which stretches the body border-box above the
-		// document origin. The region above the origin is not scrollable content, but
-		// body.getBoundingClientRect().height includes it, so every measure read a
-		// value above the current frame height and the fast path grew the frame by
-		// the phantom plus its slack, forever. Count only the part of the body box
-		// that starts at or below the document element top; the difference between
-		// the two rect tops stays constant while the frame scrolls.
-		// Real content height: the deepest bottom of any element inside the frame.
-		// root/body scrollHeight and border-box height are floored by min-height:100%
-		// on html/body and therefore equal the frame's own viewport height: once the
-		// frame grew past the real content, every measure read the frame height back
-		// as "content" and applied it, which grew the frame again — a self-feeding
-		// loop that ran to Infinity (Chrome clamps the reads at INT_MAX). The deepest
-		// element bottom is independent of the frame viewport, so it stays stable.
+		// Real content height: the deepest bottom among elements that are NOT
+		// stretched to the frame viewport. root/body scrollHeight and border-box
+		// height are floored by min-height:100% on html/body and equal the frame's
+		// own viewport height, and so do any element that fills the frame (e.g.
+		// #content with min-height:100%): reading them back made the frame treat
+		// its own height as content and grow forever. Measure only elements whose
+		// height is clearly below the frame viewport — those are real content, and
+		// their bottom is independent of the frame height.
 		var contentHeight = function (frameDocument) {
 			var body = frameDocument.body;
+			var viewport = iframe.clientHeight || 0;
 			var deepest = 0;
-			var contentTop = 0;
-			var root = frameDocument.documentElement;
-			if (root && root.getBoundingClientRect) {
-				contentTop = root.getBoundingClientRect().top;
-			}
 			if (body && body.querySelectorAll) {
 				var els = body.querySelectorAll('*');
 				for (var i = 0; i < els.length; i++) {
 					var r = els[i].getBoundingClientRect();
+					if (r.height >= viewport - 2) {
+						continue;
+					}
 					if (r.bottom > deepest) {
 						deepest = r.bottom;
 					}
 				}
 			}
-			return Math.max(Math.ceil(deepest - contentTop), 0);
+			return Math.ceil(deepest);
 		};
 
 		var applyHeight = function (height) {
 			var target = Math.max(Math.ceil(height + 12), 600) + 'px';
 			if (target !== iframe.style.height) {
-				lastHeight = target;
 				iframe.style.height = target;
 			}
 		};
 
 		var measure = function () {
-			if (measuring) {
-				return;
-			}
 			try {
 				var frameDocument = iframe.contentDocument;
 				if (!frameDocument || !frameDocument.documentElement) {
 					return;
 				}
 
-				// Real content height (deepest element bottom) is independent of the
-				// frame viewport, so the collapse re-measure is no longer needed to
-				// escape the min-height:100% floor: the fast path applies the deepest
-				// bottom directly and the frame can never read its own height back as
-				// content. Collapse only remains as the fallback for documents whose
-				// body has no measurable children.
-				var current = parseInt(iframe.style.height, 10);
-
+				// Content height is the deepest bottom of real (non viewport-filled)
+				// elements, so it never depends on the frame's own height: applying it
+				// cannot feed back into the next measure. No collapse re-measure is
+				// needed, and the frame height is only ever written once per change.
 				var grown = contentHeight(frameDocument);
-				if (!isNaN(current) && grown > current + 24) {
-					measuring = true;
-					suppressMutations = true;
-					if (suppressTimer !== null) {
-						window.clearTimeout(suppressTimer);
-					}
+				if (grown > 0) {
 					applyHeight(grown);
-					suppressTimer = window.setTimeout(function () {
-						suppressTimer = null;
-						suppressMutations = false;
-					}, 400);
-					measuring = false;
-					return;
 				}
-
-				measuring = true;
-				suppressMutations = true;
-				if (suppressTimer !== null) {
-					window.clearTimeout(suppressTimer);
-				}
-				iframe.style.height = '600px';
-				var height = contentHeight(frameDocument);
-				applyHeight(height);
-				suppressTimer = window.setTimeout(function () {
-					suppressTimer = null;
-					suppressMutations = false;
-				}, 400);
 			} catch (error) {
 				// Ignore cross-origin frames.
-			} finally {
-				measuring = false;
 			}
 		};
 
@@ -336,9 +285,7 @@ else {
 
 		// Chart internals (ECharts/Highcharts tooltips, canvases) rewrite style
 		// attributes continuously while the user hovers a chart. Those mutations
-		// carry no layout change and must not re-measure the frame: every measure
-		// collapses and restores the frame height, which clamps the page scroll and
-		// makes the whole page jump while hovering.
+		// carry no layout change and must not re-measure the frame.
 		var isChartMutation = function (target) {
 			if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') {
 				return false;
@@ -347,9 +294,6 @@ else {
 		};
 
 		var handleMutations = function (mutations) {
-			if (suppressMutations) {
-				return;
-			}
 			for (var i = 0; i < mutations.length; i++) {
 				if (!isChartMutation(mutations[i].target)) {
 					scheduleMeasure();
@@ -404,29 +348,14 @@ else {
 		// replaced right after the observer attached, so mutation batches from the new
 		// document would never arrive and the injected section would leave the frame
 		// clipped. The periodic check re-attaches when the body changed and re-measures
-		// only when the height actually drifted (24px tolerance), so a stable page
-		// stays completely idle and a resize feedback loop cannot creep the frame.
+		// so the frame always matches the real content height. measure() only ever
+		// writes a height derived from real content, so this cannot creep.
 		window.setInterval(function () {
 			if (attachObserver()) {
 				measure();
 				return;
 			}
-			try {
-				var frameDocument = iframe.contentDocument;
-				if (!frameDocument || !frameDocument.documentElement) {
-					return;
-				}
-				var current = parseInt(iframe.style.height, 10);
-				if (isNaN(current)) {
-					measure();
-					return;
-				}
-				if (contentHeight(frameDocument) > current + 24) {
-					measure();
-				}
-			} catch (error) {
-				// Ignore cross-origin frames.
-			}
+			measure();
 		}, 1000);
 	}
 
