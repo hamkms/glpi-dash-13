@@ -27,7 +27,7 @@ while ($row_result = $DB->fetchAssoc($result3)) {
 
 	 $date=date_create($row_result['day_l']);
 
-	 switch ($_SESSION['glpidate_format']) {
+	 switch ($_SESSION['glpidate_format'] ?? 0) {
     case "0": $dataf = $date->format('M-Y'); break;
     case "1": $dataf = $date->format('Y-M'); break;
     case "2": $dataf = $date->format('M-Y'); break;    

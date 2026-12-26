@@ -800,7 +800,7 @@ $info = $DB->result($result_info,0,'value');
 								<th style="text-align: center;"><?php echo __('Message'); ?></th>                 
 								<?php
 								
-									 switch ($_SESSION['glpidate_format']) {
+									 switch ($_SESSION['glpidate_format'] ?? 0) {
 								    case "0": $dataf = 'Y-m-d'; break;
 								    case "1": $dataf = 'd-m-Y'; break;
 								    case "2": $dataf = 'm-d-Y'; break;    
