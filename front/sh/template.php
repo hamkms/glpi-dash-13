@@ -228,7 +228,7 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
                                 <div class="user-menu">                                   
                                     <div class="user-info" style="margin-left: 30px;">
                                         <div class="welcome"><?php echo __('Welcome','dashboard'); ?> , </div>
-                                        <div class="username"><a href="<?php echo $CFG_GLPI['root_doc']; ?>/front/user.form.php?id=<?php echo $_SESSION['glpiID']; ?>" target="_blank"><?php echo $_SESSION["glpifirstname"]; ?></a></div>
+                                        <div class="username"><a href="<?php echo $CFG_GLPI['root_doc']; ?>/front/user.form.php?id=<?php echo $_SESSION['glpiID']; ?>" target="_blank"><?php echo htmlescape($_SESSION["glpifirstname"]); ?></a></div>
                                     </div>                                  
                                 </div>
                                 <!-- /.User   -->
