@@ -1117,7 +1117,7 @@ echo "
 <script src="js/odometer.js"></script>
 
        <script>
-           $('document').ready(function(){
+           $(document).ready(function(){
                $("[name='my-checkbox']").bootstrapSwitch();
            });
        </script>
