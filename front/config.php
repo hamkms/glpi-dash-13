@@ -201,19 +201,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     
-    // update check (form3)
-    if (isset($_POST['up'])) {
-        $update = (string) $_POST['up'];
-        if (!in_array($update, ['0', '1'], true)) {
-            http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
-            exit;
-        }
-        $save_config('update', $update);
-        header('Location: config.php');
-        exit;
-    }
-    
     // server info (form5)
     if (isset($_POST['info'])) {
         $info = (string) $_POST['info'];
@@ -564,35 +551,6 @@ function chart(theme) {
 			echo "</tr>\n";				
 
 		
-		//get update option
-		$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update' AND users_id = ".$_SESSION['glpiID']."";
-		$result_up = $DB->doQuery($query_up);
-		
-		$up_option = $DB->result($result_up,0,'value');	
-					
-		echo "<tr>\n";
-		echo "<td>\n";									
-				echo '<form id="form3" name="form3" class="form3" method="post" action="config.php">';   						
-				echo "-- ".__('Check for new updates').":&nbsp; 
-						<select id='up' name='up' style='width: 130px;' onChange='reload(\"form3\")'> ";
-							if($up_option == 1) {							
-								echo "					
-									<option value='0'>".__('No')."</option>
-									<option value='1' selected>".__('Yes')."</option>
-								</select>\n";						   			
-								}
-							else 	{							
-								echo "					
-									<option value='0' selected>".__('No')."</option>
-									<option value='1'>".__('Yes')."</option>
-								</select>\n";						   			
-								}
-				Html::closeForm();	
-			
-			echo "</td>\n";
-			echo "</tr>\n";				
-
-					
 			// server info
 			$query_info = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'info' AND users_id = ".$_SESSION['glpiID']." ";																
 			$result_info = $DB->doQuery($query_info);			

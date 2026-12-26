@@ -134,26 +134,6 @@ else {
 	$redir = '<meta http-equiv="refresh" content="0; url=graphs/graf_tech.php?con=1" />'; 
 }
 		
-//version check	              								              								
-	$query_up = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'update' AND users_id = $userID";
-	$result_up = $DB->doQuery($query_up);
-
-	$up_option = $DB->result($result_up,0,'value');	
-	              
-	if($up_option == 1) {  
-	
-		$plugin_info = plugin_version_dashboard();
-					$urlv = "https://api.github.com/repos/hamkms/glpi-dash-13/releases/tags/".$plugin_info['version'];
-		$headers = get_headers($urlv, 1);
-
-		if(is_array($headers) && isset($headers[0]) && $headers[0] != '') {
-			//if ($headers[0] == 'HTTP/1.1 200 OK') { }
-					if (strpos($headers[0], '200') === false) {
-						$newversion = "<a href='https://github.com/hamkms/glpi-dash-13/releases' target='_blank' rel='noopener noreferrer' style='margin-right: 12px; color:#fff;' class='blink_me'><i class='fa fa-refresh'></i><span>&nbsp;&nbsp;".  __('New version','dashboard'). " ". __( 'avaliable','dashboard'). " </span></a>";
-			}
-		}     
-	}	
-	      
 ?>
 
 <!DOCTYPE html>
@@ -424,7 +404,6 @@ else {
 			<ul class="nav navbar-nav pull-right hidden-xs dashboard-header-meta">
 					<li id="header-user" style="color:#FFF; font-size:10pt; margin-top:8px; margin-right:15px;">										
 						<span class="username">		
-							<?php if(isset($newversion)) echo $newversion; ?>					
 							<script type="text/javascript">
 								var d_names = <?php echo '"'.$dia.'"' ; ?>;
 								var m_names = <?php echo '"'.$mes.'"' ; ?>;									
