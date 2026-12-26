@@ -14,6 +14,7 @@ if(isset($_REQUEST['ent'])) {
 		include "metrics_ent.inc.php";
 	} else {
 		header("Location: select_ent.php"); 
+		exit;
 	}	
 }	
 		

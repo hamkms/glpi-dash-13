@@ -51,9 +51,9 @@ for($i=0; $i < 10; $i++) {
 	}
 	else {
 		$till[$i] = 0;
-	}	
+	}
 	
-	$arr_days[] += $till[$i];
+	$arr_days[] = $till[$i];
 
 }
 

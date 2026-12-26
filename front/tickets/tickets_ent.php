@@ -88,6 +88,7 @@ Session::checkRight("profile", READ);
 
 		if(!in_array($ent, $entities)){
 			header("Location: select_ent.php");
+			exit;
 		} else {
 
 			// contar chamados abertos

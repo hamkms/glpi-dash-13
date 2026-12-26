@@ -293,9 +293,9 @@ for($i=0; $i < 7; $i++) {
 	}
 	else {
 		$till[$i] = 0;
-	}	
+	}
 	
-	$arr_days[] += $till[$i];
+	$arr_days[] = $till[$i];
 }
 
 $res_days = 0;
@@ -511,7 +511,7 @@ $rag_labels = implode(",",$array_label);
 	
 	function percent($data,$datay) {
 		
-		if($datay != 0 || $datay != '') {
+		if($datay != 0 && $datay != '') {
 	
 			$diff = $data/$datay;		
 			
