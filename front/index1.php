@@ -193,6 +193,66 @@ else {
 			return;
 		}
 
+		// DIAG-261226: temporary instrumentation for the infinite height growth
+		// report. Remove once the cause is confirmed.
+		var diag = {
+			n: 0,
+			last: [],
+			log: []
+		};
+		window.__dashDiag = diag;
+		var diagPanel = null;
+		var diagRender = function () {
+			if (!diagPanel) {
+				diagPanel = document.createElement('div');
+				diagPanel.id = 'dash-diag-panel';
+				diagPanel.setAttribute('style', 'position:fixed;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,0.8);color:#0f0;font:11px/1.4 monospace;padding:6px 10px;border-radius:4px;white-space:pre;pointer-events:none;');
+				document.body.appendChild(diagPanel);
+			}
+			var lines = [];
+			lines.push('measures=' + diag.n);
+			lines.push(diag.components || '');
+			for (var li = 0; li < diag.last.length; li++) {
+				lines.push(diag.last[li]);
+			}
+			diagPanel.textContent = lines.join('\n');
+			try {
+				window.name = 'DIAG ' + JSON.stringify({ n: diag.n, last: diag.last.slice(-6), log: diag.log.slice(-12) });
+			} catch (e) {}
+		};
+		var diagTopEl = function () {
+			try {
+				var d = iframe.contentDocument;
+				if (!d || !d.body) {
+					return '';
+				}
+				var maxBottom = 0;
+				var label = '';
+				var els = d.querySelectorAll('body *');
+				for (var i = 0; i < els.length; i++) {
+					var r = els[i].getBoundingClientRect();
+					if (r.bottom > maxBottom) {
+						maxBottom = r.bottom;
+						label = els[i].id ? '#' + els[i].id : els[i].tagName + '.' + String(els[i].className).slice(0, 20);
+					}
+				}
+				return 'maxBottom=' + Math.round(maxBottom) + ' ' + label;
+			} catch (e) {
+				return '';
+			}
+		};
+		var diagPush = function (entry) {
+			diag.last.push(entry + ' | ' + diagTopEl());
+			if (diag.last.length > 8) {
+				diag.last.shift();
+			}
+			diag.log.push(entry);
+			if (diag.log.length > 40) {
+				diag.log.shift();
+			}
+			diagRender();
+		};
+
 		var contentObserver = null;
 		var observedBody = null;
 		var pendingFrame = null;
@@ -220,22 +280,32 @@ else {
 			var body = frameDocument.body;
 			var height = 0;
 			var rootTop = 0;
+			var rootSH = 0;
+			var rootRectH = 0;
+			var bodySH = 0;
+			var bodyRectH = 0;
+			var phantom = 0;
 			if (root) {
-				height = Math.max(height, root.scrollHeight);
+				rootSH = root.scrollHeight;
+				height = Math.max(height, rootSH);
 				if (root.getBoundingClientRect) {
 					var rootRect = root.getBoundingClientRect();
 					rootTop = rootRect.top;
-					height = Math.max(height, Math.ceil(rootRect.height));
+					rootRectH = Math.ceil(rootRect.height);
+					height = Math.max(height, rootRectH);
 				}
 			}
 			if (body) {
-				height = Math.max(height, body.scrollHeight);
+				bodySH = body.scrollHeight;
+				height = Math.max(height, bodySH);
 				if (body.getBoundingClientRect) {
 					var bodyRect = body.getBoundingClientRect();
-					var phantom = rootTop - bodyRect.top;
-					height = Math.max(height, Math.ceil(bodyRect.height - (phantom > 0 ? phantom : 0)));
+					phantom = rootTop - bodyRect.top;
+					bodyRectH = Math.ceil(bodyRect.height - (phantom > 0 ? phantom : 0));
+					height = Math.max(height, bodyRectH);
 				}
 			}
+			diag.components = 'rootSH=' + rootSH + ' rootRect=' + rootRectH + ' bodySH=' + bodySH + ' bodyRect=' + bodyRectH + ' phantom=' + phantom + ' max=' + height;
 			return height;
 		};
 
@@ -251,6 +321,7 @@ else {
 			if (measuring) {
 				return;
 			}
+			diag.n++;
 			try {
 				var frameDocument = iframe.contentDocument;
 				if (!frameDocument || !frameDocument.documentElement) {
@@ -282,6 +353,7 @@ else {
 				// style attribute continuously and feed the mutation observer).
 				var grown = contentHeight(frameDocument);
 				if (!isNaN(current) && grown > current + 24) {
+					diagPush('fast cur=' + current + ' grown=' + grown + ' | ' + diag.components);
 					measuring = true;
 					suppressMutations = true;
 					if (suppressTimer !== null) {
@@ -303,6 +375,7 @@ else {
 				}
 				iframe.style.height = '600px';
 				var height = contentHeight(frameDocument);
+				diagPush('slow cur=' + current + ' grown=' + height + ' | ' + diag.components);
 				applyHeight(height);
 				suppressTimer = window.setTimeout(function () {
 					suppressTimer = null;
