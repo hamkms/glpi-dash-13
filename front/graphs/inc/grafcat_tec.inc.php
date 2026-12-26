@@ -34,7 +34,7 @@ $grf4 = array_keys($arr_grf4) ;
 $quant4 = array_values($arr_grf4) ;
 
 $grf_3a = json_encode($grf4, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_2a = count($quant4) ? implode(',', $quant4) : '[]';
+$quant_2a = json_encode(array_map('intval', $quant4), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $titleJson = json_encode('Top 10 - "' . __('Tickets by Category','dashboard') . '"', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 

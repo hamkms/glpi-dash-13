@@ -35,8 +35,6 @@ $quant2 = array_values($arr_grf2);
 
 $conta = count($arr_grf2);
 
-if($conta > 1) {
-
 $chartData = array();
 for($i = 0; $i < $conta; $i++) {
 	$chartData[] = array(
@@ -83,6 +81,4 @@ $(function () {
 
 </script>"; 
 
-	}	
-	
 		?>

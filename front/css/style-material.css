@@ -2204,19 +2204,19 @@ td > a:hover {
 }
 
 .wred {
-	border-topx: 3px solid #DB4437 !important; 
+	border-top: 3px solid #DB4437 !important; 
 }
 
 .wyellow {
-	border-topx: 3px solid #F17F10 !important; 
+	border-top: 3px solid #F17F10 !important; 
 }
 
 .wblue {
-	border-topx: 3px solid #4285F4 !important; 
+	border-top: 3px solid #4285F4 !important; 
 }
 
 .wpurple {
-	border-topx: 3px solid #9C27B0 !important; 
+	border-top: 3px solid #9C27B0 !important; 
 }
 
 .card {

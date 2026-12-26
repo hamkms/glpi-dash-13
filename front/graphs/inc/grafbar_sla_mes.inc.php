@@ -128,7 +128,6 @@ $(function () {
     });
 
 		</script>";
-	echo '</div>';
 		
 }	 
 		?>

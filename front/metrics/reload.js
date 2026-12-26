@@ -57,7 +57,8 @@ function reloadPage() {
 				localStorage.setItem('relInt',selectVal);
 				var inter = localStorage.getItem('relInt');
 				
-				window.location.reload();								
+				window.location.reload();
+				return;
 
 				if (selectVal != 0) {
 					$("#reload_page").attr({

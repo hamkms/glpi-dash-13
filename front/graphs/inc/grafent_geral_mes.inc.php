@@ -11,14 +11,6 @@ else {
 }
 
 
-$sql_ent = "SELECT COUNT(id) AS ids FROM `glpi_entities` ";
-$result_ent = $DB->doQuery($sql_ent);
-$num_ent = $DB->fetchAssoc($result_ent);
-
-if($num_ent['ids'] > 2) {
-
-echo '<div id="grafent" class="span12" style="height: 450px; margin-top:35px; margin-left: -5px;">';
-
 $query3 = "
 SELECT glpi_entities.name AS name, COUNT( glpi_tickets.id ) AS tick
 FROM glpi_tickets
@@ -114,8 +106,4 @@ $(function () {
     });
 
 		</script>";
-
-	echo '</div>';
-
-	}
 		?>

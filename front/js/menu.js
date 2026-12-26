@@ -28,7 +28,7 @@
 	$(function(){   
 		var collapse = $('#navbar-collapse-1');   
 		//$(window).scroll.(function () {
-		$('#bnt-collapse').click(function() { 
+		$('#btn-collapse').click(function() { 
 			if ($(this).scrollTop() == 0) { 		
 				collapse.addClass("top-50");				 
 			} else { 				

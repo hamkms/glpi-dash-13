@@ -119,7 +119,6 @@ if($soma3 != 0) {
     });
 
 		</script>";
-	echo '</div>';
 		
 }	 
 ?>

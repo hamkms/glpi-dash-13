@@ -90,7 +90,6 @@ else {
 ?>
 <div id='content' >
 <div id='container-fluid' style="margin: 0px 5% 0px 5%;">
-<div id="charts">
 <div id="charts" class="fluid chart">
 	<div id="head" class="fluid">
 	
