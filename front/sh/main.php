@@ -108,7 +108,7 @@ $theme = dashboard_allowed_theme($theme, 'skin-default.css');
     <link href="css/styles.css" rel="stylesheet" type="text/css" />
     <link href="css/style-dash.css" rel="stylesheet" type="text/css" />
     <link href="css/dashboard.css" rel="stylesheet" type="text/css" />
-    <link href="less/style.less" rel="stylesheet"  title="lessCss" id="lessCss">
+   <!-- <link href="less/style.less" rel="stylesheet"  title="lessCss" id="lessCss"> -->
 
     <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
