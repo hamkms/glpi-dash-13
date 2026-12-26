@@ -189,10 +189,10 @@ while ($row_y = $DB->fetchAssoc($result_y))
 
 if($num_years > 1) {
 	$arr_years = array_reverse($arr_years);
-	$years = implode(",", $arr_years);
+	$years = !empty($arr_years) ? implode(",", $arr_years) : "0";
 }
 else {
-	$years = implode(",", $arr_years);
+	$years = !empty($arr_years) ? implode(",", $arr_years) : "0";
 }
 
 //chamados ano
