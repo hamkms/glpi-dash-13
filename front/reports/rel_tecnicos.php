@@ -309,7 +309,7 @@ $status = "";
 $status_closed = "('5','6')";
 
 //check if satisfaction is active
-$query_sats = " SELECT * FROM `glpi_ticketsatisfactions` WHERE 1";
+$query_sats = " SELECT COUNT(id) AS id FROM `glpi_ticketsatisfactions` ";
 
 $result_sats = $DB->doQuery($query_sats);
 $sats = $DB->fetchAssoc($result_sats);
