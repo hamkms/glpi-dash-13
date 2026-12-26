@@ -193,99 +193,6 @@ else {
 			return;
 		}
 
-		// DIAG-261226: temporary instrumentation for the infinite height growth
-		// report. Remove once the cause is confirmed.
-		var diag = {
-			n: 0,
-			last: [],
-			log: []
-		};
-		window.__dashDiag = diag;
-		var diagRender = function () {
-			try {
-				window.name = 'DIAG ' + JSON.stringify({ n: diag.n, comps: diag.components, muts: diagMutLog, last: diag.last.slice(-6), log: diag.log.slice(-12) });
-			} catch (e) {}
-		};
-		var diagTopEl = function () {
-			try {
-				var d = iframe.contentDocument;
-				if (!d || !d.body) {
-					return '';
-				}
-				var maxBottom = 0;
-				var label = '';
-				var els = d.querySelectorAll('body *');
-				for (var i = 0; i < els.length; i++) {
-					var r = els[i].getBoundingClientRect();
-					if (r.bottom > maxBottom) {
-						maxBottom = r.bottom;
-						label = els[i].id ? '#' + els[i].id : els[i].tagName + '.' + String(els[i].className).slice(0, 20);
-					}
-				}
-				var n = els.length;
-				var frames = d.querySelectorAll('iframe').length;
-				var canvases = d.querySelectorAll('canvas').length;
-				var hcharts = d.querySelectorAll('.highcharts-container').length;
-				var scripts = d.querySelectorAll('script').length;
-				var parts = [];
-				parts.push('maxBottom=' + Math.round(maxBottom) + ' ' + label);
-				parts.push('els=' + n + ' frames=' + frames + ' canvases=' + canvases + ' hc=' + hcharts + ' scripts=' + scripts);
-				parts.push('odomMut=' + diagOdomMutCount);
-				parts.push('odom=' + diagOdomState(d));
-				parts.push('deep=' + diagDeepBottom(d));
-				return parts.join(' | ');
-			} catch (e) {
-				return '';
-			}
-		};
-		var diagOdomState = function (d) {
-			try {
-				var ids = ['odometer1', 'odometer2', 'odometer3', 'odometer4'];
-				var parts = [];
-				for (var i = 0; i < ids.length; i++) {
-					var el = d.getElementById(ids[i]);
-					if (!el) {
-						parts.push(ids[i] + '=MISSING');
-						continue;
-					}
-					var r = el.getBoundingClientRect();
-					parts.push(ids[i] + '=' + Math.round(r.height) + 'h/' + Math.round(r.bottom) + 'b/' + el.className.replace(/\s+/g, '.').slice(0, 24));
-				}
-				return parts.join(' ');
-			} catch (e) {
-				return '';
-			}
-		};
-		var diagDeepBottom = function (d) {
-			try {
-				var ids = ['content', 'container-fluid', 'pad-wrapper', 'charts', 'head', 'entidade2', 'graf_linhas', 'graf2', 'graf_tipo', 'graf4', 'graf_time', 'graf_time1', 'graf_source', 'graf_sat'];
-				var parts = [];
-				for (var i = 0; i < ids.length; i++) {
-					var el = d.getElementById(ids[i]);
-					if (!el) {
-						parts.push(ids[i] + '=-');
-						continue;
-					}
-					var r = el.getBoundingClientRect();
-					parts.push(ids[i] + '=' + Math.round(r.height) + 'h@' + Math.round(r.bottom));
-				}
-				return parts.join(' ');
-			} catch (e) {
-				return '';
-			}
-		};
-		var diagPush = function (entry) {
-			diag.last.push(entry + ' | ' + diagTopEl());
-			if (diag.last.length > 8) {
-				diag.last.shift();
-			}
-			diag.log.push(entry);
-			if (diag.log.length > 40) {
-				diag.log.shift();
-			}
-			diagRender();
-		};
-
 		var contentObserver = null;
 		var observedBody = null;
 		var pendingFrame = null;
@@ -316,20 +223,12 @@ else {
 		// loop that ran to Infinity (Chrome clamps the reads at INT_MAX). The deepest
 		// element bottom is independent of the frame viewport, so it stays stable.
 		var contentHeight = function (frameDocument) {
-			var root = frameDocument.documentElement;
 			var body = frameDocument.body;
 			var deepest = 0;
-			var label = '';
-			var rootTop = 0;
-			var rootSH = 0;
-			var rootRectH = 0;
-			var bodySH = 0;
-			var bodyRectH = 0;
-			var phantom = 0;
 			var contentTop = 0;
+			var root = frameDocument.documentElement;
 			if (root && root.getBoundingClientRect) {
-				rootTop = root.getBoundingClientRect().top;
-				contentTop = rootTop;
+				contentTop = root.getBoundingClientRect().top;
 			}
 			if (body && body.querySelectorAll) {
 				var els = body.querySelectorAll('*');
@@ -337,27 +236,10 @@ else {
 					var r = els[i].getBoundingClientRect();
 					if (r.bottom > deepest) {
 						deepest = r.bottom;
-						label = els[i].id ? '#' + els[i].id : els[i].tagName + '.' + String(els[i].className).slice(0, 20);
 					}
 				}
 			}
-			if (root) {
-				rootSH = root.scrollHeight;
-				if (root.getBoundingClientRect) {
-					rootRectH = Math.ceil(root.getBoundingClientRect().height);
-				}
-			}
-			if (body) {
-				bodySH = body.scrollHeight;
-				if (body.getBoundingClientRect) {
-					var bodyRect = body.getBoundingClientRect();
-					phantom = rootTop - bodyRect.top;
-					bodyRectH = Math.ceil(bodyRect.height - (phantom > 0 ? phantom : 0));
-				}
-			}
-			var height = Math.max(Math.ceil(deepest - contentTop), 0);
-			diag.components = 'content=' + height + ' deepest=' + label + ' rootSH=' + rootSH + ' rootRect=' + rootRectH + ' bodySH=' + bodySH + ' bodyRect=' + bodyRectH + ' phantom=' + phantom;
-			return height;
+			return Math.max(Math.ceil(deepest - contentTop), 0);
 		};
 
 		var applyHeight = function (height) {
@@ -372,40 +254,22 @@ else {
 			if (measuring) {
 				return;
 			}
-			diag.n++;
 			try {
 				var frameDocument = iframe.contentDocument;
 				if (!frameDocument || !frameDocument.documentElement) {
 					return;
 				}
 
-				// Collapse, measure and restore within one task. With min-height:100%
-				// on html/body the frame viewport floors scrollHeight, so a tall frame
-				// would report the stale viewport and creep upward on every re-measure.
-				// Doing all three steps before paint keeps the frame from bouncing and
-				// recovers the true content height, shorter or taller than before.
-				//
-				// Resize feedback loop guard: changing the frame height fires a resize
-				// event inside the frame, which makes ECharts re-render (canvas
-				// mutations) and DataTables re-layout. Without this guard each such
-				// mutation batch would re-trigger measure(), and because the collapsed
-				// re-measure can read a slightly larger height each time, the frame
-				// would creep upward forever. Only apply a height that actually
-				// differs from the current one, and suppress the mutation batches the
-				// change itself generates.
+				// Real content height (deepest element bottom) is independent of the
+				// frame viewport, so the collapse re-measure is no longer needed to
+				// escape the min-height:100% floor: the fast path applies the deepest
+				// bottom directly and the frame can never read its own height back as
+				// content. Collapse only remains as the fallback for documents whose
+				// body has no measurable children.
 				var current = parseInt(iframe.style.height, 10);
-				diagDiffOdom('pre-measure cur=' + current);
 
-				// Fast path: min-height:100% on html/body floors the measurement at
-				// the frame viewport, so a height above the current frame height can
-				// only mean the content genuinely grew. Apply it directly instead of
-				// collapsing the frame first: the collapse rewrites the frame height
-				// twice within one task, which clamps the page scroll and makes the
-				// charts jump while the user hovers them (chart tooltips rewrite the
-				// style attribute continuously and feed the mutation observer).
 				var grown = contentHeight(frameDocument);
 				if (!isNaN(current) && grown > current + 24) {
-					diagPush('fast cur=' + current + ' grown=' + grown + ' | ' + diag.components);
 					measuring = true;
 					suppressMutations = true;
 					if (suppressTimer !== null) {
@@ -427,8 +291,6 @@ else {
 				}
 				iframe.style.height = '600px';
 				var height = contentHeight(frameDocument);
-				diagDiffOdom('post-collapse');
-				diagPush('slow cur=' + current + ' grown=' + height + ' | ' + diag.components);
 				applyHeight(height);
 				suppressTimer = window.setTimeout(function () {
 					suppressTimer = null;
@@ -484,74 +346,12 @@ else {
 			return !!(target.closest('[data-dashboard-chart], .highcharts-container'));
 		};
 
-		var diagMutLog = [];
-		var diagOdomSnap = null;
-		var diagOdomMutCount = 0;
-		var diagDescribe = function (el) {
-			if (!el || !el.tagName) {
-				return '?';
-			}
-			var id = el.id ? '#' + el.id : '';
-			var cls = String(el.className || '').slice(0, 30);
-			return el.tagName + id + '.' + cls;
-		};
-		var diagSnapshotOdom = function () {
-			try {
-				var d = iframe.contentDocument;
-				if (!d) {
-					return null;
-				}
-				var snap = {};
-				var ids = ['odometer1', 'odometer2', 'odometer3', 'odometer4'];
-				for (var i = 0; i < ids.length; i++) {
-					var el = d.getElementById(ids[i]);
-					if (el) {
-						var r = el.getBoundingClientRect();
-						snap[ids[i]] = Math.round(r.height) + '/' + Math.round(r.width) + '/' + el.textContent.replace(/\s+/g, '').slice(0, 12) + '/' + String(el.className).replace(/\s+/g, '.');
-					} else {
-						snap[ids[i]] = 'MISSING';
-					}
-				}
-				return snap;
-			} catch (e) {
-				return null;
-			}
-		};
-		var diagDiffOdom = function (tag) {
-			var now = diagSnapshotOdom();
-			if (!now) {
-				return;
-			}
-			var parts = [];
-			for (var k in now) {
-				if (Object.prototype.hasOwnProperty.call(now, k) && diagOdomSnap && diagOdomSnap[k] !== now[k]) {
-					parts.push(k + ': ' + diagOdomSnap[k] + ' -> ' + now[k]);
-				}
-			}
-			if (parts.length && diagMutLog.length < 60) {
-				diagMutLog.push('odom@' + tag + ': ' + parts.join('; '));
-			}
-			diagOdomSnap = now;
-		};
 		var handleMutations = function (mutations) {
 			if (suppressMutations) {
 				return;
 			}
 			for (var i = 0; i < mutations.length; i++) {
-				var m = mutations[i];
-				if (!isChartMutation(m.target)) {
-					if (diagMutLog.length < 60) {
-						diagMutLog.push(
-							m.type + ' ' + diagDescribe(m.target) +
-							(m.attributeName ? ' [' + m.attributeName + ']' : '') +
-							(m.addedNodes && m.addedNodes.length ? ' +' + m.addedNodes.length : '') +
-							(m.removedNodes && m.removedNodes.length ? ' -' + m.removedNodes.length : '')
-						);
-					}
-					if (m.target && m.target.id && m.target.id.indexOf('odometer') === 0) {
-						diagOdomMutCount++;
-					}
-					diagRender();
+				if (!isChartMutation(mutations[i].target)) {
 					scheduleMeasure();
 					scheduleSettle();
 					return;
