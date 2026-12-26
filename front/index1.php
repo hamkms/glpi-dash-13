@@ -201,24 +201,7 @@ else {
 			log: []
 		};
 		window.__dashDiag = diag;
-		var diagPanel = null;
 		var diagRender = function () {
-			if (!diagPanel) {
-				diagPanel = document.createElement('div');
-				diagPanel.id = 'dash-diag-panel';
-				diagPanel.setAttribute('style', 'position:fixed;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,0.8);color:#0f0;font:11px/1.4 monospace;padding:6px 10px;border-radius:4px;white-space:pre;pointer-events:none;');
-				document.body.appendChild(diagPanel);
-			}
-			var lines = [];
-			lines.push('measures=' + diag.n);
-			lines.push(diag.components || '');
-			for (var mi = 0; mi < diagMutLog.length; mi++) {
-				lines.push('mut: ' + diagMutLog[mi]);
-			}
-			for (var li = 0; li < diag.last.length; li++) {
-				lines.push(diag.last[li]);
-			}
-			diagPanel.textContent = lines.join('\n');
 			try {
 				window.name = 'DIAG ' + JSON.stringify({ n: diag.n, comps: diag.components, muts: diagMutLog, last: diag.last.slice(-6), log: diag.log.slice(-12) });
 			} catch (e) {}
