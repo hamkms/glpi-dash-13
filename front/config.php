@@ -7,6 +7,227 @@ global $DB;
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
+// B1: handle all settings POSTs before any output (PRG)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    
+    // helper to save config value
+    $save_config = function($name, $value) use ($DB) {
+        $query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
+                  VALUES ('".$name."', '".$DB->escape($value)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($value)."' ";
+        $DB->doQuery($query);
+    };
+    
+    // entity (form2)
+    if (isset($_POST['conf']) && $_POST['conf'] == 1 && isset($_POST['sel_ent'])) {
+        $ents_sel = is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : [];
+        
+        if (in_array(-1, $ents_sel)) {
+            // All entities
+            $entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+            $ent = implode(",", array_map('intval', $entities));
+            $save_config('entity', $ent);
+        } else {
+            // C4: store only entities the user can actually access
+            $user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));
+            $valid_sel = array_values(array_intersect($ents_sel, $user_entities));
+            
+            if (!empty($ents_sel) && empty($valid_sel)) {
+                http_response_code(400);
+                echo htmlescape(__('No accessible entities found for tickets.'));
+                exit;
+            }
+            
+            $ent = implode(',', $valid_sel);
+            $save_config('entity', $ent);
+        }
+        
+        header('Location: config.php');
+        exit;
+    }
+    
+    // years in index (form1): 0 = All, 1..100 = N years back
+    if (isset($_POST['conf']) && $_POST['conf'] == 1 && isset($_POST['num'])) {
+        $num = (int) $_POST['num'];
+        if ($num < 0 || $num > 100) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid number of years.'));
+            exit;
+        }
+        $save_config('num_years', $num);
+        header('Location: config.php');
+        exit;
+    }
+    
+    // theme / background / chart colors (form_preset)
+    if (isset($_POST['preset_kind'], $_POST['preset_value'])) {
+        $preset_kind = $_POST['preset_kind'];
+        $preset_value = $_POST['preset_value'];
+        $preset_name = '';
+        $preset_stored = '';
+        
+        if ($preset_kind == 'theme') {
+            $preset_base = preg_replace('/\.css$/', '', $preset_value);
+            $allowed_skins = ['default', 'material', 'glpi', 'graphite', 'nature', 'dark', 'trans'];
+            if (!in_array($preset_base, $allowed_skins)) {
+                http_response_code(400);
+                echo htmlescape(__('Invalid theme.'));
+                exit;
+            }
+            $preset_name = 'theme';
+            $preset_stored = $preset_base . '.css';
+        } elseif ($preset_kind == 'back') {
+            $allowed_backs = ['back.jpg', 'bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg', 'bg7.jpg', 'bg8.jpg', 'bg9.jpg', 'bg10.jpg', 'bg11.jpg'];
+            if (!in_array($preset_value, $allowed_backs)) {
+                http_response_code(400);
+                echo htmlescape(__('Invalid background.'));
+                exit;
+            }
+            $preset_name = 'back';
+            $preset_stored = $preset_value;
+        } elseif ($preset_kind == 'colors') {
+            $preset_base = preg_replace('/\.js$/', '', $preset_value);
+            $allowed_colors = ['default', 'dark-unica', 'grid-light', 'grid-night', 'sand-signika', 'gray'];
+            if (!in_array($preset_base, $allowed_colors)) {
+                http_response_code(400);
+                echo htmlescape(__('Invalid chart colors.'));
+                exit;
+            }
+            $preset_name = 'charts_colors';
+            $preset_stored = $preset_base . '.js';
+        } else {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        
+        $save_config($preset_name, $preset_stored);
+        
+        if ($preset_name == 'theme') {
+            $_SESSION['theme'] = $preset_stored;
+            $_SESSION['style'] = $preset_stored;
+        } elseif ($preset_name == 'back') {
+            $_SESSION['back'] = $preset_stored;
+        } else {
+            $_SESSION['charts_colors'] = $preset_stored;
+        }
+        
+        header('Location: config.php');
+        exit;
+    }
+    
+    // metric period (form_met): values '0'..'7' (Total, Current year, Current month, Last week, Last 15 days, Last 30 days, Last 90 days, Last 180 days)
+    if (isset($_POST['met'])) {
+        $metric = isset($_POST['metric']) ? (string) $_POST['metric'] : '';
+        $allowed_periods = ['0', '1', '2', '3', '4', '5', '6', '7'];
+        if (!in_array($metric, $allowed_periods, true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid period.'));
+            exit;
+        }
+        $save_config('metric', $metric);
+        header('Location: config.php');
+        exit;
+    }
+    
+    // status in tickets page (formstatus)
+    if (isset($_POST['status']) && $_POST['status'] == 1) {
+        $status_arr = isset($_POST['sel_stat']) && is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : [];
+        $status = implode(',', $status_arr);
+        $save_config('status', $status);
+        header('Location: config.php');
+        exit;
+    }
+    
+    // tickets page settings (form6): due/entity/loc/pop/tit
+    $tickets_page_updated = false;
+    
+    if (isset($_POST['due'])) {
+        $up_due = (string) $_POST['due'];
+        if (!in_array($up_due, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('duedate', $up_due);
+        $tickets_page_updated = true;
+    }
+    
+    if (isset($_POST['entity'])) {
+        $up_ent = (string) $_POST['entity'];
+        if (!in_array($up_ent, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('entity_cham', $up_ent);
+        $tickets_page_updated = true;
+    }
+    
+    if (isset($_POST['loc'])) {
+        $up_loc = (string) $_POST['loc'];
+        if (!in_array($up_loc, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('location', $up_loc);
+        $tickets_page_updated = true;
+    }
+    
+    if (isset($_POST['pop'])) {
+        $up_pop = (string) $_POST['pop'];
+        if (!in_array($up_pop, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('popup', $up_pop);
+        $tickets_page_updated = true;
+    }
+    
+    if (isset($_POST['tit'])) {
+        $up_tit = (string) $_POST['tit'];
+        if (!in_array($up_tit, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('title', $up_tit);
+        $tickets_page_updated = true;
+    }
+    
+    if ($tickets_page_updated) {
+        header('Location: config.php');
+        exit;
+    }
+    
+    // update check (form3)
+    if (isset($_POST['up'])) {
+        $update = (string) $_POST['up'];
+        if (!in_array($update, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('update', $update);
+        header('Location: config.php');
+        exit;
+    }
+    
+    // server info (form5)
+    if (isset($_POST['info'])) {
+        $info = (string) $_POST['info'];
+        if (!in_array($info, ['0', '1'], true)) {
+            http_response_code(400);
+            echo htmlescape(__('Invalid value.'));
+            exit;
+        }
+        $save_config('info', $info);
+        header('Location: config.php');
+        exit;
+    }
+}
+
 ?>        
 
 <!DOCTYPE html>
@@ -163,7 +384,8 @@ function chart(theme) {
 		echo "<table id='main' class='col-md-12 table-config' border='0' style='width:700px; margin:auto; float:none;'>\n";
 			echo "<tr>\n";
 				echo "<td>\n";			                                		 
-			 		echo '<form id="form2" name="form2" method="post" action="config.php?conf=1">';   					
+			 		echo '<form id="form2" name="form2" method="post" action="config.php">';   					
+					echo "<input type=\"hidden\" name=\"conf\" value=\"1\">\n";   					
 					echo " -- ".__('Entity','dashboard').":&nbsp;";				
 					//echo dropdown( $name, $options, $selected );	
 					
@@ -184,44 +406,6 @@ function chart(theme) {
 				echo "</td>\n";		
 			echo "</tr>\n";
 
-				   if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
-
-							$ents_sel = isset($_POST['sel_ent']) && is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : [];
-
-							if(in_array(-1, $ents_sel)) {
-
-								$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);
-								$ent = implode(",",array_map('intval', $entities));
-
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id) VALUES ('entity', '".$DB->escape($ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($ent)."' ";
-								$result = $DB->doQuery($query);
-
-								header('Location: config.php');
-								exit;
-							}
-							else {
-
-								// C4: store only entities the user can actually access
-								$user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL));
-								$valid_sel = array_values(array_intersect($ents_sel, $user_entities));
-
-								if (!empty($ents_sel) && empty($valid_sel)) {
-									http_response_code(400);
-									echo htmlescape(__('No accessible entities found for tickets.'));
-									exit;
-								}
-
-								$ent = implode(',', $valid_sel);
-
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-										  VALUES ('entity', '".$DB->escape($ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($ent)."' ";
-								$result = $DB->doQuery($query);
-
-								header('Location: config.php');
-								exit;
-							}
-						}
-			
 					// years in index
 					$sql_y = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'num_years' AND users_id = ".$_SESSION['glpiID']."";
 					$result_y = $DB->doQuery($sql_y);
@@ -244,110 +428,7 @@ function chart(theme) {
 					} 
 						
 					$count_y = count($arr_years);
-					            
-							      if(isset($_POST['conf']) && $_POST['conf'] == 1 ) {
-
-										if(isset($_POST['num'])) {
-												$num = (int) $_POST['num'];
-												if ($num < 1 || $num > 100) {
-												    http_response_code(400);
-												    echo htmlescape(__('Invalid number of years.'));
-												    exit;
-												}
-												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-															  VALUES ('num_years', '".$num."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$num."' ";
-												$result = $DB->doQuery($query);
-
-												header('Location: config.php');
-												exit;
-											}
-									}
-									
-									// color theme / background / chart colors (preset forms)
-										if(isset($_POST['preset_kind'], $_POST['preset_value']) ) {
-
-												$preset_kind = $_POST['preset_kind'];
-												$preset_value = $_POST['preset_value'];
-												$preset_name = '';
-												$preset_stored = '';
-
-												if ($preset_kind == 'theme') {
-													$preset_base = preg_replace('/\.css$/', '', $preset_value);
-													$allowed_skins = ['default', 'material', 'glpi', 'graphite', 'nature', 'dark', 'trans'];
-													if (!in_array($preset_base, $allowed_skins)) {
-														http_response_code(400);
-														echo htmlescape(__('Invalid theme.'));
-														exit;
-													}
-													$preset_name = 'theme';
-													$preset_stored = $preset_base . '.css';
-												}
-												elseif ($preset_kind == 'back') {
-													$allowed_backs = ['back.jpg', 'bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg', 'bg7.jpg', 'bg8.jpg', 'bg9.jpg', 'bg10.jpg', 'bg11.jpg'];
-													if (!in_array($preset_value, $allowed_backs)) {
-														http_response_code(400);
-														echo htmlescape(__('Invalid background.'));
-														exit;
-													}
-													$preset_name = 'back';
-													$preset_stored = $preset_value;
-												}
-												elseif ($preset_kind == 'colors') {
-													$preset_base = preg_replace('/\.js$/', '', $preset_value);
-													$allowed_colors = ['default', 'dark-unica', 'grid-light', 'grid-night', 'sand-signika', 'gray'];
-													if (!in_array($preset_base, $allowed_colors)) {
-														http_response_code(400);
-														echo htmlescape(__('Invalid chart colors.'));
-														exit;
-													}
-													$preset_name = 'charts_colors';
-													$preset_stored = $preset_base . '.js';
-												}
-												else {
-													http_response_code(400);
-													echo htmlescape(__('Invalid value.'));
-													exit;
-												}
-
-												$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-														  VALUES ('".$preset_name."', '".$DB->escape($preset_stored)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($preset_stored)."' ";
-												$result = $DB->doQuery($query);
-
-												if ($preset_name == 'theme') {
-													$_SESSION['theme'] = $preset_stored;
-													$_SESSION['style'] = $preset_stored;
-												}
-												elseif ($preset_name == 'back') {
-													$_SESSION['back'] = $preset_stored;
-												}
-												else {
-													$_SESSION['charts_colors'] = $preset_stored;
-												}
-
-												header('Location: config.php');
-												exit;
-
-										}
-										
-									// metricas
-									if(isset($_POST['met']) ) {
-
-											$metric = isset($_POST['metric']) ? $_POST['metric'] : '';
-											$allowed_metrics = ['tickets', 'assets', 'users', 'time'];
-											if (!in_array($metric, $allowed_metrics)) {
-											    http_response_code(400);
-											    echo htmlescape(__('Invalid metric.'));
-											    exit;
-											}
-											$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-														  VALUES ('metric', '".$DB->escape($metric)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($metric)."' ";
-											$result = $DB->doQuery($query);
-
-											header('Location: config.php');
-											exit;
-
-										}
-			
+					            			
 			//status for tickets page
 			$query_sta = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = ".$_SESSION['glpiID']."";
 			$result_sta = $DB->doQuery($query_sta);
@@ -378,7 +459,8 @@ function chart(theme) {
 					
 			echo "<tr>\n";
 				echo "<td>\n";			                                		 
-			 		echo '<form id="formstatus" name="formstatus" method="post" action="config.php?status=1" style="margin-left:15%;">';   					
+			 		echo '<form id="formstatus" name="formstatus" method="post" action="config.php" style="margin-left:15%;">';   					
+					echo "<input type=\"hidden\" name=\"status\" value=\"1\">\n";   					
 					echo " -- ".__('Status in Tickets page','dashboard').": ";														
 					echo '<select name="sel_stat[]" id="sel_stat" multiple="multiple" style="width: 600px; height: 250px;"';					
 					echo "<option value='0'>". __('All')."</option>\n";
@@ -392,27 +474,13 @@ function chart(theme) {
 					Html::closeForm(); 										
 				echo "</td>\n";		
 			echo "</tr>\n";
-			
-
-				if(isset($_POST['status']) && $_POST['status'] == 1 ) {
-
-								$status_arr = isset($_POST['sel_stat']) && is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : [];
-								$status = implode(',', $status_arr);
-
-								$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-										  VALUES ('status', '".$DB->escape($status)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($status)."' ";
-								$result = $DB->doQuery($query);
-
-								header('Location: config.php');
-								exit;
-
-					}
 																							 
 					                               
 		echo "<tr>\n";
 		echo "<td>\n";					
 				
-		 		echo '<form id="form1" name="form1" method="post" action="config.php?conf=1">';   						
+ 		 		echo '<form id="form1" name="form1" method="post" action="config.php">';   					
+				echo "<input type=\"hidden\" name=\"conf\" value=\"1\">\n";
 				echo "-- ".__('Period in index page','dashboard').":&nbsp; ";  
 				echo "<select id='num' name='num' style='width: 130px;' onChange='reload(\"form1\")'> 
 							<option value=''>".__('Select','dashboard')."</option>
@@ -475,7 +543,8 @@ function chart(theme) {
 					
 		echo "<tr>\n";
 		echo "<td>\n";									
-				echo '<form id="form_met" name="form_met" class="form_met" method="post" action="config.php?met=1">';   						
+				echo '<form id="form_met" name="form_met" class="form_met" method="post" action="config.php">';   					
+				echo "<input type=\"hidden\" name=\"met\" value=\"1\">\n";   						
 				echo "-- ".__('Period for Metrics','dashboard').":&nbsp; ";
 				echo "<select id='metric' name='metric' style='width: 160px;' onChange='reload(\"form_met\")'>\n";												
 								echo "					
@@ -503,7 +572,7 @@ function chart(theme) {
 					
 		echo "<tr>\n";
 		echo "<td>\n";									
-				echo '<form id="form3" name="form3" class="form3" method="post" action="config.php?up=1">';   						
+				echo '<form id="form3" name="form3" class="form3" method="post" action="config.php">';   						
 				echo "-- ".__('Check for new updates').":&nbsp; 
 						<select id='up' name='up' style='width: 130px;' onChange='reload(\"form3\")'> ";
 							if($up_option == 1) {							
@@ -523,19 +592,6 @@ function chart(theme) {
 			echo "</td>\n";
 			echo "</tr>\n";				
 
-			if(isset($_POST['up']))  {
-				$update = $_POST['up'];
-				if (!in_array($update, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-
-				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('update', '".$DB->escape($update)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($update)."' ";
-				$result = $DB->doQuery($query);
-			}
-
 					
 			// server info
 			$query_info = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'info' AND users_id = ".$_SESSION['glpiID']." ";																
@@ -544,7 +600,7 @@ function chart(theme) {
 			
 			echo "<tr>\n";
 			echo "<td>\n";								
-					echo '<form id="form5" name="form5" class="form5" method="post" action="config.php?info=1">';   						
+					echo '<form id="form5" name="form5" class="form5" method="post" action="config.php">';   						
 					echo "-- ".__('Show Server info','dashboard').":&nbsp; 
 							<select id='info' name='info' style='width: 130px;' onChange='reload(\"form5\")'> ";
 								if($info == 1) {							
@@ -563,19 +619,7 @@ function chart(theme) {
 			echo "</td>\n";			
 			echo "</tr>\n";				
 			
-			if(isset($_POST['info']))  {
-				$info = $_POST['info'];
-				if (!in_array($info, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('info', '".$DB->escape($info)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($info)."' ";
-				$result = $DB->doQuery($query);
-			}
-					
-					
+			
 			// Tickets page settings
 			$query_due = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'duedate' AND users_id = ".$_SESSION['glpiID']." ";																
 			$result_due = $DB->doQuery($query_due);			
@@ -600,7 +644,7 @@ function chart(theme) {
 			
 			echo "<tr>\n";
 			echo "<td>\n";								
-					echo '<form id="form6" name="form6" class="form6" method="post" action="config.php?due=1&loc=1&entity=1">';
+					echo '<form id="form6" name="form6" class="form6" method="post" action="config.php">';
 					
 					echo "-- ".__('Tickets Page','dashboard').":&nbsp; <br><p>";
 					
@@ -688,72 +732,7 @@ function chart(theme) {
 					Html::closeForm();
 					echo "</td></tr></table>\n";	
 			echo "</td>\n";			
-			echo "</tr>\n";				
-			
-			if(isset($_POST['due']))  {
-				//Update duedate value
-				$up_due = $_POST['due'];
-				if (!in_array($up_due, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query_due = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('duedate', '".$DB->escape($up_due)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_due)."' ";
-				$result_due = $DB->doQuery($query_due);
-			}
-
-			if(isset($_POST['entity']))  {
-				//Update entity value
-				$up_ent = $_POST['entity'];
-				if (!in_array($up_ent, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query_ent = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('entity_cham', '".$DB->escape($up_ent)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_ent)."' ";
-				$result_ent = $DB->doQuery($query_ent);
-			}
-					
-			if(isset($_POST['loc']))  {
-				//Update location value
-				$up_loc = $_POST['loc'];
-				if (!in_array($up_loc, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query_loc = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('location', '".$DB->escape($up_loc)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_loc)."' ";
-				$result_loc = $DB->doQuery($query_loc);
-			}
-					
-			if(isset($_POST['pop']))  {
-				//Update popup value
-				$up_pop = $_POST['pop'];
-				if (!in_array($up_pop, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query_pop = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('popup', '".$DB->escape($up_pop)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_pop)."' ";
-				$result_pop = $DB->doQuery($query_pop);
-			}
-					
-			if(isset($_POST['tit']))  {
-				//Update title value
-				$up_tit = $_POST['tit'];
-				if (!in_array($up_tit, ['0', '1'])) {
-				    http_response_code(400);
-				    echo htmlescape(__('Invalid value.'));
-				    exit;
-				}
-				$query_tit = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-							  VALUES ('title', '".$DB->escape($up_tit)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($up_tit)."' ";
-				$result_tit = $DB->doQuery($query_tit);
-			}
+			echo "</tr>\n";			
 			
 			//index widgets
 			echo "<tr>\n";
