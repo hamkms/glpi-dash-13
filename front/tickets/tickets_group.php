@@ -86,6 +86,19 @@ Session::checkRight("profile", READ);
 			exit;
 		}
 
+		$user_entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+		$user_entities = array_map('intval', $user_entities);
+		if (!$user_entities) {
+			$user_entities = array_map('intval', $_SESSION['glpiactiveentities'] ?? array());
+		}
+
+		$group_entity = (int) $group_check->fields['entities_id'];
+		if (!in_array($group_entity, $user_entities, true)) {
+			http_response_code(403);
+			echo htmlescape(__('Access denied to this group.'));
+			exit;
+		}
+
 		$grp = $id_grp;
 		
 		$sql =
