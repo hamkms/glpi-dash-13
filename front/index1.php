@@ -247,6 +247,7 @@ else {
 				var parts = [];
 				parts.push('maxBottom=' + Math.round(maxBottom) + ' ' + label);
 				parts.push('els=' + n + ' frames=' + frames + ' canvases=' + canvases + ' hc=' + hcharts + ' scripts=' + scripts);
+				parts.push('odomMut=' + diagOdomMutCount);
 				parts.push('odom=' + diagOdomState(d));
 				parts.push('deep=' + diagDeepBottom(d));
 				return parts.join(' | ');
@@ -484,6 +485,7 @@ else {
 
 		var diagMutLog = [];
 		var diagOdomSnap = null;
+		var diagOdomMutCount = 0;
 		var diagDescribe = function (el) {
 			if (!el || !el.tagName) {
 				return '?';
@@ -544,6 +546,9 @@ else {
 							(m.addedNodes && m.addedNodes.length ? ' +' + m.addedNodes.length : '') +
 							(m.removedNodes && m.removedNodes.length ? ' -' + m.removedNodes.length : '')
 						);
+					}
+					if (m.target && m.target.id && m.target.id.indexOf('odometer') === 0) {
+						diagOdomMutCount++;
 					}
 					diagRender();
 					scheduleMeasure();
