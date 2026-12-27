@@ -44,67 +44,90 @@ $quant4 = array_values($arr_grf4) ;
 $soma4 = array_sum($arr_grf4);
 
 $grf_4 = json_encode($grf4, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_t = implode(',',$quant4);
+$quant_4 = json_encode(array_map('intval', $quant4), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode(__('by Technician','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#grafcat_tec').highcharts({
-            chart: {
-                type: 'bar',
-                height: 650
-            },
-            title: {
-                text: '".__('by Technician','dashboard')."'
-            },
 
-            xAxis: {
-                categories: $grf_3,
-                labels: {
-                    align: 'right',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    },
-                    overflow: 'justify'
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                }
-            },
-         tooltip: {
-                valueSuffix: ' ".__('Tickets','dashboard')."'
-            },
-            plotOptions: {
-                bar: {
-                    dataLabels: {
-                      enabled: true
-                    },
-                    borderWidth: 1,
-                		borderColor: 'white',
-                		shadow:true,
-                		showInLegend: false
-                }
-            },
-            series: [{
-            	 colorByPoint: true, 
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_t],
-                dataLabels: {
-                    enabled: true,
-                    //color: '#000099',
-                    style: {
-                        //fontSize: '13px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            }]
-        });
-    });
+	if (!window.dashboardChart) {
+		return;
+	}
 
-		</script>";
-		?>
+	var categories = __CATEGORIES__;
+	var values = __VALUES__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('grafcat_tec', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: values
+		}]
+	}, {
+		height: 650
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CATEGORIES__', $grf_4, $script);
+$script = str_replace('__VALUES__', $quant_4, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
+?>

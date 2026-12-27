@@ -35,78 +35,91 @@ $quant3 = array_values($arr_grf3) ;
 $soma3 = array_sum($arr_grf3);
 
 $grf_3 = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_2 = implode(',',$quant3);
+$quant_2 = json_encode(array_map('intval', $quant3), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$titleJson = json_encode('TOP 10 - ' . __('Tickets','dashboard') . ' ' . __('by Group','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-echo "
+$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-        $('#grafgrp').highcharts({
-            chart: {
-                type: 'bar'
-            },
-            title: {
-                text: 'TOP 10 - ". __('Tickets','dashboard') ." ".__('by Group','dashboard')."'
-            },
 
-            xAxis: {
-                categories: $grf_3,
-                labels: {
-                	  //rotation: -55,
-                    align: 'right',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                },
+	if (!window.dashboardChart) {
+		return;
+	}
 
-            },
-            /*tooltip: {
-                headerFormat: '<span style=\"font-size:10px\">{point.key}</span><table>',
-                pointFormat: '<tr><td style=\"color:{series.color};padding:0;\"font-size:10px\">{series.name}: </td>' +
-                    '<td style=\"padding:0;\"font-size:10px\"><b>{point.y:.1f} </b></td></tr>',
-                footerFormat: '</table>',
-                shared: true,
-                useHTML: true
-            },*/
-            plotOptions: {
-                bar: {
-                    	pointPadding: 0.2,
-                    	borderWidth: 2,
-                		borderColor: 'white',
-                		shadow:true,
-                		showInLegend: false
-                }
-            },
-            series: [{
-            	 colorByPoint: true, 
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_2],
-                dataLabels: {
-                    enabled: true,
-                   // color: '#000099',
-                    align: 'center',
-                    x: 20,
-                    y: 0,
-                    style: {
-                       // fontSize: '11px',
-                       // fontFamily: 'Verdana, sans-serif'
-                    },
-                    formatter: function () {
-                    return Highcharts.numberFormat(this.y, 0, '', ''); // Remove the thousands sep?
-                }
+	var categories = __CATEGORIES__;
+	var values = __VALUES__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
 
-                }
-            }]
-        });
-    });
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-		</script>";
+	window.dashboardChart('grafgrp', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: values
+		}]
+	}, {
+		height: 450
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CATEGORIES__', $grf_3, $script);
+$script = str_replace('__VALUES__', $quant_2, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+echo $script;
 
 ?>

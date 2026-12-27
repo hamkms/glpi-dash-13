@@ -52,129 +52,107 @@ LIMIT ".$limite." ";
 
 $query_grp = $DB->doQuery($sql_grp);
 
-if($DB->fetchAssoc($query_grp) != 0) {
+$rows = array();
+while ($row = $DB->fetchAssoc($query_grp)) {
+	$rows[] = array(
+		'name' => (string) $row['name'],
+		'value' => (int) $row['conta']
+	);
+}
 
-echo "
+if (count($rows) > 0) {
+
+	$chartDataJson = json_encode($rows, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$titleJson = json_encode(ucfirst($type), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+	$script = <<<'HTML'
 <script type='text/javascript'>
 
 $(function () {
-	var categoryLinks = {
-";
 
-$DB->dataSeek($query_grp, 0) ;
-while ($grupo = $DB->fetchAssoc($query_grp)) {
+	if (!window.dashboardChart) {
+		return;
+	}
 
-echo "
-        '".substr(json_encode($grupo['name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), 1, -1)."': '".$CFG_GLPI["url_base"]."/front/".$type.".form.php?id=".$grupo['id']."',
-    ";
-}
+	var chartData = __CHART_DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
 
-echo "	};
-        $('#graf1').highcharts({
-            chart: {
-                type: 'bar',
-                height: 800
-            },
-            title: {
-                text: '". __(ucfirst($type)) ."'
-            },
-            subtitle: {
-                text: ''
-            },
-            xAxis: {
-            categories: ";
+	var categories = [];
+	var values = [];
 
-				$DB->dataSeek($query_grp, 0) ;
-				$categories = array();
-				while ($grupo = $DB->fetchAssoc($query_grp)) {
-				    $categories[] = $grupo['name'];
-				}
-				echo json_encode($categories, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-				
-				echo ",
-				        title: {
-                    text: null
-                },
-                labels: {
-                	style: {
-                        fontSize: '12px',
-                        fontFamily: 'Verdana, sans-serif'
-                    },
-                   // formatter: function() {
-                   // return '<a href=\"'+ categoryLinks[this.value] +'\" target=\"_blank\" style=\"color:#606060;\">'+this.value +'</a>';
-                	//	},
-                	//	useHTML: true
-                	}
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: '',
-                    align: 'high'
-                },
-                labels: {
-                    overflow: 'justify'
-                }
-            },
-            tooltip: {
-                valueSuffix: ''
-            },
-            plotOptions: {
-                bar: {
-                    dataLabels: {
-                        enabled: true
-                    },
-                     borderWidth: 1,
-                		borderColor: 'white',
-                		shadow:true,
-                		showInLegend: false
-                }
-            },
-            legend: {
-                layout: 'vertical',
-                align: 'right',
-                verticalAlign: 'top',
-                x: -40,
-                y: 100,
-                floating: true,
-                borderWidth: 0,
-                //backgroundColor: '#FFFFFF',
-                shadow: true,
-                enabled: false
-            },
-            credits: {
-                enabled: false
-            },
-			 events:{
-              click: function (event) {
-                  alert(event.point.name);
-                  // add your redirect code and u can get data using event.point
-              }
-          },
-            series: [{
-            	 //colorByPoint: true, 
-            	 dataLabels: {
-            	 	//color: '#000099'
-            	 	},
-                name: '". __('Tickets','dashboard')."',
-                data: [
-";
+	$.each(chartData, function (index, item) {
+		categories.push(item.name);
+		values.push(item.value);
+	});
 
-//zerar rows para segundo while
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-$DB->dataSeek($query_grp, 0) ;
-
-while ($grupo = $DB->fetchAssoc($query_grp))
-{
-	echo $grupo['conta'].",";
-}
-
-echo "]
-            }]
-        });
-    });
+	window.dashboardChart('graf1', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: values
+		}]
+	}, {
+		height: 800
+	});
+});
 
 </script>
-";
-		}
-		?>
+HTML;
+
+	$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+	$script = str_replace('__TITLE__', $titleJson, $script);
+	$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+	echo $script;
+}
+?>

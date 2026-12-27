@@ -98,75 +98,96 @@ $query_m2 = $DB->doQuery($sql_m2);
 $month2 = $DB->result($query_m2,0,'conta');
 
 
-echo "<script type='text/javascript'>
+$ageData = array($week, $quinz, $month, $month1, $month2);
+
+$titleJson = json_encode(__('Open Tickets Age','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$xAxisTitleJson = json_encode(__('days','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$ageDataJson = json_encode(array_map('intval', $ageData), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
+<script type='text/javascript'>
 
 $(function () {
-        $('#graf_time').highcharts({
-            chart: {
-                type: 'column',
-					 height: 450,
-                plotBorderColor: '#ffffff',
-            	 plotBorderWidth: 0
-            },
-            title: {
-                text: '" .__('Open Tickets Age','dashboard')."'
-            },
 
-            xAxis: {
-                categories: [ '1-7','7-15','15-30','> 30','> 60' ],
-                labels: {
-                	  text: '',
-                    align: 'center',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    },
-                    overflow: 'justify'
-                     },
-                     title: {
-						  text: ' " .__('days','dashboard')."',
-                    align: 'middle'
-              		  		}
-                    },
-            yAxis: {
-                min: 0,
-                title: {
-						  text: '',
-                    align: 'middle'
-                },
-                labels: {
-                    overflow: 'justify'
-                }
-            },
-         tooltip: {
-                valueSuffix: ' '
-            },
-            plotOptions: {
-                column: {
-                    dataLabels: {
-                        enabled: true
-                    },
-                    borderWidth: 2,
-                		borderColor: '#fff',
-                		shadow:true,
-                		showInLegend: false,
-                }
-            },
-            series: [{
-            	 colorByPoint: true, 
-                name: ' " .__('Tickets')."',
-                data: [ $week, $quinz, $month, $month1, $month2 ],
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
-            }]
-        });
-    });
+	if (!window.dashboardChart) {
+		return;
+	}
 
-		</script>";
+	var ageData = __AGE_DATA__;
+	var chartTitle = __TITLE__;
+	var seriesName = __SERIES_NAME__;
+	var xAxisTitle = __X_AXIS_TITLE__;
 
-		?>
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf_time', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 40,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: ['1-7', '7-15', '15-30', '> 30', '> 60'],
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			name: xAxisTitle,
+			nameLocation: 'middle',
+			nameGap: 30
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: ageData
+		}]
+	}, {
+		height: 450
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__AGE_DATA__', $ageDataJson, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+$script = str_replace('__X_AXIS_TITLE__', $xAxisTitleJson, $script);
+
+echo $script;
+
+?>
