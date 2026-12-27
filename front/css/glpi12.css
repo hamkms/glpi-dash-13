@@ -817,6 +817,37 @@ table a {
   font-size: 1rem;
 }
 
+.dashboard-toolbar-select {
+  min-height: 2.25rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--dashboard-border);
+  border-radius: var(--dashboard-radius);
+  background: var(--dashboard-surface);
+  color: var(--dashboard-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.dashboard-toolbar-select:focus-visible {
+  border-color: var(--dashboard-accent);
+  outline: 2px solid rgba(var(--dashboard-accent-rgb), 0.25);
+  outline-offset: 1px;
+}
+
+#dashboard-reload-button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.dashboard-reload-count {
+  min-width: 1.6em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .dashboard-controlbar {
   position: relative;
   z-index: 15;
@@ -1143,6 +1174,12 @@ table a {
   }
 
   .dashboard-controlbar .dashboard-toolbar-button {
+    min-height: 2rem;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .dashboard-controlbar .dashboard-toolbar-select {
     min-height: 2rem;
     padding: 0.35rem 0.5rem;
     font-size: 0.75rem;

@@ -160,7 +160,7 @@ $_SESSION['back'] = $back;
 	  	 if (basename((string) $style) === 'default.css') {
 	  	 	 echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
 	  	 }
-        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.1">';
+        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">';
  	 ?>  	
  	
  	<!-- gauge -->
@@ -430,6 +430,16 @@ $total_due = $DB->fetchAssoc($result_due);
     <a class="dashboard-toolbar-button" href="#" onclick="window.parent.openDashboardConfig(); return false;"><i class="fa fa-cog" aria-hidden="true"></i><span><?php echo __('Setup'); ?></span></a>
 	<button type="button" class="dashboard-toolbar-button dashboard-widgets-button" onclick="toggleDashboardWidgets(); return false;" aria-expanded="false"><i class="fa fa-th-large" aria-hidden="true"></i><span><?php echo __('Widgets','dashboard'); ?></span></button>
 	<a class="dashboard-toolbar-button" href="https://github.com/hamkms/glpi-dash-13#readme" target="_blank" rel="noopener noreferrer"><i class="fa fa-question-circle" aria-hidden="true"></i><span><?php echo __('Help'); ?></span></a>
+	<select id="dashboard-reload-interval" class="dashboard-toolbar-select" aria-label="<?php echo __('Auto-refresh interval', 'dashboard'); ?>">
+		<option value="0"><?php echo __('Manual', 'dashboard'); ?></option>
+		<option value="30">30s</option>
+		<option value="45">45s</option>
+		<option value="60">60s</option>
+		<option value="120">120s</option>
+		<option value="240">240s</option>
+		<option value="300">300s</option>
+	</select>
+	<button type="button" id="dashboard-reload-button" class="dashboard-toolbar-button"><i class="fa fa-refresh" aria-hidden="true"></i><span id="dashboard-reload-count" class="dashboard-reload-count"></span></button>
  </div>
 <div id="dashboard-display-controls" class="hide-setting">
 	<button type="button" class="dashboard-control-close" aria-label="<?php echo __('Close'); ?>"><i class="fa fa-times" aria-hidden="true"></i></button>
@@ -460,6 +470,7 @@ $(document).on('click', '.dashboard-control-close', function () {
 	}
 });
 </script>
+<script src="js/dashboard-reload.js?v=20261227.1"></script>
 <script>
 </script>
 <!-- <div id="pad-wrapper"> -->
