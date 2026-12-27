@@ -95,7 +95,7 @@ $grfm = array_keys($arr_grfm) ;
 $quantm = array_values($arr_grfm) ;
 
 $grfm3 = json_encode($grfm, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantm2 = implode(',',$quantm);
+$quantm2 = json_encode(array_map('intval', $quantm), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $opened = array_sum($quantm);
 
@@ -205,7 +205,7 @@ $grfa = array_keys($arr_grfa) ;
 $quanta = array_values($arr_grfa) ;
 
 $grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quanta2 = implode(',',$quanta);
+$quanta2 = json_encode(array_map('intval', $quanta), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $late = array_sum($quanta);
 
@@ -271,7 +271,7 @@ $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
 
 $grfs3 = json_encode($grfs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quants2 = implode(',',$quants);
+$quants2 = json_encode(array_map('intval', $quants), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $solved = array_sum($quants);
 
@@ -335,10 +335,9 @@ else {
 }
 
 $grff = array_keys($arr_grff) ;
-$grff = implode("','",$grff);
 
 $quantf = array_values($arr_grff) ;
-$quantf2 = implode(',',$quantf);
+$quantf2 = json_encode(array_map('intval', $quantf), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $closed = array_sum($quantf);
 
@@ -389,190 +388,191 @@ $grfsat = array_keys($arr_sat) ;
 $quantsat = array_values($arr_sat);
 
 $grfsat3 = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantsat2 = implode(',',$quantsat);
+$quantsat2 = json_encode(array_map('floatval', $quantsat), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $satisf = round(array_sum($quantsat),0);
 
-echo "
+$titleJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$openedNameJson = json_encode(__('Opened','dashboard') . ' (' . $opened . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$solvedNameJson = json_encode(__('Solved','dashboard') . ' (' . $solved . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$lateNameJson = json_encode(__('Late','dashboard') . ' (' . $late . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$closedNameJson = json_encode(__('Closed','dashboard') . ' (' . $closed . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$satisfactionNameJson = json_encode(__('Satisfaction','dashboard') . ' (' . $satisf . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$hasSat = (array_sum($quantsat) != 0) ? 'true' : 'false';
+
+$script = <<<'HTML'
 <script type='text/javascript'>
+
 $(function () {
 
-        $('#graf_linhas').highcharts({
-            chart: {";
+	if (!window.dashboardChart) {
+		return;
+	}
 
-if(array_sum($quantsat) != 0) {
-	echo        "type: 'line', \n";
-}
-else {
-	echo        "type: 'areaspline',";
-}
+	var categories = __CATEGORIES__;
+	var opened = __OPENED__;
+	var solved = __SOLVED__;
+	var late = __LATE__;
+	var closed = __CLOSED__;
+	var satisfaction = __SATISFACTION__;
+	var chartTitle = __TITLE__;
+	var openedName = __OPENED_NAME__;
+	var solvedName = __SOLVED_NAME__;
+	var lateName = __LATE_NAME__;
+	var closedName = __CLOSED_NAME__;
+	var satisfactionName = __SATISFACTION_NAME__;
+	var hasSat = __HAS_SAT__;
 
-echo           "height: 460
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-            },
-            title: {
-                text: '".__('Tickets','dashboard')."'
-            },
-            legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                borderWidth: 0,
-                adjustChartSize: true
-            },
-            xAxis: {
-                categories: $grfm3,
-                labels: {
-                    rotation: -55,
-                    align: 'right',
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }
-                }
+	var series = [
+		{
+			name: openedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: opened
+		},
+		{
+			name: solvedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: solved
+		},
+		{
+			name: lateName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: late
+		},
+		{
+			name: closedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: closed
+		}
+	];
 
-            },
-          		 ";
+	var legendData = [openedName, solvedName, lateName, closedName];
+	var yAxis = [
+		{
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		}
+	];
 
-if(array_sum($quantsat) != 0) {
+	if (hasSat) {
+		series.unshift({
+			name: satisfactionName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			yAxisIndex: 1,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				formatter: function (params) {
+					return Math.round(params.value) + ' %';
+				},
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: satisfaction
+		});
+		legendData.unshift(satisfactionName);
+		yAxis.push({
+			type: 'value',
+			min: 0,
+			max: 100,
+			position: 'right',
+			axisLabel: {
+				formatter: '{value} %',
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		});
+	}
 
-     echo  "
-            yAxis: [{
-	 						minPadding: 0,
-   	 					maxPadding: 0,
-    						min: 0,
-   						showLastLabel:false,
+	window.dashboardChart('graf_linhas', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			data: legendData
+		},
+		grid: {
+			left: 16,
+			right: hasSat ? 50 : 30,
+			top: 64,
+			bottom: 60,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: categories,
+			axisLabel: {
+				rotate: -55,
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: yAxis,
+		series: series
+	}, {
+		height: 460
+	});
+});
 
-                title: { // Primary yAxis
-                    text: '".__('Tickets','dashboard')."'
-                }
-             },
+</script>
+HTML;
 
-          		{ // Secondary yAxis
-                title: {
-                    text: '".__('Satisfaction','dashboard')."',
-                    style: {
-                       // color: '#4572A7'
-                    }
-                },
-                labels: {
-                    format: '{value} %',
-                    style: {
-                       // color: '#4572A7'
-                    }
-                },
-                opposite: true
-            }],
-            ";
+$script = str_replace('__CATEGORIES__', $grfm3, $script);
+$script = str_replace('__OPENED__', $quantm2, $script);
+$script = str_replace('__SOLVED__', $quants2, $script);
+$script = str_replace('__LATE__', $quanta2, $script);
+$script = str_replace('__CLOSED__', $quantf2, $script);
+$script = str_replace('__SATISFACTION__', $quantsat2, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__OPENED_NAME__', $openedNameJson, $script);
+$script = str_replace('__SOLVED_NAME__', $solvedNameJson, $script);
+$script = str_replace('__LATE_NAME__', $lateNameJson, $script);
+$script = str_replace('__CLOSED_NAME__', $closedNameJson, $script);
+$script = str_replace('__SATISFACTION_NAME__', $satisfactionNameJson, $script);
+$script = str_replace('__HAS_SAT__', $hasSat, $script);
 
-         }
-
-else {
-
-echo "      yAxis: {
-	 						minPadding: 0,
-   	 					maxPadding: 0,
-    						min: 0,
-   						showLastLabel:false,
-
-                title: { // Primary yAxis
-                    text: '".__('Tickets','dashboard')."'
-                }
-             },  ";
-      }
-
-         echo  "plotOptions: {
-                column: {
-                    pointPadding: 0.2,
-  		              borderWidth: 2,
-      	           borderColor: 'white',
-         	        shadow:true,
-                	  showInLegend: true
-                },
-                areaspline: {
-                    fillOpacity: 0.5
-                }
-                },
-
-            tooltip: {
-                shared: true
-            },
-            credits: {
-                enabled: false
-            },
-
-          series: [";
-
-if(array_sum($quantsat) != 0) {
-
-          echo  "
-					{ // satisfacao
-                name: '".__('Satisfaction','dashboard')." (".$satisf.")',
-
-                type: 'column',
-                yAxis: 1,
-
-          		data: [$quantsat2],
-                tooltip: {
-                    valueSuffix: ' %'
-                },
-                    dataLabels: {
-                    enabled: true,
-                    align: 'center',
-                    x: 1,
-                    y: 1,
-                    format: '{y} %',
-                    style: {
-                    },
-                    formatter: function () {
-                    return Highcharts.numberFormat(this.y, 0, '','');
-                }
-                },
-
-                },";
-            }
-
-echo "
-          		 {
-                name: '".__('Opened','dashboard')." (".$opened.")',
-
-                 dataLabels: {
-                    enabled: true
-
-                    },
-                data: [$quantm2]
-                },
-
-    				{
-                name: '" . __('Solved','dashboard')." (".$solved.")',
-                dataLabels: {
-                    enabled: false
-                },
-                data: [$quants2]
-                },
-
-                {
-                name: '".__('Late','dashboard')." (".$late.")',
-
-                dataLabels: {
-                    enabled: true
-                    },
-                data: [$quanta2]
-                },
-
-                {
-                name: '".__('Closed','dashboard')." (".$closed.")',
-                dataLabels: {
-                    enabled: false
-                    },
-                data: [$quantf2]
-                },
-                ]
-        });
-    });
-  </script>
-";
+echo $script;
 
 		?>

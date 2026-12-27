@@ -81,7 +81,7 @@ $grfm = array_keys($arr_grfm) ;
 $quantm = array_values($arr_grfm) ;
 
 $grfm3 = json_encode($grfm, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantm2 = implode(',',$quantm);
+$quantm2 = json_encode(array_map('intval', $quantm), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $status = "('5','6')"	;
 
@@ -163,7 +163,7 @@ $grfa = array_keys($arr_open) ;
 $quanta = array_values($arr_open) ;
 
 $grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quanta2 = implode(',',$quanta);
+$quanta2 = json_encode(array_map('intval', $quanta), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 
 if($interval >= "31") {
@@ -219,7 +219,7 @@ $grff = array_keys($arr_grff) ;
 $quantf = array_values($arr_grff) ;
 
 $grff3 = json_encode($grff, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantf2 = implode(',',$quantf);
+$quantf2 = json_encode(array_map('intval', $quantf), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 
 
@@ -283,206 +283,177 @@ $grfsat = array_keys($arr_sat) ;
 $quantsat = array_values($arr_sat);
 
 $grfsat3 = json_encode($grfsat, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantsat2 = implode(',',$quantsat);
+$quantsat2 = json_encode(array_map('floatval', $quantsat), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 
 if($contador >= 1) {
 
-echo "
+	$titleJson = json_encode(__('Satisfaction','dashboard') . ' - ' . __('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$openedNameJson = json_encode(__('Opened','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$closedNameJson = json_encode(__('Closed','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$lateNameJson = json_encode(__('Late','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$satisfactionNameJson = json_encode(__('Satisfaction','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$hasSat = (array_sum($quantsat) != 0) ? 'true' : 'false';
+
+	$script = <<<'HTML'
 <script type='text/javascript'>
+
 $(function () {
 
-//Highcharts.setOptions({
-//    colors: [
-//   '#4572A7', '#000099', '#89A54E', '#80699B', '#3D96AE', '#DB843D', '#92A8CD', '#A47D7C', '#B5CA92']
-//    });
+	if (!window.dashboardChart) {
+		return;
+	}
 
-        $('#graf_sat').highcharts({
-            chart: {";
+	var categories = __CATEGORIES__;
+	var opened = __OPENED__;
+	var closed = __CLOSED__;
+	var late = __LATE__;
+	var satisfaction = __SATISFACTION__;
+	var chartTitle = __TITLE__;
+	var openedName = __OPENED_NAME__;
+	var closedName = __CLOSED_NAME__;
+	var lateName = __LATE_NAME__;
+	var satisfactionName = __SATISFACTION_NAME__;
+	var hasSat = __HAS_SAT__;
 
-if(array_sum($quantsat) != 0) {
-	echo        "type: 'line', \n";
-}
-else {
-	echo        "type: 'areaspline',";
-}
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
 
-echo           "height: 460
+	var series = [
+		{
+			name: openedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: opened
+		},
+		{
+			name: closedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: closed
+		},
+		{
+			name: lateName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: late
+		}
+	];
 
-            },
-            title: {
-                text: '".__('Satisfaction','dashboard')." - ".__('Tickets','dashboard')."'
-            },
-            legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                //floating: true,
-                borderWidth: 0,
-                //backgroundColor: '#FFFFFF',
-                adjustChartSize: true
-            },
-            xAxis: {
-                categories: $grfm3,
-                labels: {
-                    rotation: -55,
-                    align: 'right',
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }
-                }
+	var legendData = [openedName, closedName, lateName];
+	var yAxis = [
+		{
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		}
+	];
 
-            },
-          		 ";
+	if (hasSat) {
+		series.unshift({
+			name: satisfactionName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			yAxisIndex: 1,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				formatter: function (params) {
+					return Math.round(params.value) + ' %';
+				},
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: satisfaction
+		});
+		legendData.unshift(satisfactionName);
+		yAxis.push({
+			type: 'value',
+			min: 0,
+			max: 100,
+			position: 'right',
+			axisLabel: {
+				formatter: '{value} %',
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		});
+	}
 
-if(array_sum($quantsat) != 0) {
+	window.dashboardChart('graf_sat', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			data: legendData
+		},
+		grid: {
+			left: 16,
+			right: hasSat ? 50 : 30,
+			top: 64,
+			bottom: 60,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: categories,
+			axisLabel: {
+				rotate: -55,
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: yAxis,
+		series: series
+	}, {
+		height: 460
+	});
+});
 
-     echo  "
-            yAxis: [{
-	 						minPadding: 0,
-   	 					maxPadding: 0,
-    						min: 0,
-    						//max:1,
-   						showLastLabel:false,
-    						//tickInterval:1,
+</script>
+HTML;
 
-                title: { // Primary yAxis
-                    text: '".__('Tickets','dashboard')."'
-                }
-             },
+	$script = str_replace('__CATEGORIES__', $grfm3, $script);
+	$script = str_replace('__OPENED__', $quantm2, $script);
+	$script = str_replace('__CLOSED__', $quantf2, $script);
+	$script = str_replace('__LATE__', $quanta2, $script);
+	$script = str_replace('__SATISFACTION__', $quantsat2, $script);
+	$script = str_replace('__TITLE__', $titleJson, $script);
+	$script = str_replace('__OPENED_NAME__', $openedNameJson, $script);
+	$script = str_replace('__CLOSED_NAME__', $closedNameJson, $script);
+	$script = str_replace('__LATE_NAME__', $lateNameJson, $script);
+	$script = str_replace('__SATISFACTION_NAME__', $satisfactionNameJson, $script);
+	$script = str_replace('__HAS_SAT__', $hasSat, $script);
 
-          		{ // Secondary yAxis
-                title: {
-                    text: '".__('Satisfaction','dashboard')."',
-                    style: {
-                        color: '#4572A7'
-                    }
-                },
-                labels: {
-                    format: '{value} %',
-                    style: {
-                        color: '#4572A7'
-                    }
-                },
-                opposite: true
-            }],
-            ";
-
-         }
-
-else {
-
-echo "      yAxis: {
-	 						minPadding: 0,
-   	 					maxPadding: 0,
-    						min: 0,
-    						//max:1,
-   						showLastLabel:false,
-    						//tickInterval:1,
-
-                title: { // Primary yAxis
-                    text: '".__('Tickets','dashboard')."'
-                }
-             },  ";
-      }
-
-         echo  "plotOptions: {
-                column: {
-                    pointPadding: 0.2,
-  		              borderWidth: 2,
-      	           borderColor: 'white',
-         	        shadow:true,
-                	  showInLegend: true
-                },
-                areaspline: {
-                    fillOpacity: 0.5
-                }
-                },
-
-            tooltip: {
-                shared: true
-            },
-            credits: {
-                enabled: false
-            },
-
-          series: [";
-
-if(array_sum($quantsat) != 0) {
-
-          echo  "
-					{ // satisfacao
-                name: '".__('Satisfaction','dashboard')."',
-                color: '#C4D9F1',
-                type: 'column',
-                yAxis: 1,
-
-          		data: [".$quantsat2."],
-                tooltip: {
-                    valueSuffix: ' %'
-                },
-                    dataLabels: {
-                    enabled: true,
-                    //color: '#000099',
-                    align: 'center',
-                    x: 1,
-                    y: 1,
-                    format: '{y} %',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    },
-                    formatter: function () {
-                    return Highcharts.numberFormat(this.y, 0, '','');
-                }
-                },
-
-                },";
-            }
-
-echo "
-          		 {
-                name: '".__('Opened','dashboard')."',
-                color: '#4572A7',
-                 dataLabels: {
-                    enabled: true,
-                   // color: '#000000',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif',
-                        //fontWeight: 'bold'
-                    },
-                    },
-                data: [$quantm2]
-                },
-
-                {
-                name: '".__('Closed','dashboard')."',
-                color: '#89A54E',
-                data: [$quantf2]
-                },
-
-                {
-                name: '".__('Late','dashboard')."',
-                color: '#800000',
-                dataLabels: {
-                    enabled: true,
-                    //color: '#800000',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif',
-                        //fontWeight: 'bold'
-                    },
-                    },
-                data: [$quanta2]
-                }]
-        });
-    });
-  </script>
-";
+	echo $script;
 }
 }
 

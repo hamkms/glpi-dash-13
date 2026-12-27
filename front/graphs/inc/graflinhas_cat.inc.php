@@ -142,7 +142,7 @@ else {
 }
 
 $quantm = array_values($arr_opened) ;
-$quantm2 = implode(',',$quantm);
+$quantm2 = json_encode(array_map('intval', $quantm), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 $version = substr($CFG_GLPI["version"],0,5);
 
@@ -218,76 +218,106 @@ else {
 $grff3 = json_encode($grff);*/
 
 $quantf = array_values($arr_closed) ;
-$quantf2 = implode(',',$quantf);
+$quantf2 = json_encode(array_map('intval', $quantf), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-echo "
+$titleJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$openedNameJson = json_encode(__('Opened','dashboard') . ' (' . array_sum($quantm) . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$closedNameJson = json_encode(__('Closed','dashboard') . ' (' . array_sum($quantf) . ')', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
 <script type='text/javascript'>
-$(function ()
-{
-        $('#graf_linhas').highcharts({
-            chart: {
-                type: 'column'
-            },
-            title: {
-                text: '".__('Tickets','dashboard')."'
-            },
-            legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                //floating: true,
-                borderWidth: 0,
-								adjustChartSize: true
-                //backgroundColor: '#FFFFFF'
-            },
-            xAxis: {
-                categories: $label,
-						  labels: {
-                    rotation: -55,
-                    align: 'right',
-                    style: {
-                        //fontSize: '11px',
-                        //fontFamily: 'Verdana, sans-serif'
-                    }
-                }
 
-            },
-            yAxis: {
-                title: {
-                    text: ''
-                }
-            },
-            tooltip: {
-                shared: true
-            },
-            credits: {
-                enabled: false
-            },
-            plotOptions: {
-                column: {
-                    fillOpacity: 0.5,
-                    borderWidth: 1,
-                	  borderColor: 'white',
-                	  shadow:true,
-                    dataLabels: {
-	                 	enabled: true
-	                 },
-                },
-            },
-          series: [{
+$(function () {
 
-                name: '".__('Opened','dashboard')." (".array_sum($quantm).")',
-                data: [$quantm2] },
+	if (!window.dashboardChart) {
+		return;
+	}
 
-                {
-                name: '".__('Closed','dashboard')." (".array_sum($quantf).")',
-                data: [$quantf2]
-            }]
-        });
-    });
-  </script>
-";
+	var categories = __CATEGORIES__;
+	var opened = __OPENED__;
+	var closed = __CLOSED__;
+	var chartTitle = __TITLE__;
+	var openedName = __OPENED_NAME__;
+	var closedName = __CLOSED_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf_linhas', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			data: [openedName, closedName]
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 60,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: categories,
+			axisLabel: {
+				rotate: -55,
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			name: openedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: opened
+		}, {
+			name: closedName,
+			type: 'bar',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: closed
+		}]
+	}, {
+		height: 450
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CATEGORIES__', $label, $script);
+$script = str_replace('__OPENED__', $quantm2, $script);
+$script = str_replace('__CLOSED__', $quantf2, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__OPENED_NAME__', $openedNameJson, $script);
+$script = str_replace('__CLOSED_NAME__', $closedNameJson, $script);
+
+echo $script;
 
 ?>
