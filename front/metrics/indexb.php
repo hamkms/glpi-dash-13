@@ -30,6 +30,7 @@
 	
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script>window.dashboardPalette = ['#2b908f', '#90ee7e', '#f45b5b', '#7798BF', '#aaeeee', '#ff0066', '#eeaaee', '#55BF3B', '#DF5353', '#7798BF', '#aaeeee'];</script>
 	<!--<script src="../js/highcharts-3d.js" type="text/javascript" ></script>-->
 	
 	<script src="reload.js"></script>	
