@@ -239,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
 <?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261215.3">
+<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">
 <script src="./js/glpi12-bridge.js"></script>
 
 <script type="text/javascript">

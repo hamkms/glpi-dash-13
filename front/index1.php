@@ -366,10 +366,7 @@ else {
   	 <?php 
 	  	echo '<link rel="stylesheet" type="text/css" href="./css/skin-'.$theme.'">'; 
 	  echo '<link rel="stylesheet" type="text/css" href="./css/style-'.$style.'">';
-    if (basename((string) $style) === 'default.css') {
-        echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
-    }
-    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261224.2">';
+    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">';
  	 ?>  	  	 
 </head>
 

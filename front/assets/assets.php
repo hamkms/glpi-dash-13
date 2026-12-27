@@ -208,7 +208,7 @@ foreach($arr_assets as $asset) {
 <script>window.jQuery && (window.$ = window.jQuery);</script>
 <script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261224.4"></script>
+<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
 <?php $chartTheme = dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>
 <script src="../js/themes/<?php echo $chartTheme; ?>"></script>
 <?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>
@@ -237,7 +237,7 @@ foreach($arr_assets as $asset) {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261224.2">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261227.1">
 <script src="../js/glpi12-bridge.js"></script>
 <script src="../js/assets.js?v=20261216.4" defer></script>
 
