@@ -238,36 +238,44 @@ $conta_cons = $DB->numrows($result_cham);
 
 //listar projetos
 
+$sql_agg_stat = "
+SELECT id, name, color, is_finished
+FROM glpi_projectstates";
+
+$result_agg_stat = $DB->doQuery($sql_agg_stat);
+$arr_agg_stat = array();
+while($row_agg = $DB->fetchAssoc($result_agg_stat)) {
+	$arr_agg_stat[$row_agg['id']] = $row_agg;
+}
+
+$sql_agg_task = "
+SELECT projects_id, COUNT(*) as tasks
+FROM glpi_projecttasks
+GROUP BY projects_id";
+
+$result_agg_task = $DB->doQuery($sql_agg_task);
+$arr_agg_task = array();
+while($row_agg = $DB->fetchAssoc($result_agg_task)) {
+	$arr_agg_task[$row_agg['projects_id']] = $row_agg['tasks'];
+}
+
+$sql_agg_time = "
+SELECT id, TIMESTAMPDIFF(SECOND,plan_start_date,plan_end_date) AS time, TIMESTAMPDIFF(SECOND,plan_start_date,NOW()) AS timer
+FROM glpi_projects";
+
+$result_agg_time = $DB->doQuery($sql_agg_time);
+$arr_agg_time = array();
+while($row_agg = $DB->fetchAssoc($result_agg_time)) {
+	$arr_agg_time[$row_agg['id']] = $row_agg;
+}
+
 $DB->dataSeek($result_cham, 0);
 while($row = $DB->fetchAssoc($result_cham)){
 
-	//status
-	$sql_stat = "
-	SELECT id, name, color, is_finished
-	FROM glpi_projectstates
-	WHERE id = ".$row['projectstates_id']." ";
-
-	$result_stat = $DB->doQuery($sql_stat) ;
-	$row_stat = $DB->fetchAssoc($result_stat);
-
-	//tasks
-	$sql_task = "
-	SELECT COUNT(*) as tasks
-	FROM glpi_projecttasks
-	WHERE projects_id = ".$row['id']." ";
-
-	$result_task = $DB->doQuery($sql_task) ;
-	$row_task = $DB->fetchAssoc($result_task);
-
-	//planned time
-	$sql_time = "SELECT TIMESTAMPDIFF(SECOND,plan_start_date,plan_end_date) AS time FROM glpi_projects WHERE id = ".$row['id']."";
-	$res_time = $DB->doQuery($sql_time);
-	$plan_time = $DB->result($res_time,0,'time');
-
-	//real time
-	$sql_timer = "SELECT TIMESTAMPDIFF(SECOND,plan_start_date,NOW()) AS timer FROM glpi_projects WHERE id = ".$row['id']."";
-	$res_timer = $DB->doQuery($sql_timer);
-	$plan_timer = $DB->result($res_timer,0,'timer');
+	$row_stat = isset($arr_agg_stat[$row['projectstates_id']]) ? $arr_agg_stat[$row['projectstates_id']] : array('name' => '', 'color' => '', 'is_finished' => 0);
+	$row_task = isset($arr_agg_task[$row['id']]) ? array('tasks' => $arr_agg_task[$row['id']]) : array('tasks' => 0);
+	$plan_time = isset($arr_agg_time[$row['id']]) ? $arr_agg_time[$row['id']]['time'] : null;
+	$plan_timer = isset($arr_agg_time[$row['id']]) ? $arr_agg_time[$row['id']]['timer'] : null;
 
 
 	//time percent

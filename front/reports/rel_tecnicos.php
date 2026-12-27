@@ -351,108 +351,136 @@ echo "
 	<tbody>";
 
 
-while($id_tec = $DB->fetchAssoc($result_tec)) {
-
-//chamados total
-$sql_total = "SELECT count( glpi_tickets.id ) AS total, glpi_tickets_users.users_id AS id
+$sql_agg_total = "
+SELECT glpi_tickets_users.users_id AS id, count( glpi_tickets.id ) AS total,
+SUM(glpi_tickets.status NOT IN ".$status_closed.") AS abertos
 FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
 WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
 AND glpi_tickets.date ".$datas2."
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
 AND glpi_tickets_users.users_id = glpi_users.id
 AND glpi_tickets.is_deleted = 0
 AND glpi_tickets_users.type = 2
 ". $entidade ."
 ". $grupo_tic ."
-". $grupo_tic1 ." " ;
+". $grupo_tic1 ."
+GROUP BY glpi_tickets_users.users_id";
 
-$result_total = $DB->doQuery($sql_total);
-$data_total = $DB->fetchAssoc($result_total);
+$result_agg_total = $DB->doQuery($sql_agg_total);
+$arr_agg_total = array();
+while($row_agg = $DB->fetchAssoc($result_agg_total)) {
+	$arr_agg_total[$row_agg['id']] = $row_agg;
+}
 
-$total = $data_total['total'];
-
-
-//chamados abertos
-$sql_ab = "SELECT count( glpi_tickets.id ) AS total, glpi_tickets_users.users_id AS id
-FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
-WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
-AND glpi_tickets.date ".$datas2."
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
-AND glpi_tickets.status NOT IN ".$status_closed."
-AND glpi_tickets_users.users_id = glpi_users.id
-AND glpi_tickets.is_deleted = 0
-AND glpi_tickets_users.type = 2
-". $entidade ."
-". $grupo_tic ."
-". $grupo_tic1 ." " ;
-
-$result_ab = $DB->doQuery($sql_ab);
-$data_ab = $DB->fetchAssoc($result_ab);
-
-$abertos = $data_ab['total'];
-
-
-//chamados solucionados
-$sql_sol = "SELECT count( glpi_tickets.id ) AS total, glpi_tickets_users.users_id AS id
+$sql_agg_solve = "
+SELECT glpi_tickets_users.users_id AS id,
+SUM(glpi_tickets.status = 5) AS solucionados,
+SUM(`glpi_tickets`.`time_to_resolve` IS NOT NULL
+AND `glpi_tickets`.`status` <> 4
+AND
+(
+  `glpi_tickets`.`solvedate` > `glpi_tickets`.`time_to_resolve`
+  OR (
+    `glpi_tickets`.`solvedate` IS NULL AND `glpi_tickets`.`time_to_resolve` < NOW()
+  )
+)) AS atrasados
 FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
 WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
 AND glpi_tickets.solvedate ".$datas2."
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
-AND glpi_tickets.status = 5
 AND glpi_tickets_users.users_id = glpi_users.id
 AND glpi_tickets.is_deleted = 0
 AND glpi_tickets_users.type = 2
 ". $entidade ."
 ". $grupo_tic ."
-". $grupo_tic1 ." " ;
+". $grupo_tic1 ."
+GROUP BY glpi_tickets_users.users_id";
 
-$result_sol = $DB->doQuery($sql_sol);
-$data_sol = $DB->fetchAssoc($result_sol);
+$result_agg_solve = $DB->doQuery($sql_agg_solve);
+$arr_agg_solve = array();
+while($row_agg = $DB->fetchAssoc($result_agg_solve)) {
+	$arr_agg_solve[$row_agg['id']] = $row_agg;
+}
 
-$solucionados = $data_sol['total'];
-
-
-//chamados fechados
-$sql_clo = "SELECT count( glpi_tickets.id ) AS total, glpi_tickets_users.users_id AS id
+$sql_agg_close = "
+SELECT glpi_tickets_users.users_id AS id, count( glpi_tickets.id ) AS total
 FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
 WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
 AND glpi_tickets.closedate ".$datas2."
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
 AND glpi_tickets.status = 6
 AND glpi_tickets_users.users_id = glpi_users.id
 AND glpi_tickets.is_deleted = 0
 AND glpi_tickets_users.type = 2
 ". $entidade ."
 ". $grupo_tic ."
-". $grupo_tic1 ." " ;
+". $grupo_tic1 ."
+GROUP BY glpi_tickets_users.users_id";
 
-$result_clo = $DB->doQuery($sql_clo);
-$data_clo = $DB->fetchAssoc($result_clo);
+$result_agg_close = $DB->doQuery($sql_agg_close);
+$arr_agg_close = array();
+while($row_agg = $DB->fetchAssoc($result_agg_close)) {
+	$arr_agg_close[$row_agg['id']] = $row_agg;
+}
 
-$fechados = $data_clo['total'];
-
-
-//satisfação por tecnico   , glpi_users.firstname AS fname , glpi_users.realname AS rname, glpi_users.name
-$query_sat = "
-SELECT glpi_users.id, avg( glpi_ticketsatisfactions.satisfaction ) AS media
+$query_agg_sat = "
+SELECT glpi_tickets_users.users_id AS id, avg( glpi_ticketsatisfactions.satisfaction ) AS media
 FROM glpi_tickets, glpi_ticketsatisfactions, glpi_tickets_users, glpi_users". $glpi_groups ."
 WHERE glpi_tickets.is_deleted = '0'
 AND glpi_ticketsatisfactions.tickets_id = glpi_tickets.id
 AND glpi_ticketsatisfactions.tickets_id = glpi_tickets_users.tickets_id
 AND glpi_users.id = glpi_tickets_users.users_id
 AND glpi_tickets_users.type = 2
-AND glpi_tickets.closedate ".$datas2." 
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
-".$entidade."
-".$grupo_tic."
-".$grupo_tic1." ";
+AND glpi_tickets.closedate ".$datas2."
+". $entidade ."
+". $grupo_tic ."
+". $grupo_tic1 ."
+GROUP BY glpi_tickets_users.users_id";
 
-$result_sat = $DB->doQuery($query_sat);
-$media = $DB->fetchAssoc($result_sat);
+$result_agg_sat = $DB->doQuery($query_agg_sat);
+$arr_agg_sat = array();
+while($row_agg = $DB->fetchAssoc($result_agg_sat)) {
+	$arr_agg_sat[$row_agg['id']] = $row_agg;
+}
+
+$sql_agg_back = "
+SELECT glpi_tickets_users.users_id AS id, count( glpi_tickets.id ) AS total
+FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
+WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
+AND glpi_tickets.date < '".$data_ini." 00:00:00'
+AND glpi_tickets.status <> 6
+AND glpi_tickets_users.users_id = glpi_users.id
+AND glpi_tickets.is_deleted = 0
+AND glpi_tickets_users.type = 2
+". $entidade ."
+". $grupo_tic ."
+". $grupo_tic1 ."
+GROUP BY glpi_tickets_users.users_id";
+
+$result_agg_back = $DB->doQuery($sql_agg_back);
+$arr_agg_back = array();
+while($row_agg = $DB->fetchAssoc($result_agg_back)) {
+	$arr_agg_back[$row_agg['id']] = $row_agg;
+}
+
+while($id_tec = $DB->fetchAssoc($result_tec)) {
+
+$id = $id_tec['id'];
+
+//chamados total
+$total = isset($arr_agg_total[$id]) ? $arr_agg_total[$id]['total'] : 0;
+
+//chamados abertos
+$abertos = isset($arr_agg_total[$id]) ? $arr_agg_total[$id]['abertos'] : 0;
+
+//chamados solucionados
+$solucionados = isset($arr_agg_solve[$id]) ? $arr_agg_solve[$id]['solucionados'] : 0;
+
+//chamados fechados
+$fechados = isset($arr_agg_close[$id]) ? $arr_agg_close[$id]['total'] : 0;
+
+//satisfação por tecnico
+$media = isset($arr_agg_sat[$id]) ? $arr_agg_sat[$id] : array('media' => null);
 
 $satisfacao = round(($media['media']/5)*100,1);
 $nota = round($media['media'],0);
-
 
 $total_cham = $abertos + $solucionados + $fechados;
 
@@ -484,52 +512,10 @@ if($conta_cons > 0) {
 else { $barra = 0;}
 
 //chamados atrasados
-$sql_due = "
-SELECT count( glpi_tickets.id ) AS total, glpi_tickets.id as ID
-FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
-WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
-AND `glpi_tickets`.`time_to_resolve` IS NOT NULL 
-AND `glpi_tickets`.`status` <> 4
-AND 
-(
-  `glpi_tickets`.`solvedate` > `glpi_tickets`.`time_to_resolve`  
-  OR (
-    `glpi_tickets`.`solvedate` IS NULL AND `glpi_tickets`.`time_to_resolve` < NOW()
-  )
-)
-AND glpi_tickets_users.type = 2
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
-AND glpi_tickets_users.users_id = glpi_users.id
-AND glpi_tickets.is_deleted = 0
-AND glpi_tickets.solvedate ".$datas2."
-". $entidade ."
-". $grupo_tic ."
-". $grupo_tic1 ." " ;
-
-$result_due = $DB->doQuery($sql_due);
-$data_due = $DB->fetchAssoc($result_due);
- 
-$atrasados = $data_due['total'];
-
+$atrasados = isset($arr_agg_solve[$id]) ? $arr_agg_solve[$id]['atrasados'] : 0;
 
 // backlog acumulado
-$sql_bac = "SELECT count( glpi_tickets.id ) AS total, glpi_tickets_users.users_id AS id
-FROM glpi_tickets_users, glpi_tickets, glpi_users". $glpi_groups ."
-WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
-AND glpi_tickets.date < '".$data_ini." 00:00:00' 
-AND glpi_tickets_users.users_id = ".$id_tec['id']."
-AND glpi_tickets.status <> 6
-AND glpi_tickets_users.users_id = glpi_users.id
-AND glpi_tickets.is_deleted = 0
-AND glpi_tickets_users.type = 2
-". $entidade ."
-". $grupo_tic ."
-". $grupo_tic1 ." " ;			
-
-$result_bac = $DB->doQuery($sql_bac);
-$data_bac = $DB->fetchAssoc($result_bac);
-
-$back_ac = $data_bac['total'];		
+$back_ac = isset($arr_agg_back[$id]) ? $arr_agg_back[$id]['total'] : 0;
 
 
 //backlog

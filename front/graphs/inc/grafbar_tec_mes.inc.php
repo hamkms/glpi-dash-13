@@ -51,66 +51,37 @@ while ($row = $DB->fetchAssoc($query_tec)) {
 }	
 
 	
-$DB->dataSeek($query_tec, 0);
-while ($row_result = $DB->fetchAssoc($query_tec)) {
+$sql_counts = "
+SELECT glpi_tickets_users.`users_id` AS id,
+SUM(glpi_tickets.status <> 6) AS conta_open,
+SUM(glpi_tickets.status = 6) AS conta_close
+FROM `glpi_tickets_users`, glpi_tickets, glpi_users
+WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
+AND glpi_tickets.date ".$datas."
+AND glpi_tickets_users.users_id = glpi_users.id
+AND glpi_tickets_users.type = 2
+AND glpi_tickets.is_deleted = 0
+".$entidade."
+GROUP BY glpi_tickets_users.`users_id`";
 
-	$sql_open = "
-	SELECT count( glpi_tickets.id ) AS conta, glpi_tickets_users.`users_id` AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-	FROM `glpi_tickets_users`, glpi_tickets, glpi_users
-	WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-	AND glpi_tickets.date ".$datas."
-	AND glpi_tickets_users.users_id = glpi_users.id
-	AND glpi_tickets_users.type = 2
-	AND glpi_tickets.is_deleted = 0
-	AND glpi_tickets.status <> 6
-	".$entidade."
-	AND glpi_tickets_users.`users_id` = ".$row_result['id']."
-	GROUP BY `users_id`
-	ORDER BY name ASC ";
-	
-	$query_open = $DB->doQuery($sql_open);
-	
-	$res_open = $DB->fetchAssoc($query_open);
-	
-	$v_row_result = $row_result['name']." ".$row_result['sname'];
-		if($res_open['conta'] != '') {
-			$arr_open[$v_row_result] = $res_open['conta'];
-		}
-		else {
-			$arr_open[$v_row_result] = 0;
-		}
+$query_counts = $DB->doQuery($sql_counts);
+
+$arr_counts = array();
+while ($row_counts = $DB->fetchAssoc($query_counts)) {
+	$arr_counts[$row_counts['id']] = $row_counts;
 }
 
-
-//closed
 $DB->dataSeek($query_tec, 0);
 while ($row_result = $DB->fetchAssoc($query_tec)) {
-
-	$sql_close = "
-	SELECT count( glpi_tickets.id ) AS conta, glpi_tickets_users.`users_id` AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-	FROM `glpi_tickets_users`, glpi_tickets, glpi_users
-	WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-	AND glpi_tickets.date ".$datas."
-	AND glpi_tickets_users.users_id = glpi_users.id
-	AND glpi_tickets_users.type = 2
-	AND glpi_tickets.is_deleted = 0
-	AND glpi_tickets.status = 6
-	".$entidade."
-	AND glpi_tickets_users.`users_id` = ".$row_result['id']."
-	GROUP BY `users_id`
-	ORDER BY name ASC ";
-	
-	$query_close = $DB->doQuery($sql_close);
-	
-	$res_close = $DB->fetchAssoc($query_close);
-	
 	$v_row_result = $row_result['name']." ".$row_result['sname'];
-		if($res_close['conta'] != '') {
-			$arr_close[$v_row_result] = $res_close['conta'];
-		}
-		else {
-			$arr_close[$v_row_result] = 0;
-		}
+	if(isset($arr_counts[$row_result['id']])) {
+		$arr_open[$v_row_result] = (int) $arr_counts[$row_result['id']]['conta_open'];
+		$arr_close[$v_row_result] = (int) $arr_counts[$row_result['id']]['conta_close'];
+	}
+	else {
+		$arr_open[$v_row_result] = 0;
+		$arr_close[$v_row_result] = 0;
+	}
 }
 
 //$contador = $DB->numrows($query_open);

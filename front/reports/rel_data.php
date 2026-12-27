@@ -441,6 +441,48 @@ else {
 			</thead>
 		<tbody>";
 
+		$cham_ids = array();
+		while($row_id = $DB->fetchAssoc($result_cham)) {
+			$cham_ids[] = (int) $row_id['id'];
+		}
+		$DB->dataSeek($result_cham, 0);
+
+		$arr_req = array();
+		$arr_tec = array();
+		if(!empty($cham_ids)) {
+			$cham_ids_str = implode(",", $cham_ids);
+
+			$sql_req = "SELECT glpi_tickets_users.tickets_id AS tid, glpi_users.firstname AS name, glpi_users.realname AS sname, glpi_tickets_users.alternative_email AS amail
+			FROM glpi_tickets, glpi_tickets_users
+			LEFT OUTER JOIN glpi_users on glpi_tickets_users.users_id = glpi_users.id
+			WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
+			AND glpi_tickets.id IN (".$cham_ids_str.")
+			AND glpi_tickets_users.type = 1
+			".$entidade." ";
+
+			$result_req = $DB->doQuery($sql_req);
+			while($row_req = $DB->fetchAssoc($result_req)) {
+				if(!isset($arr_req[$row_req['tid']])) {
+					$arr_req[$row_req['tid']] = $row_req;
+				}
+			}
+
+			$sql_tec = "SELECT glpi_tickets_users.tickets_id AS tid, glpi_users.firstname AS name, glpi_users.realname AS sname
+			FROM `glpi_tickets_users` , glpi_tickets, glpi_users
+			WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
+			AND glpi_tickets.id IN (".$cham_ids_str.")
+			AND glpi_tickets_users.`users_id` = glpi_users.id
+			AND glpi_tickets_users.type = 2
+			".$entidade." ";
+
+			$result_tec = $DB->doQuery($sql_tec);
+			while($row_tec_row = $DB->fetchAssoc($result_tec)) {
+				if(!isset($arr_tec[$row_tec_row['tid']])) {
+					$arr_tec[$row_tec_row['tid']] = $row_tec_row;
+				}
+			}
+		}
+
 		while($row = $DB->fetchAssoc($result_cham)){
 
 		    $status1 = $row['status'];
@@ -451,38 +493,8 @@ else {
 		    if($status1 == "5" ) { $status1 = "solved";}
 		    if($status1 == "6" ) { $status1 = "closed";}
 
-			//requerente
-/*			$sql_user = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-			FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-			WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-			AND glpi_tickets.id = ". $row['id'] ."
-			AND glpi_tickets_users.`users_id` = glpi_users.id
-			AND glpi_tickets_users.type = 1
-			".$entidade." ";*/
-			
-			//requerente
-			$sql_user = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname, glpi_tickets_users.alternative_email AS amail
-			FROM glpi_tickets, glpi_tickets_users
-			LEFT OUTER JOIN glpi_users on glpi_tickets_users.users_id = glpi_users.id
-			WHERE glpi_tickets.id = glpi_tickets_users.tickets_id
-			AND glpi_tickets.id = ". $row['id'] ."
-			AND glpi_tickets_users.type = 1
-			".$entidade." ";
-
-			$result_user = $DB->doQuery($sql_user);
-			$row_user = $DB->fetchAssoc($result_user);
-
-			//tecnico
-			$sql_tec = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-			FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-			WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-			AND glpi_tickets.id = ". $row['id'] ."
-			AND glpi_tickets_users.`users_id` = glpi_users.id
-			AND glpi_tickets_users.type = 2
-			".$entidade." ";
-
-			$result_tec = $DB->doQuery($sql_tec);
-			$row_tec = $DB->fetchAssoc($result_tec);
+			$row_user = isset($arr_req[$row['id']]) ? $arr_req[$row['id']] : false;
+			$row_tec = isset($arr_tec[$row['id']]) ? $arr_tec[$row['id']] : false;
 
 			echo "
 			<tr style='font-weight:normal;'>
