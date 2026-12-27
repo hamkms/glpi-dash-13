@@ -95,7 +95,7 @@ $grfa = array_keys($arr_grfa) ;
 $quanta = array_values($arr_grfa) ;
 
 $grfa3 = json_encode($grfa, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quanta2 = implode(',',$quanta);
+$quanta2 = json_encode(array_map('intval', $quanta), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 
 // requests
@@ -180,7 +180,7 @@ $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
 
 $grfs3 = json_encode($grfs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quants2 = implode(',',$quants);
+$quants2 = json_encode(array_map('intval', $quants), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
 // problems
 if($interval >= "31") {
@@ -260,77 +260,126 @@ $grfp = array_keys($arr_grfp) ;
 $quantp = array_values($arr_grfp) ;
 
 $grfp3 = json_encode($grfp, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quantp2 = implode(',',$quantp);
+$quantp2 = json_encode(array_map('intval', $quantp), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-echo "
+$titleJson = json_encode(__('Tickets','dashboard') . ' ' . __('by Type','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$yAxisTitleJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$incidentNameJson = json_encode(__('Incident'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$requestNameJson = json_encode(__('Request'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$problemNameJson = json_encode(__('Problem'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+$script = <<<'HTML'
 <script type='text/javascript'>
+
 $(function () {
-        $('#graf_tipo').highcharts({
-            chart: {
-                type: 'column'
-            },
-            title: {
-                text: '".__('Tickets','dashboard')." ".__('by Type','dashboard')."'
-            },
-            xAxis: {
-                categories: $grfp3
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: '".__('Tickets','dashboard')."'
-                },
-                stackLabels: {
-                    enabled: true,
-                    style: {
-                        //fontWeight: 'bold',
-                        //color: (Highcharts.theme && Highcharts.theme.textColor) || 'gray'
-                    }
-                }
-            },
-     			legend: {
-                layout: 'horizontal',
-                align: 'center',
-                verticalAlign: 'bottom',
-                x: 0,
-                y: 0,
-                //floating: true,
-                borderWidth: 0,
-                //backgroundColor: '#FFFFFF',
-                adjustChartSize: true
-            },
-                tooltip: {
-                pointFormat: '<span style=\"color:{series.color}\">{series.name}</span>: <b>{point.y}</b> ({point.percentage:.0f}%)<br/>',
-                shared: true
-            },
-            plotOptions: {
-                column: {
-                    stacking: 'normal',
-                    dataLabels: {
-                        enabled: false,
-                        x: 5,
-                        y:0,
-                        color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white',
-                        style: {
-                            textShadow: '0 0 3px black, 0 0 3px black'
-                        }
-                    }
-                }
-            },
-            series: [{
-                name: '".__('Incident')."',
-                data: [$quanta2]
-            }, {
-                name: '".__('Request')."',
-                data: [$quants2]
-            }, {
-                name: '".__('Problem')."',
-                data: [$quantp2]
-            }]
-        });
-    });
 
-  </script>
-";
+	if (!window.dashboardChart) {
+		return;
+	}
 
-		?>
+	var categories = __CATEGORIES__;
+	var incidents = __INCIDENTS__;
+	var requests = __REQUESTS__;
+	var problems = __PROBLEMS__;
+	var chartTitle = __TITLE__;
+	var yAxisTitle = __Y_AXIS_TITLE__;
+	var incidentName = __INCIDENT_NAME__;
+	var requestName = __REQUEST_NAME__;
+	var problemName = __PROBLEM_NAME__;
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf_tipo', {
+		title: {
+			text: chartTitle
+		},
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			data: [incidentName, requestName, problemName]
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 64,
+			bottom: 40,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'category',
+			data: categories,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		yAxis: {
+			type: 'value',
+			min: 0,
+			name: yAxisTitle,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		series: [{
+			name: incidentName,
+			type: 'bar',
+			stack: 'total',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: incidents
+		}, {
+			name: requestName,
+			type: 'bar',
+			stack: 'total',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: requests
+		}, {
+			name: problemName,
+			type: 'bar',
+			stack: 'total',
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			data: problems
+		}]
+	}, {
+		height: 450
+	});
+});
+
+</script>
+HTML;
+
+$script = str_replace('__CATEGORIES__', $grfp3, $script);
+$script = str_replace('__INCIDENTS__', $quanta2, $script);
+$script = str_replace('__REQUESTS__', $quants2, $script);
+$script = str_replace('__PROBLEMS__', $quantp2, $script);
+$script = str_replace('__TITLE__', $titleJson, $script);
+$script = str_replace('__Y_AXIS_TITLE__', $yAxisTitleJson, $script);
+$script = str_replace('__INCIDENT_NAME__', $incidentNameJson, $script);
+$script = str_replace('__REQUEST_NAME__', $requestNameJson, $script);
+$script = str_replace('__PROBLEM_NAME__', $problemNameJson, $script);
+
+echo $script;
+
+ 		?>
