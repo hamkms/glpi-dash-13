@@ -51,8 +51,6 @@ else {
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
 <!-- gauge -->
-<script src="../js/raphael.2.1.0.min.js"></script>
-<script src="../js/justgage.1.0.1.min.js"></script>
 
 <script src="../js/bootstrap-datepicker.js"></script>
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">

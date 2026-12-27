@@ -165,7 +165,6 @@ else {
  
 	<script src="js/jquery.js"></script>
 	<script src="js/menu.js"></script>
-	<script src="js/material.min.js"></script>      		
 	
 <script type="text/javascript">
 	function setIframeHeight(iframe) {

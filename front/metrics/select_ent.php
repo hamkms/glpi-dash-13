@@ -20,7 +20,6 @@ Session::checkRight("profile", READ);
   <link href="../css/font-awesome.css" type="text/css" rel="stylesheet" />
   
   <script src="../js/jquery.min.js" type="text/javascript" ></script>
-  <script src="../js/jquery.jclock.js"></script>
   
 	<link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 	<script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>

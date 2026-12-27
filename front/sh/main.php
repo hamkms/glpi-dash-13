@@ -117,18 +117,6 @@ $theme = dashboard_allowed_theme($theme, 'skin-default.css');
      <![endif]-->
      <script src="js/jquery.js"></script>
 
-<script type="text/javascript">
-$(function($) {
-var options = {
-timeNotation: '24h',
-am_pm: false,
-fontFamily: 'Open Sans',
-fontSize: '11pt',
-foreground: '#FFF'
-}
-$('#clock').jclock(options);
-});
-</script> 
 </head>
   <body style="background-color: #fff; margin-left: 0%;">
 		<div id='container-fluid' style="background-color: #fff;" >			
@@ -663,43 +651,18 @@ $('html, body').animate({ scrollTop: 0 }, 'slow');
 <!-- Include all compiled plugins (below), or include individual files as needed -->
 <script src="js/jquery-ui-1.10.2.custom.min.js"></script>
  
-<script src="js/jquery.accordion.js"></script>
-<script src="js/jquery.easy-pie-chart.js"></script>
 
-<script src="js/bootstrap-switch.js"></script>
 
-<script src="js/highcharts.js" type="text/javascript" ></script>
 <script src="js/echarts.min.js"></script>
 <script src="js/dashboard-echarts.js?v=20261225.1"></script>
-<script src="js/highcharts-3d.js" type="text/javascript" ></script>
-<script src="js/modules/exporting.js" type="text/javascript" ></script>
-<script src="js/themes/grid.js" type="text/javascript" ></script>
 
-<!-- knob -->
-<script src="js/jquery.knob.js"></script>
 
-<!-- flot charts -->    
-<script src="js/jquery.flot.js"></script>
-<script src="js/jquery.flot.stack.js"></script>
-<script src="js/jquery.flot.resize.js"></script>
-<script src="js/jquery.flot.pie.min.js"></script>
-<script src="js/jquery.flot.valuelabels.js"></script>
-<script src="js/theme.js"></script>         
-<script src="js/jquery.jclock.js"></script>
 
 <!-- odometer -->
 <link href="css/odometer.css" rel="stylesheet">
 <script src="js/odometer.js"></script>
 
-       <script>
-           $(document).ready(function(){
-               $("[name='my-checkbox']").bootstrapSwitch();
-           });
-       </script>
 
-       <!-- Remove below two lines in production --> 
        
-       <script src="js/theme-options.js"></script>       
-       <script src="js/core.js"></script>
 </body>
 </html>

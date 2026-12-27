@@ -28,13 +28,10 @@
    <script src="controlfrog-plugins.js"></script>
 	<link href="../css/font-awesome.css" type="text/css" rel="stylesheet" /> 
 	
-	<script src="../js/highcharts.js" type="text/javascript" ></script>
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=20261225.1"></script>
 	<!--<script src="../js/highcharts-3d.js" type="text/javascript" ></script>-->
-	<script src="../js/themes/dark-unica.js" type="text/javascript" ></script>
 	
-	<script src="../js/modules/no-data-to-display.js" type="text/javascript" ></script>
 	<script src="reload.js"></script>	
 	<script src="reload_param.js"></script>	
     

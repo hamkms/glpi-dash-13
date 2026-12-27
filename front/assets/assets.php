@@ -206,18 +206,13 @@ foreach($arr_assets as $asset) {
 <link href="../css/font-awesome.css" type="text/css" rel="stylesheet" />
 <script src="../js/jquery.min.js" type="text/javascript"></script>
 <script>window.jQuery && (window.$ = window.jQuery);</script>
-<script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=20261225.1"></script>
-<?php $chartTheme = dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>
-<script src="../js/themes/<?php echo $chartTheme; ?>"></script>
 <?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$styleName.'">';  ?>
 <?php if ($styleName === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<script src="../js/glpi12-theme.js"></script>
-<script src="../js/modules/exporting.js"></script>
 
 <script src="../js/media/js/jquery.dataTables.min.js"></script>
 <link href="../js/media/css/dataTables.bootstrap.css" type="text/css" rel="stylesheet" />
@@ -360,8 +355,6 @@ foreach($arr_assets as $asset) {
 	</div>
 </div>		
 
-<!-- Highcharts export xls, csv -->
-<script src="../js/export-csv.js"></script>
 
 </body>
 </html>

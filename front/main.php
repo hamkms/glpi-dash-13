@@ -958,12 +958,7 @@ $info = $DB->result($result_info,0,'value');
 <!-- <script src="js/jquery-ui-1.10.2.custom.min.js"></script> -->
 
 <script src="js/jquery-ui.min.js" type="text/javascript"></script> 
-<script src="js/jquery.accordion.js"></script>            
-<script src="js/bootstrap-dropdown.js"></script>
-<script src="js/jquery.easy-pie-chart.js"></script> 
 
-<script src="js/bootstrap-switch.js"></script> 
-<script src="js/highcharts.js" type="text/javascript" ></script>
 <script src="js/echarts.min.js"></script>
 <script src="js/dashboard-echarts.js?v=20261225.1"></script>
 <script type="text/javascript">
@@ -978,35 +973,11 @@ window.dashboardPalette = [
 	'#a5b4fc'
 ];
 </script>
-<script src="js/highcharts-3d.js" type="text/javascript" ></script>
-<?php if (basename((string) $_SESSION['charts_colors']) === 'default.js') { ?>
-<script src="js/themes/default.js"></script>
-<?php } else { ?>
-<script src="./js/themes/<?php echo dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? ''); ?>"></script>
-<?php } ?>
-<script src="js/modules/exporting.js" type="text/javascript" ></script>
-<script src="js/modules/no-data-to-display.js" type="text/javascript" ></script>
-<script src="js/glpi12-theme.js"></script>
 
-<!-- knob -->
-<script src="js/jquery.knob.js"></script>
 
-<!-- flot charts -->    
-<script src="js/jquery.flot.js"></script>
-<script src="js/jquery.flot.stack.js"></script>
-<script src="js/jquery.flot.resize.js"></script>
-<script src="js/jquery.flot.pie.min.js"></script>
-<script src="js/jquery.flot.valuelabels.js"></script>
-<script src="js/theme.js"></script>         
-<script src="js/jquery.jclock.js"></script>
 
 <script src="js/widgets.js?v=20261223.3"></script>
 
-<!-- Highcharts export xls, csv -->
-<script src="js/export-csv.js"></script>
 
-<!-- Remove below two lines in production -->  
-<script src="js/theme-options.js"></script>       
-<script src="js/core.js"></script>	
 </body>
 </html>

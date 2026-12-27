@@ -1074,38 +1074,17 @@ echo "
 <script src="js/jquery.accordion.js"></script>
 <script src="js/jquery.easy-pie-chart.js"></script>
 
-<script src="js/bootstrap-switch.js"></script>
 
-<script src="js/highcharts.js" type="text/javascript" ></script>
-<script src="js/highcharts-3d.js" type="text/javascript" ></script>
-<script src="js/modules/exporting.js" type="text/javascript" ></script>
-<script src="js/themes/grid.js" type="text/javascript" ></script>
 
-<!-- knob -->
-<script src="js/jquery.knob.js"></script>
 
-<!-- flot charts -->    
-<script src="js/jquery.flot.js"></script>
-<script src="js/jquery.flot.stack.js"></script>
-<script src="js/jquery.flot.resize.js"></script>
-<script src="js/jquery.flot.pie.min.js"></script>
-<script src="js/jquery.flot.valuelabels.js"></script>
-<script src="js/theme.js"></script>         
 <script src="js/jquery.jclock.js"></script>
 
 <!-- odometer -->
 <link href="css/odometer.css" rel="stylesheet">
 <script src="js/odometer.js"></script>
 
-       <script>
-           $(document).ready(function(){
-               $("[name='my-checkbox']").bootstrapSwitch();
-           });
-       </script>
 
-       <!-- Remove below two lines in production --> 
        
-       <script src="js/theme-options.js"></script>       
        <script src="js/core.js"></script>
 </body>
 </html>
