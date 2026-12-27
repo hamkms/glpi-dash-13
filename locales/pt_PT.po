@@ -539,3 +539,9 @@ msgstr "Filhos"
 
 msgid "Task sum"
 msgstr "Soma de Tarefas"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Auto-refresh interval"
+msgstr "Intervalo de atualização automática"

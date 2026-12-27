@@ -488,3 +488,9 @@ msgstr "Sons"
 
 msgid "Task sum"
 msgstr "Task sum"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Auto-refresh interval"
+msgstr "Auto-refresh interval"

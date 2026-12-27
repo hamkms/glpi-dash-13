@@ -492,3 +492,9 @@ msgstr "Podřízené"
 
 msgid "Task sum"
 msgstr "Součet úkolů"
+
+msgid "Manual"
+msgstr "Manálně"
+
+msgid "Auto-refresh interval"
+msgstr "Interval automatického obnovení"

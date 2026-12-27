@@ -533,3 +533,9 @@ msgstr "Untergeordnetes"
 
 msgid "Task sum"
 msgstr "Summe der Aufgaben"
+
+msgid "Manual"
+msgstr "Manuell"
+
+msgid "Auto-refresh interval"
+msgstr "Intervall der automatischen Aktualisierung"

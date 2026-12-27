@@ -539,6 +539,13 @@ msgstr "Podređeni"
 msgid "Task sum"
 msgstr "Zbroj zadataka"
 
+msgid "Manual"
+msgstr "Ručno"
+
+msgid "Auto-refresh interval"
+msgstr "Interval automatskog osvježavanja"
+
+
 #~ msgid "Select a group"
 #~ msgstr "Odaberi grupu"
 

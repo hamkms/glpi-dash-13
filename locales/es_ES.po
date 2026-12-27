@@ -530,3 +530,9 @@ msgstr "Hijos"
 
 msgid "Task sum"
 msgstr "Suma de tareas"
+
+msgid "Manual"
+msgstr "Manual"
+
+msgid "Auto-refresh interval"
+msgstr "Intervalo de actualización automática"

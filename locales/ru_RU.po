@@ -566,3 +566,9 @@ msgstr "Потомок"
 
 msgid "Task sum"
 msgstr "Сумма задач"
+
+msgid "Manual"
+msgstr "Вручную"
+
+msgid "Auto-refresh interval"
+msgstr "Интервал автообновления"
