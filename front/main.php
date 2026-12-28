@@ -647,10 +647,7 @@ $info = $DB->result($result_info,0,'value');
 	      	 <span  class="fa fa-times hide-widget"></span>               
 	      </div> 
 	      <!-- /widget-header -->      
-	      <div id="grafcat">	 			
-					<?php
-						//include("graphs/inc/index/grafbar_cat_mes_index.inc.php");
-					?> 	 						            
+	      <div id="grafcat">
 			</div> 
 		</div>
 	</div>
