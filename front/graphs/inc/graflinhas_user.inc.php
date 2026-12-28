@@ -265,7 +265,7 @@ $(function () {
 			}
 		},
 		legend: {
-			data: [openedName, closedName]
+			show: false
 		},
 		grid: {
 			left: 16,

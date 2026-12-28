@@ -80,7 +80,7 @@ msgid "Tickets Total"
 msgstr "Всего заявок"
 
 msgid "by Entity"
-msgstr "По организации"
+msgstr "по организации"
 
 msgid "TOP 10 - Requester"
 msgstr "Топ 10 заказчиков"
@@ -95,7 +95,7 @@ msgid "Today Tickets"
 msgstr "Заявки сегодня"
 
 msgid "by Group"
-msgstr "По группе"
+msgstr "по группе"
 
 msgid "Group"
 msgstr "Группа"
@@ -364,13 +364,13 @@ msgid "Select"
 msgstr "Выбрать"
 
 msgid "by Category"
-msgstr "По категории"
+msgstr "по категории"
 
 msgid "Select a category"
 msgstr "Выбрать категорию"
 
 msgid "by Location"
-msgstr "По местоположению"
+msgstr "по местоположению"
 
 msgid "Select a location"
 msgstr "Выберите местоположение"

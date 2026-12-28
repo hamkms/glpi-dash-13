@@ -334,7 +334,7 @@ $(function () {
 			}
 		},
 		legend: {
-			data: [openedName, closedName, backlogName]
+			show: false
 		},
 		grid: {
 			left: 16,
