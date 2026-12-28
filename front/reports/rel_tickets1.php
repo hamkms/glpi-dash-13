@@ -1,6 +1,7 @@
 <?php
-
-
+// DEAD CODE (task E, 2026-12-28): no references anywhere in the plugin.
+// Retained by owner decision 2026-12-28 — do not delete or revive
+// without an explicit owner decision.
 global $DB, $CFG_GLPI;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
