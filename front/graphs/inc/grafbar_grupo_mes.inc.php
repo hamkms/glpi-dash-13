@@ -136,6 +136,9 @@ $(function () {
 	}
 
 	var mainChart = window.dashboardChart('graf1', {
+		legend: {
+			show: false
+		},
 		tooltip: {
 			trigger: 'axis',
 			axisPointer: {
@@ -203,6 +206,9 @@ $(function () {
 		window.dashboardChart('graf1-drilldown', {
 			title: {
 				text: groupName
+			},
+			legend: {
+				show: false
 			},
 			tooltip: {
 				trigger: 'axis',

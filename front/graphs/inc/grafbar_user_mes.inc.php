@@ -96,6 +96,9 @@ $(function () {
 	}
 
 	var chart = window.dashboardChart('graf1', {
+		legend: {
+			show: false
+		},
 		tooltip: {
 			trigger: 'axis',
 			axisPointer: {
