@@ -575,3 +575,6 @@ msgstr "Интервал автообновления"
 
 msgid "No category"
 msgstr "Без категории"
+
+msgid "Category"
+msgstr "Категория"

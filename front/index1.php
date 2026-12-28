@@ -577,7 +577,7 @@ else {
                       <ul class="col-sm-2 list-unstyled menu1" style="width:180px;">
                         <li><!-- <p><strong>Links Title</strong></p> --></li>
                         <li><a href="./graphs/ativos.php" target="iframe1" > <?php echo __('Assets'); ?> </a></li>
-                        <li><a href="./graphs/categorias.php" target="iframe1" > <?php echo __('Category'); ?> </a></li>
+                        <li><a href="./graphs/categorias.php" target="iframe1" > <?php echo __('Category','dashboard'); ?> </a></li>
                         <li><a href="./graphs/entidades.php" target="iframe1" > <?php echo _n('Entity', 'Entities', 2); ?> </a></li>
                         <li><a href="./graphs/grupos.php" target="iframe1" > <?php echo _sn('Group','Groups',2); ?> </a></li>
                         <li><a href="./graphs/local.php" target="iframe1" > <?php echo _n('Location', 'Locations', 2); ?> </a></li>
