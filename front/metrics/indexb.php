@@ -23,7 +23,6 @@
 	<script src="moment.js"></script>	
 	<script src="jquery.easypiechart.js"></script>
 	<script src="chart.js"></script>
-	<script src="jquery-sparkline.js"></script>			
    <script src="../js/bootstrap.min.js"></script>
    <script src="controlfrog-plugins.js"></script>
 	<link href="../css/font-awesome.css" type="text/css" rel="stylesheet" /> 
