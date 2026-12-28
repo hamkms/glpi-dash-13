@@ -87,16 +87,13 @@ $(function () {
 			}
 		},
 		legend: {
-			bottom: 0,
-			textStyle: {
-				color: themeColor('--dashboard-text', '#252b36')
-			}
+			show: false
 		},
 		grid: {
 			left: 16,
 			right: 24,
 			top: 64,
-			bottom: 56,
+			bottom: 16,
 			containLabel: true
 		},
 		xAxis: {
