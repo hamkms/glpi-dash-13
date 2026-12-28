@@ -97,6 +97,9 @@ $(function () {
 				color: themeColor('--dashboard-text', '#252b36')
 			}
 		},
+		legend: {
+			show: false
+		},
 		series: [{
 			name: seriesName,
 			type: 'bar',
