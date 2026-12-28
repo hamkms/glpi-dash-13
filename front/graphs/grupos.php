@@ -23,7 +23,6 @@ Session::checkRight("profile", READ);
 <link href="../css/font-awesome.css" type="text/css" rel="stylesheet" />
 
 <script type="text/javascript" src="../js/jquery.min.js"></script> 
-<script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=20261225.1"></script>
 <script type="text/javascript">
@@ -38,16 +37,12 @@ window.dashboardPalette = [
 	'#a5b4fc'
 ];
 </script>
-<script src="../js/modules/exporting.js"></script>
-<script src="../js/modules/data.js"></script>
-<script src="../js/modules/drilldown.js"></script>
 
 <script src="../js/jquery-ui.min.js"></script>
 <script src="../js/bootstrap-datepicker.js"></script>
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
 </head>
 
@@ -145,8 +140,6 @@ $datahoje = date("Y-m-d");
 	</div>
 </div>
 
-<!-- Highcharts export xls, csv -->
-<script src="../js/export-csv.js"></script>
 
 </body>
 </html>

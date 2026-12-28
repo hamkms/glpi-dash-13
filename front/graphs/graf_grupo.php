@@ -44,7 +44,6 @@ global $DB;
 <link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
-<script src="../js/highcharts.js"></script>
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=20261225.1"></script>
 <script type="text/javascript">
@@ -59,14 +58,11 @@ window.dashboardPalette = [
 	'#a5b4fc'
 ];
 </script>
-<script src="../js/modules/exporting.js"></script>
-<script src="../js/modules/no-data-to-display.js"></script>
 
 <script src="../js/bootstrap-datepicker.js"></script>    
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
 
 </head>
 
@@ -354,8 +350,6 @@ echo "</div>";
 </div>
 </div>
 
-<!-- Highcharts export xls, csv -->
-<script src="../js/export-csv.js"></script>
 
 </body>
 </html>
