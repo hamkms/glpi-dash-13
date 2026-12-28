@@ -536,3 +536,6 @@ msgstr "Manual"
 
 msgid "Auto-refresh interval"
 msgstr "Intervalo de actualización automática"
+
+msgid "No category"
+msgstr "Sin categoría"

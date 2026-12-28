@@ -578,3 +578,6 @@ msgstr "Interval automatskog osvježavanja"
 
 #~ msgid "SLA"
 #~ msgstr "Ugovor o razini usluge"
+
+msgid "No category"
+msgstr "Bez kategorije"

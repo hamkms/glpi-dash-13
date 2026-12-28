@@ -499,3 +499,6 @@ msgstr "Ręcznie"
 
 msgid "Auto-refresh interval"
 msgstr "Interwał automatycznego odświeżania"
+
+msgid "No category"
+msgstr "Bez kategorii"

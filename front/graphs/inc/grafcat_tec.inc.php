@@ -10,15 +10,15 @@ else {
 }
 
 $query4 = "
-SELECT glpi_itilcategories.completename as cat_name, COUNT(glpi_tickets.id) as cat_tick, glpi_itilcategories.id
-FROM glpi_tickets, glpi_itilcategories, glpi_tickets_users
-WHERE glpi_itilcategories.id = glpi_tickets.itilcategories_id
-AND glpi_tickets.is_deleted = '0'
+SELECT glpi_itilcategories.completename as cat_name, COUNT(glpi_tickets.id) as cat_tick, COALESCE(glpi_tickets.itilcategories_id, 0) as cat_id
+FROM glpi_tickets
+LEFT JOIN glpi_itilcategories ON glpi_itilcategories.id = glpi_tickets.itilcategories_id
+INNER JOIN glpi_tickets_users ON glpi_tickets_users.tickets_id = glpi_tickets.id
+WHERE glpi_tickets.is_deleted = '0'
 AND glpi_tickets.date ".$datas."
 AND glpi_tickets_users.users_id = ".$id_tec."
-AND glpi_tickets_users.tickets_id = glpi_tickets.id
 AND glpi_tickets_users.type = 2
-GROUP BY glpi_itilcategories.id
+GROUP BY COALESCE(glpi_tickets.itilcategories_id, 0)
 ORDER BY `cat_tick` DESC
 LIMIT 10 ";
 
@@ -26,8 +26,13 @@ $result4 = $DB->doQuery($query4);
 
 $arr_grf4 = array();
 while ($row_result = $DB->fetchAssoc($result4))	{
-	$v_row_result = $row_result['cat_name']." (".$row_result['id'].")";
-	$arr_grf4[$v_row_result] = $row_result['cat_tick'];
+	$cat_id = (int) $row_result['cat_id'];
+	if ($cat_id === 0) {
+		$v_row_result = __('No category', 'dashboard');
+	} else {
+		$v_row_result = $row_result['cat_name']." (".$cat_id.")";
+	}
+	$arr_grf4[$v_row_result] = (int) $row_result['cat_tick'];
 }
 
 $grf4 = array_keys($arr_grf4) ;

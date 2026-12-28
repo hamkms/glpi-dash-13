@@ -494,3 +494,6 @@ msgstr "Manual"
 
 msgid "Auto-refresh interval"
 msgstr "Auto-refresh interval"
+
+msgid "No category"
+msgstr "No category"

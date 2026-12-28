@@ -498,3 +498,6 @@ msgstr "Manálně"
 
 msgid "Auto-refresh interval"
 msgstr "Interval automatického obnovení"
+
+msgid "No category"
+msgstr "Bez kategorie"
