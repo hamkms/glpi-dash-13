@@ -52,15 +52,16 @@ while ($row = $DB->fetchAssoc($result_grp)) {
 }
 	$conta = count($arr_grft2);
 
-	$seriesData = array();
-	for($i = 0; $i < $conta; $i++) {
-		if(date('H:i',mktime(0,0,$quantt2[$i])) != 0) {
-			$seriesData[] = array(
-				'name' => $grft2[$i],
-				'value' => (int) date('H',mktime(0,0,$quantt2[$i]))
-			);
-		}
-	}
+ 	$seriesData = array();
+ 	for($i = 0; $i < $conta; $i++) {
+ 		$hours = round(($quantt2[$i] ?? 0) / 3600);
+ 		if($hours > 0) {
+ 			$seriesData[] = array(
+ 				'name' => $grft2[$i],
+ 				'value' => (int) $hours
+ 			);
+ 		}
+ 	}
 
 	$seriesJson = json_encode($seriesData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 	$titleJson = json_encode(__('Time spent by requester group','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
