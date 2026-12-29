@@ -25,7 +25,6 @@ WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
 AND glpi_tickets.locations_id = ".$id_loc."  
 AND glpi_tickets.date ".$datas."
 AND glpi_tickets_users.type = 1
-AND glpi_tickets_users.`users_id` NOT IN (SELECT DISTINCT users_id FROM glpi_tickets_users WHERE glpi_tickets_users.type=2)
 AND glpi_tickets.is_deleted = 0
 AND glpi_users.id = glpi_tickets_users.`users_id`
 GROUP BY `users_id`
