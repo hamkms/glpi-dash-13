@@ -78,8 +78,8 @@ $(function () {
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
-				var raw = ragValueByName[p.name] !== undefined ? ragValueByName[p.name] : 0;
-				return p.name + ': <b>' + raw + '</b> (' + p.value + '%)';
+				var raw = ragValueByName[p.seriesName] !== undefined ? ragValueByName[p.seriesName] : 0;
+				return p.seriesName + ': <b>' + raw + '</b> (' + p.value + '%)';
 			}
 		},
 		grid: {
