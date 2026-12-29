@@ -77,6 +77,9 @@ $(function () {
 				type: 'shadow'
 			}
 		},
+		legend: {
+			show: false
+		},
 		grid: {
 			left: 16,
 			right: 30,
