@@ -109,6 +109,10 @@ $(function () {
 				return p.name + ': <b>' + p.percent.toFixed(1) + '%</b>';
 			}
 		},
+		legend: {
+			bottom: 0,
+			left: 'center'
+		},
 		series: [{
 			type: 'pie',
 			name: '".__('Tickets','dashboard')."',
