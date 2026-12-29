@@ -61,10 +61,7 @@ $(function () {
 		},
 		legend: {
 			bottom: 0,
-			left: 'center',
-			textStyle: {
-				color: themeColor('--dashboard-text', '#252b36')
-			}
+			left: 'center'
 		},
 		series: [{
 			type: 'pie',

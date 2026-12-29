@@ -304,7 +304,12 @@ $(function () {
 			}
 		},
 		legend: {
-			data: [incidentName, requestName, problemName]
+			bottom: 0,
+			left: 'center',
+			data: [incidentName, requestName, problemName],
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
 		},
 		grid: {
 			left: 16,

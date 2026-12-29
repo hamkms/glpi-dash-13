@@ -532,7 +532,12 @@ $(function () {
 			}
 		},
 		legend: {
-			data: legendData
+			bottom: 0,
+			left: 'center',
+			data: legendData,
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
 		},
 		grid: {
 			left: 16,
