@@ -1,5 +1,13 @@
-dashboard-13 1.1.12
+dashboard-13 1.1.13
 ==================
+
+Release 1.1.13
+--------------
+- Charts: "Tickets Total" sparkline migrated to Apache ECharts (R2 complete); dead Highcharts modules, themes, and script tags removed from all ECharts pages (R3-2 waves 1-2).
+- Cleanup (R3-3): removed dead CDN references (html5shiv/respond), unused smoothness theme directory, empty custom.css, vendored jsPDF/canvg/rgbcolor/svg2pdf library, and 37 unused datepicker locale files.
+- Cleanup: removed dead sparkline code (initSpark/createSparkline and jquery-sparkline.js) after the ECharts migration.
+- Media audit: removed 35 unused image assets (legacy status icons, stars, custom map markers, dead UI icons) and dead icons.css rules.
+- Fixes: "No category" tickets now appear in the My Dashboard Top 10 (LEFT JOIN); chart legends hidden on My Dashboard and Diagrams pages; Russian translations for diagram page headings; console errors on activos/satisfacao/tecnicos pages resolved.
 
 Release 1.1.12
 -------------
