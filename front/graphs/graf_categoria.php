@@ -257,6 +257,11 @@ $selected = $id_cat;
 <!-- DIV's -->
 <script type="text/javascript" >
 	$(document).ready(function() { $("#sel_cat").select2({dropdownAutoWidth : true}); });
+	$('#dp1').datepicker({format: 'yyyy-mm-dd', autoclose: true, weekStart: 1});
+	$('#dp2').datepicker({format: 'yyyy-mm-dd', autoclose: true, weekStart: 1});
+	$('.input-group-addon.add-on').on('click', function () {
+		$(this).siblings('.date').datepicker('show');
+	});
 </script>
 
 <?php
@@ -321,28 +326,28 @@ if($con == "1") {
 		
 		$total = $DB->fetchAssoc($result2);
 		
-		echo '<div id="entidade" class="col-md-12 col-sm-12 fluid" style="margin-top: -110px !important;">';
+		echo '<div id="entidade" class="col-md-12 col-sm-12 fluid">';
 		echo htmlescape($ent_name['name'])." ".$and_sons." - <span> ".$total['total']." ".__('Tickets','dashboard')."</span>";
       ?>
 		 
 		</div>
-		<div id="graf_linhas" class="col-md-12 col-sm-12" style="height: 450px; margin-left: -5px; margin-top:-40px;">
+		<div id="graf_linhas" class="col-md-12 col-sm-12" style="height: 450px; margin-left: 0px; margin-top: 20px;">
 			<?php include ("./inc/graflinhas_cat.inc.php"); ?>
 		</div>
 		
-		<div id="graf2" class="col-md-6 col-sm-6" >
+		<div id="graf2" class="col-md-6 col-sm-6" style="margin-top: 30px;">
 			<?php include ("./inc/grafpie_stat_cat.inc.php"); ?>
 		</div>
 		
-		<div id="graf_tipo" class="col-md-6 col-sm-6" style="margin-left: 0%;">
+		<div id="graf_tipo" class="col-md-6 col-sm-6" style="margin-left: 0%; margin-top: 30px;">
 			<?php include ("./inc/grafpie_tipo_cat.inc.php");  ?>
 		</div>
 		
-		<div id="graf3" class="col-md-12 col-sm-12" >
+		<div id="graf3" class="col-md-12 col-sm-12" style="margin-top: 30px;">
 			<?php  include ("./inc/grafbar_cat_user.inc.php");  ?>
 		</div>
 		
-		<div id="grafcat_tec" class="col-md-12 col-sm-12" style="height: 450px; margin-top: 240px; margin-left: 0px;">
+		<div id="grafcat_tec" class="col-md-12 col-sm-12" style="height: 450px; margin-top: 60px; margin-left: 0px;">
 			<?php  include ("./inc/grafbar_cat_tec.inc.php");
 
 		}
