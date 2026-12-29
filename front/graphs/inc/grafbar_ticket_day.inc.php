@@ -77,6 +77,9 @@ $(function () {
 				type: 'line'
 			}
 		},
+		legend: {
+			show: false
+		},
 		grid: {
 			left: 16,
 			right: 16,

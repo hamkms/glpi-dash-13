@@ -38,7 +38,7 @@ msgid "Tickets Statistics"
 msgstr "Статистика заявок"
 
 msgid "by Technician"
-msgstr "По специалисту"
+msgstr "по специалисту"
 
 msgid "by Requester"
 msgstr "по заказчику"
@@ -370,7 +370,7 @@ msgid "Select a category"
 msgstr "Выбрать категорию"
 
 msgid "by Location"
-msgstr "по местоположению"
+msgstr "по местонахождению"
 
 msgid "Select a location"
 msgstr "Выберите местоположение"
