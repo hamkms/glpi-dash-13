@@ -105,6 +105,13 @@ $(function () {
 				return p.name + ': <b>' + p.percent.toFixed(1) + '%</b>';
 			}
 		},
+		legend: {
+			bottom: 0,
+			left: 'center',
+			textStyle: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
 		series: [{
 			type: 'pie',
 			name: '".__('Tickets','dashboard')."',
