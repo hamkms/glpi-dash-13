@@ -327,11 +327,7 @@ $(function () {
 			}
 		},
 		legend: {
-			top: 30,
-			left: 'center',
-			textStyle: {
-				color: themeColor('--dashboard-text', '#252b36')
-			}
+			show: false
 		},
 		grid: {
 			left: 16,

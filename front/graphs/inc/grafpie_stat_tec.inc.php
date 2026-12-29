@@ -63,7 +63,8 @@ $(function () {
 			}
 		},
 		legend: {
-			bottom: 0
+			bottom: 0,
+			left: 'center'
 		},
 		series: [{
 			type: 'pie',
