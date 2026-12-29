@@ -12,7 +12,7 @@ else {
 $query_grp = "
 SELECT ggt.groups_id AS gid, count( ggt.tickets_id ) AS quant
 FROM glpi_groups_tickets ggt, glpi_tickets gt
-WHERE ggt.type = 1
+WHERE ggt.type = 2
 AND gt.is_deleted = 0
 AND gt.closedate IS NOT NULL
 AND ggt.tickets_id = gt.id
@@ -29,12 +29,12 @@ $arr_grft2 = array();
 while ($row = $DB->fetchAssoc($result_grp)) {
 	
 	//tickets by type
-	$query2 = "
-	SELECT gg.completename AS gname, sum( gt.solve_delay_stat) AS time
-	FROM glpi_groups_tickets ggt, glpi_tickets gt, glpi_groups gg
-	WHERE ggt.groups_id = ".$row['gid']."
-	AND ggt.type = 1
-	AND ggt.groups_id = gg.id
+ 	$query2 = "
+ 	SELECT gg.completename AS gname, sum( gt.solve_delay_stat) AS time
+ 	FROM glpi_groups_tickets ggt, glpi_tickets gt, glpi_groups gg
+ 	WHERE ggt.groups_id = ".$row['gid']."
+ 	AND ggt.type = 2
+ 	AND ggt.groups_id = gg.id
 	AND gt.is_deleted = 0
 	AND closedate IS NOT NULL
 	AND gt.id = ggt.tickets_id ";

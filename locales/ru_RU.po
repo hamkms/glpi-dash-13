@@ -578,3 +578,13 @@ msgstr "Без категории"
 
 msgid "Category"
 msgstr "Категория"
+
+
+msgid "Time spent by requester group"
+msgstr "Время решения по группам заказчиков"
+
+msgid "Hour"
+msgstr "Час"
+
+msgid "Hours"
+msgstr "Часы"
