@@ -44,7 +44,7 @@ msgid "by Requester"
 msgstr "по заказчику"
 
 msgid "by Date"
-msgstr "По дате"
+msgstr "по дате"
 
 msgid "Overall"
 msgstr "Общий"
