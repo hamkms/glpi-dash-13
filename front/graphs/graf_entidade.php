@@ -91,7 +91,7 @@ else {
 
 
 if(!isset($_POST["sel_ent"])) {
-	$id_ent = isset($_GET["sel_ent"]) ? (int) $_GET["sel_ent"] : 0;
+	$id_ent = isset($_GET["sel_ent"]) ? (int) $_GET["sel_ent"] : -1;
 }
 
 else {
@@ -152,7 +152,7 @@ function dropdown( $name, array $options, $selected=null )
 
 $res_ent = $DB->doQuery($sql_ent);
 $arr_ent = array();
-$arr_ent[0] = "-- ". __('Select a entity','dashboard') . " --" ;
+$arr_ent[-1] = "-- ". __('Select a entity','dashboard') . " --" ;
 
 $DB->dataSeek($result_ent, 0);
 
@@ -245,7 +245,7 @@ $selected = $id_ent;
 
 			if($con == "1") {
 
-			if($id_ent <= 0) {
+			if($id_ent < 0) {
 				echo '<script language="javascript"> alert(" ' . __('Select a entity','dashboard') . ' "); </script>';
 				echo '<script language="javascript"> location.href="graf_entidade.php"; </script>';
 			}
@@ -303,7 +303,7 @@ $selected = $id_ent;
 				
 			
 			echo '<div id="entidade2" class="col-md-12 fluid" style="margin-bottom: 15px;">';
-			echo '<div id="name"  style="margin-top: 15px;"><span>'.htmlescape($ent_name['name']).'</span> - <span class="total_tech"> '.$total['total'].' '.__('Tickets','dashboard').'</span></div>
+			echo '<div id="name"  style="margin-top: 15px;"><span>'.htmlescape($ent_name['name'] ?? '').'</span> - <span class="total_tech"> '.$total['total'].' '.__('Tickets','dashboard').'</span></div>
 			
 			<div class="row" style="margin: 10px 0px 0 0;" >
 			<div style="margin-top: 20px; height: 45px;">
