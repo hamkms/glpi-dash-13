@@ -10,7 +10,7 @@ include_once "../inc/functions.php";
 
 <html> 
 <head>
-<title>GLPI - <?php echo __('Tickets','dashboard') .'  '. __('by Technician','dashboard').'s'  ?></title>
+<title>GLPI - <?php echo __('Tickets','dashboard') .'  '. __('by Technician','dashboard')  ?></title>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE7" />
 <meta http-equiv="content-language" content="en-us" />
@@ -76,7 +76,7 @@ $datahoje = date("Y-m-d");
 <div id="head" class="fluid">
 	<a href="../index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:25px;"></i><span></span></a>
 
-<div id="titulo_graf" style="margin-bottom:45px;"> <?php echo __('Tickets','dashboard') .'  '. __('by Technician','dashboard').'s'  ?>  
+<div id="titulo_graf" style="margin-bottom:45px;"> <?php echo __('Tickets','dashboard') .'  '. __('by Technician','dashboard')  ?>
 <div id="datas" class="col-md-12" > 
 <form id="form1" name="form1" class="form1" method="post" action="?date1=<?php echo $data_ini ?>&date2=<?php echo $data_fin ?>"> 
 
