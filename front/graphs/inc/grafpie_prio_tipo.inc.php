@@ -72,13 +72,17 @@ $(function () {
 
 	window.dashboardChart('graf_prio', {
 		title: {
-			text: '".__('Tickets by Source','dashboard')."'
+			text: '".__('Tickets by Priority','dashboard')."'
 		},
 		tooltip: {
 			trigger: 'item',
 			formatter: function (p) {
 				return p.name + ': <b>' + p.percent.toFixed(1) + '%</b>';
 			}
+		},
+		legend: {
+			bottom: 0,
+			left: 'center'
 		},
 		series: [{
 			type: 'pie',
