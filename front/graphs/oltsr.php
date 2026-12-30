@@ -23,13 +23,28 @@ Session::checkRight("profile", READ);
 <link href="../css/font-awesome.css" type="text/css" rel="stylesheet" />
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<script type="text/javascript" src="../js/jquery.min.js"></script> 
-<script src="../js/highcharts.js"></script>
-<script src="../js/modules/exporting.js"></script>
+<script type="text/javascript" src="../js/jquery.min.js"></script>
+<script src="../js/echarts.min.js"></script>
+<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script type="text/javascript">
+window.dashboardPalette = [
+	'#1f3b73',
+	'#2563eb',
+	'#38bdf8',
+	'#4338ca',
+	'#7dd3fc',
+	'#1e40af',
+	'#06b6d4',
+	'#a5b4fc'
+];
+</script>
 <script src="../js/bootstrap-datepicker.js"></script>
 
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<?php echo '<script src="../js/themes/'.dashboard_allowed_chart_theme($_SESSION['charts_colors'] ?? '').'"></script>'; ?>
+
+<style type="text/css">
+	#titulo_graf { text-shadow: none !important; }
+</style>
 
 </head>
 
@@ -102,7 +117,7 @@ $datahoje = date("Y-m-d");
 								<tr align="center">
 									<td>
 										<button class="btn btn-primary btn-sm" type="submit" name="submit" value="Atualizar" ><i class="fa fa-search"></i>&nbsp; <?php echo __('Consult','dashboard'); ?> </button>
-										<button class="btn btn-primary btn-sm" type="button" name="Limpar" value="Limpar" onclick="location.href='sltsr.php'" ><i class="fa fa-trash-o"></i>&nbsp; <?php echo __('Clean','dashboard'); ?> </button>
+										<button class="btn btn-primary btn-sm" type="button" name="Limpar" value="Limpar" onclick="location.href='oltsr.php'" ><i class="fa fa-trash-o"></i>&nbsp; <?php echo __('Clean','dashboard'); ?> </button>
 									</td>
 								</tr>
 							</table>
@@ -120,7 +135,5 @@ $datahoje = date("Y-m-d");
 	</div>
 </div>
 
-<!-- Highcharts export xls, csv -->
-<script src="../js/export-csv.js"></script>
 </body> 
 </html>

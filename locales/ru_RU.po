@@ -397,7 +397,7 @@ msgid "Select a SLA"
 msgstr "Выберите SLA"
 
 msgid "by OLA"
-msgstr "По OLA"
+msgstr "по OLA"
 
 msgid "Select a OLA"
 msgstr "Выберите OLA"

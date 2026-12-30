@@ -26,97 +26,121 @@ else {
 	$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.")";
 }
 
-$slaid = "olas_id_tto";		
+$olatype = 1;		
 
 $query3 = "
-SELECT count( glpi_tickets.id ) AS conta, glpi_tickets.".$slaid." AS id, glpi_olas.name
-FROM glpi_tickets, glpi_olas
-WHERE glpi_tickets.".$slaid." = glpi_olas.id
+SELECT count( glpi_tickets.id ) AS conta, glpi_olas.name
+FROM glpi_tickets, glpi_items_olas, glpi_olas
+WHERE glpi_items_olas.items_id = glpi_tickets.id
+AND glpi_items_olas.itemtype = 'Ticket'
+AND glpi_items_olas.ola_type = ".$olatype."
+AND glpi_olas.id = glpi_items_olas.olas_id
 AND glpi_tickets.is_deleted = 0
-AND glpi_olas.type = 1
 AND glpi_tickets.date ".$datas."
 ".$entidade."
-GROUP BY ".$slaid."
+GROUP BY glpi_olas.id
 ORDER BY conta DESC ";
 
 $result3 = $DB->doQuery($query3);
 
-$arr_grf3 = array();
+$rows = array();
 while ($row_result = $DB->fetchAssoc($result3)) { 
-	$v_row_result = $row_result['name'];
-	$arr_grf3[$v_row_result] = $row_result['conta'];			
-} 
-	
-$grf3 = array_keys($arr_grf3) ;
-$quant3 = array_values($arr_grf3) ;
-$soma3 = array_sum($arr_grf3);
+	$rows[] = array(
+		'name' => (string) $row_result['name'],
+		'value' => (int) $row_result['conta']
+	);
+}
 
-$grf_3 = json_encode($grf3, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
-$quant_2 = implode(',',$quant3);
+if (count($rows) > 0) {
 
+	$chartDataJson = json_encode($rows, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+	$seriesNameJson = json_encode(__('Tickets','dashboard'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 
-if($soma3 != 0) {
+	$script = <<<'HTML'
+<script type='text/javascript'>
 
-	echo "
-	<script type='text/javascript'>
-		$(function () {
-        $('#graf1').highcharts({
-            chart: {
-                type: 'bar',
-                height: 1100
-            },
-            title: {
-                text: ''
-            },
-           
-            xAxis: {
-                categories: $grf_3,
-                labels: {                    
-                    align: 'right',
-                    style: {
-                        fontSize: '11px',
-                        fontFamily: 'Verdana, sans-serif'
-                    }, 
-                    overflow: 'justify'                
-                }
-            },
-            yAxis: {
-                min: 0,
-                title: {
-                    text: ''
-                }
-            },
-         tooltip: {
-                valueSuffix: ' ".__('Tickets','dashboard')."'
-            },
-            plotOptions: {
-                bar: {
-                    dataLabels: {
-                        enabled: true                                                
-                    },
-                     borderWidth: 1,
-                	borderColor: 'white',
-                	shadow:true,           
-                	showInLegend: false
-                }
-            },
-            series: [{
-            	 colorByPoint: true,
-                name: '".__('Tickets','dashboard')."',
-                data: [$quant_2],
-                dataLabels: {
-                    enabled: true,                    
-                    ///color: '#000099',
-                    style: {
-                       // fontSize: '13px',
-                       // fontFamily: 'Verdana, sans-serif'
-                    }
-                }    
-            }]
-        });
-    });
+$(function () {
 
-		</script>";
-		
-}	 
-		?>
+	if (!window.dashboardChart) {
+		return;
+	}
+
+	var chartData = __CHART_DATA__;
+	var seriesName = __SERIES_NAME__;
+
+	var categories = [];
+	var values = [];
+
+	$.each(chartData, function (index, item) {
+		categories.push(item.name);
+		values.push(item.value);
+	});
+
+	function themeColor(name, fallback) {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+		value = value ? value.replace(/^\s+|\s+$/g, '') : '';
+		return value || fallback;
+	}
+
+	window.dashboardChart('graf1', {
+		tooltip: {
+			trigger: 'axis',
+			axisPointer: {
+				type: 'shadow'
+			}
+		},
+		legend: {
+			show: false
+		},
+		grid: {
+			left: 16,
+			right: 30,
+			top: 20,
+			bottom: 30,
+			containLabel: true
+		},
+		xAxis: {
+			type: 'value',
+			min: 0,
+			minInterval: 1,
+			axisLabel: {
+				color: themeColor('--dashboard-muted', '#687385')
+			}
+		},
+		yAxis: {
+			type: 'category',
+			data: categories,
+			inverse: true,
+			axisLabel: {
+				color: themeColor('--dashboard-text', '#252b36')
+			}
+		},
+		series: [{
+			type: 'bar',
+			name: seriesName,
+			colorBy: 'data',
+			barMaxWidth: 56,
+			itemStyle: {
+				borderColor: '#fff',
+				borderWidth: 1
+			},
+			label: {
+				show: true,
+				color: themeColor('--dashboard-text', '#252b36')
+			},
+			data: values
+		}]
+	}, {
+		height: 550
+	});
+});
+
+</script>
+HTML;
+
+	$script = str_replace('__CHART_DATA__', $chartDataJson, $script);
+	$script = str_replace('__SERIES_NAME__', $seriesNameJson, $script);
+
+	echo $script;
+}
+?>
