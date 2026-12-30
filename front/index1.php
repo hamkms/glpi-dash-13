@@ -69,18 +69,6 @@ $_SESSION['theme'] = $theme;
 $_SESSION['style'] = $theme;
 
 
-# background
-$sql_back = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'back' AND users_id = ".$userID."";
-$result_back = $DB->doQuery($sql_back);
-$back = $DB->result($result_back,0,'value');
-
-if($back == '') {
-	$back = 'bg1.jpg';	
-}
-$back = dashboard_allowed_background($back);
-$_SESSION['back'] = $back;
-
-
 # charts colors 
 $sql_colors = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'charts_colors' AND users_id = ".$userID."";
 $result_colors = $DB->doQuery($sql_colors);
@@ -192,6 +180,13 @@ else {
 			if (body && body.querySelectorAll) {
 				var els = body.querySelectorAll('*');
 				for (var i = 0; i < els.length; i++) {
+					// Open select2 dropdowns are transient overlays: while one is
+					// open they extend past the content bottom, and measuring them
+					// made the frame grow/shrink on every dropdown open/close,
+					// bouncing the page (auto-scroll) on the settings page.
+					if (typeof els[i].closest === 'function' && els[i].closest('.select2-dropdown')) {
+						continue;
+					}
 					var r = els[i].getBoundingClientRect();
 					if (r.height >= viewport - 2) {
 						continue;
@@ -263,13 +258,15 @@ else {
 		};
 
 		// Chart internals (ECharts/Highcharts tooltips, canvases) rewrite style
-		// attributes continuously while the user hovers a chart. Those mutations
-		// carry no layout change and must not re-measure the frame.
+		// attributes continuously while the user hovers a chart. Open select2
+		// dropdowns likewise mutate their result lists while they open, scroll and
+		// close. Those mutations carry no layout change and must not re-measure
+		// the frame.
 		var isChartMutation = function (target) {
 			if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') {
 				return false;
 			}
-			return !!(target.closest('[data-dashboard-chart], .highcharts-container'));
+			return !!(target.closest('[data-dashboard-chart], .highcharts-container, .select2-dropdown'));
 		};
 
 		var handleMutations = function (mutations) {
@@ -364,12 +361,7 @@ else {
 </head>
 
 	<?php
-	if($theme == 'trans.css') {		
-	   	echo "<body style=\"background: url('./img/".$back."') no-repeat top center fixed; \">";
-   	}
-	else {
-   		echo "<body style='background-color: #e5e5e5;'>";
-   	}	 
+	echo "<body style='background-color: #e5e5e5;'>";
    ?>
 
 <div class="site-holder dashboard-shell">

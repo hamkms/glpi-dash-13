@@ -3,228 +3,200 @@ require_once __DIR__ . '/inc/sanitize_settings.php';
 
 global $DB;
 
-
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
-// B1: handle all settings POSTs before any output (PRG)
+// Theme / chart-color catalogs (base name => stored value + label).
+$dashboard_themes = array(
+    'default'  => 'default.css',
+    'material' => 'material.css',
+    'glpi'     => 'glpi.css',
+    'graphite' => 'graphite.css',
+    'nature'   => 'nature.css',
+    'dark'     => 'dark.css',
+    'trans'    => 'trans.css',
+);
+$dashboard_chart_themes = array(
+    'default'      => 'default.js',
+    'dark-unica'   => 'dark-unica.js',
+    'sand-signika' => 'sand-signika.js',
+    'grid-light'   => 'grid-light.js',
+    'gray'         => 'gray.js',
+);
+
+// B1: handle the unified settings POST before any output (PRG).
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    
-    // helper to save config value
+
     $save_config = function($name, $value) use ($DB) {
         $query = "INSERT INTO glpi_plugin_dashboard_config (name, value, users_id)
-                  VALUES ('".$name."', '".$DB->escape($value)."', '".$_SESSION['glpiID']."') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($value)."' ";
+                  VALUES ('".$name."', '".$DB->escape($value)."', '".$_SESSION['glpiID']."')
+                  ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id), value = '".$DB->escape($value)."' ";
         $DB->doQuery($query);
     };
-    
-    // entity (form2)
-    if (isset($_POST['conf']) && $_POST['conf'] == 1 && isset($_POST['sel_ent'])) {
-        $ents_sel = is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : [];
-        
+
+    $updated = false;
+
+    // entity selection (multi; -1 = all entities)
+    if (isset($_POST['sel_ent'])) {
+        $ents_sel = is_array($_POST['sel_ent']) ? array_map('intval', $_POST['sel_ent']) : array();
+        $user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));
+
         if (in_array(-1, $ents_sel)) {
-            // All entities
-            $entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
-            $ent = implode(",", array_map('intval', $entities));
-            $save_config('entity', $ent);
+            $save_config('entity', implode(',', $user_entities));
         } else {
-            // C4: store only entities the user can actually access
-            $user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));
             $valid_sel = array_values(array_intersect($ents_sel, $user_entities));
-            
             if (!empty($ents_sel) && empty($valid_sel)) {
                 http_response_code(400);
-                echo htmlescape(__('No accessible entities found for tickets.'));
+                echo htmlescape(__('No accessible entities found for tickets.', 'dashboard'));
                 exit;
             }
-            
-            $ent = implode(',', $valid_sel);
-            $save_config('entity', $ent);
+            $save_config('entity', implode(',', $valid_sel));
         }
-        
-        header('Location: config.php');
-        exit;
+        $updated = true;
     }
-    
-    // years in index (form1): 0 = All, 1..100 = N years back
-    if (isset($_POST['conf']) && $_POST['conf'] == 1 && isset($_POST['num'])) {
+
+    // years in index (0 = all, 1..100 = N years back)
+    if (isset($_POST['num']) && $_POST['num'] !== '') {
         $num = (int) $_POST['num'];
         if ($num < 0 || $num > 100) {
             http_response_code(400);
-            echo htmlescape(__('Invalid number of years.'));
+            echo htmlescape(__('Invalid number of years.', 'dashboard'));
             exit;
         }
         $save_config('num_years', $num);
-        header('Location: config.php');
-        exit;
+        $updated = true;
     }
-    
-    // theme / background / chart colors (form_preset)
-    if (isset($_POST['preset_kind'], $_POST['preset_value'])) {
-        $preset_kind = $_POST['preset_kind'];
-        $preset_value = $_POST['preset_value'];
-        $preset_name = '';
-        $preset_stored = '';
-        
-        if ($preset_kind == 'theme') {
-            $preset_base = preg_replace('/\.css$/', '', $preset_value);
-            $allowed_skins = ['default', 'material', 'glpi', 'graphite', 'nature', 'dark', 'trans'];
-            if (!in_array($preset_base, $allowed_skins)) {
-                http_response_code(400);
-                echo htmlescape(__('Invalid theme.'));
-                exit;
-            }
-            $preset_name = 'theme';
-            $preset_stored = $preset_base . '.css';
-        } elseif ($preset_kind == 'back') {
-            $allowed_backs = ['back.jpg', 'bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg', 'bg6.jpg', 'bg7.jpg', 'bg8.jpg', 'bg9.jpg', 'bg10.jpg', 'bg11.jpg'];
-            if (!in_array($preset_value, $allowed_backs)) {
-                http_response_code(400);
-                echo htmlescape(__('Invalid background.'));
-                exit;
-            }
-            $preset_name = 'back';
-            $preset_stored = $preset_value;
-        } elseif ($preset_kind == 'colors') {
-            $preset_base = preg_replace('/\.js$/', '', $preset_value);
-            $allowed_colors = ['default', 'dark-unica', 'grid-light', 'grid-night', 'sand-signika', 'gray'];
-            if (!in_array($preset_base, $allowed_colors)) {
-                http_response_code(400);
-                echo htmlescape(__('Invalid chart colors.'));
-                exit;
-            }
-            $preset_name = 'charts_colors';
-            $preset_stored = $preset_base . '.js';
-        } else {
-            http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
-            exit;
-        }
-        
-        $save_config($preset_name, $preset_stored);
-        
-        if ($preset_name == 'theme') {
-            $_SESSION['theme'] = $preset_stored;
-            $_SESSION['style'] = $preset_stored;
-        } elseif ($preset_name == 'back') {
-            $_SESSION['back'] = $preset_stored;
-        } else {
-            $_SESSION['charts_colors'] = $preset_stored;
-        }
-        
-        header('Location: config.php');
-        exit;
+
+    // status filter for tickets page (multi)
+    if (isset($_POST['sel_stat'])) {
+        $status_arr = is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : array();
+        $save_config('status', implode(',', $status_arr));
+        $updated = true;
     }
-    
-    // metric period (form_met): values '0'..'7' (Total, Current year, Current month, Last week, Last 15 days, Last 30 days, Last 90 days, Last 180 days)
-    if (isset($_POST['met'])) {
-        $metric = isset($_POST['metric']) ? (string) $_POST['metric'] : '';
-        $allowed_periods = ['0', '1', '2', '3', '4', '5', '6', '7'];
-        if (!in_array($metric, $allowed_periods, true)) {
+
+    // metric period ('0'..'7')
+    if (isset($_POST['metric'])) {
+        $metric = (string) $_POST['metric'];
+        if (!in_array($metric, array('0', '1', '2', '3', '4', '5', '6', '7'), true)) {
             http_response_code(400);
-            echo htmlescape(__('Invalid period.'));
+            echo htmlescape(__('Invalid period.', 'dashboard'));
             exit;
         }
         $save_config('metric', $metric);
-        header('Location: config.php');
-        exit;
+        $updated = true;
     }
-    
-    // status in tickets page (formstatus)
-    if (isset($_POST['status']) && $_POST['status'] == 1) {
-        $status_arr = isset($_POST['sel_stat']) && is_array($_POST['sel_stat']) ? array_map('intval', $_POST['sel_stat']) : [];
-        $status = implode(',', $status_arr);
-        $save_config('status', $status);
-        header('Location: config.php');
-        exit;
-    }
-    
-    // tickets page settings (form6): due/entity/loc/pop/tit
-    $tickets_page_updated = false;
-    
-    if (isset($_POST['due'])) {
-        $up_due = (string) $_POST['due'];
-        if (!in_array($up_due, ['0', '1'], true)) {
+
+    // theme (stored as "<base>.css")
+    if (isset($_POST['theme'])) {
+        $theme_base = (string) $_POST['theme'];
+        if (!array_key_exists($theme_base, $dashboard_themes)) {
             http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
+            echo htmlescape(__('Invalid theme.', 'dashboard'));
             exit;
         }
-        $save_config('duedate', $up_due);
-        $tickets_page_updated = true;
+        $theme_stored = $dashboard_themes[$theme_base];
+        $save_config('theme', $theme_stored);
+        $_SESSION['theme'] = $theme_stored;
+        $_SESSION['style'] = $theme_stored;
+        $updated = true;
     }
-    
-    if (isset($_POST['entity'])) {
-        $up_ent = (string) $_POST['entity'];
-        if (!in_array($up_ent, ['0', '1'], true)) {
+
+    // chart colors (stored as "<base>.js")
+    if (isset($_POST['charts_colors'])) {
+        $colors_base = (string) $_POST['charts_colors'];
+        if (!array_key_exists($colors_base, $dashboard_chart_themes)) {
             http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
+            echo htmlescape(__('Invalid chart colors.', 'dashboard'));
             exit;
         }
-        $save_config('entity_cham', $up_ent);
-        $tickets_page_updated = true;
+        $colors_stored = $dashboard_chart_themes[$colors_base];
+        $save_config('charts_colors', $colors_stored);
+        $_SESSION['charts_colors'] = $colors_stored;
+        $updated = true;
     }
-    
-    if (isset($_POST['loc'])) {
-        $up_loc = (string) $_POST['loc'];
-        if (!in_array($up_loc, ['0', '1'], true)) {
-            http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
-            exit;
+
+    // tickets page toggles (yes/no)
+    $ticket_toggles = array(
+        'show_due'     => 'duedate',
+        'show_entity'  => 'entity_cham',
+        'show_loc'     => 'location',
+        'show_popup'   => 'popup',
+        'show_title'   => 'title',
+    );
+    foreach ($ticket_toggles as $post_name => $config_name) {
+        if (isset($_POST[$post_name])) {
+            $val = (string) $_POST[$post_name];
+            if (!in_array($val, array('0', '1'), true)) {
+                http_response_code(400);
+                echo htmlescape(__('Invalid value.', 'dashboard'));
+                exit;
+            }
+            $save_config($config_name, $val);
+            $updated = true;
         }
-        $save_config('location', $up_loc);
-        $tickets_page_updated = true;
     }
-    
-    if (isset($_POST['pop'])) {
-        $up_pop = (string) $_POST['pop'];
-        if (!in_array($up_pop, ['0', '1'], true)) {
-            http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
-            exit;
-        }
-        $save_config('popup', $up_pop);
-        $tickets_page_updated = true;
-    }
-    
-    if (isset($_POST['tit'])) {
-        $up_tit = (string) $_POST['tit'];
-        if (!in_array($up_tit, ['0', '1'], true)) {
-            http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
-            exit;
-        }
-        $save_config('title', $up_tit);
-        $tickets_page_updated = true;
-    }
-    
-    if ($tickets_page_updated) {
-        header('Location: config.php');
-        exit;
-    }
-    
-    // server info (form5)
+
+    // server info toggle
     if (isset($_POST['info'])) {
         $info = (string) $_POST['info'];
-        if (!in_array($info, ['0', '1'], true)) {
+        if (!in_array($info, array('0', '1'), true)) {
             http_response_code(400);
-            echo htmlescape(__('Invalid value.'));
+            echo htmlescape(__('Invalid value.', 'dashboard'));
             exit;
         }
         $save_config('info', $info);
+        $updated = true;
+    }
+
+    if ($updated) {
         header('Location: config.php');
         exit;
     }
 }
 
-?>        
+// ---- render helpers ----
 
+// yes/no dropdown for the unified form
+function dashboard_yesno_select($name, $current) {
+    $cur = (string) $current;
+    $sel_no  = ($cur === '1') ? '' : ' selected';
+    $sel_yes = ($cur === '1') ? ' selected' : '';
+    echo "<select id='{$name}' name='{$name}' style='width: 130px;'>";
+    echo "<option value='0'{$sel_no}>".__('No')."</option>";
+    echo "<option value='1'{$sel_yes}>".__('Yes')."</option>";
+    echo "</select>";
+}
+
+// split a stored comma-separated config row into a flat array
+function dashboard_parse_values($row) {
+    if (!is_array($row)) {
+        return array();
+    }
+    $out = array();
+    foreach ($row as $v) {
+        $parts = explode(',', $v);
+        if (count($parts) > 1) {
+            $out = array_merge($out, $parts);
+        } else {
+            $out[] = $v;
+        }
+    }
+    return $out;
+}
+
+// read a single config value for the current user
+function dashboard_get_config($DB, $name) {
+    $sql = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = '".$DB->escape($name)."' AND users_id = '".$_SESSION['glpiID']."'";
+    $res = $DB->doQuery($sql);
+    return $DB->result($res, 0, 'value');
+}
+
+?>
 <!DOCTYPE html>
 <html>
 <head>
 <meta content="text/html; charset=UTF-8" http-equiv="content-type">
 <title> GLPI - <?php echo __('Setup'); ?> </title>
-<!-- <base href= "<?php $_SERVER['SERVER_NAME'] ?>" > -->
-<meta http-equiv="X-UA-Compatible" content="IE=EmulateIE7">
-<meta http-equiv="content-language" content="en-us">
 <meta charset="utf-8">
 
 <link rel="icon" href="../img/dash.ico" type="image/x-icon" />
@@ -235,741 +207,271 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <link href="./css/font-awesome.css" type="text/css" rel="stylesheet" />
 
 <script src="./js/jquery.js" type="text/javascript"></script>
-<script src="./inc/select2/select2.js" type="text/javascript" language="javascript"></script>
+<script src="./inc/select2/select2.js" type="text/javascript"></script>
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">
+<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
+<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261230.1">
 <script src="./js/glpi12-bridge.js"></script>
 
-<script type="text/javascript">
-
-function reload(id) {	
-	document.getElementById(id).submit();
-}
-
-function submitPreset(kind, value) {
-	document.getElementById('preset_kind').value = kind;
-	document.getElementById('preset_value').value = value;
-	document.getElementById('form_preset').submit();
-}
-
-function changeTheme(theme) {		
-	submitPreset('theme', theme);
-}
-
-function chart(theme) {		
-	submitPreset('colors', theme);
-}
-
-</script>
-<script type="text/javascript" src="js/jquery.ui.widget.js"></script>
-<script type="text/javascript" src="js/jquery-picklist.js"></script>
-	<script type="text/javascript">
-		$(function()
-		{
-			$("#sel_ent").pickList(
-			{
-				sourceListLabel:	"Available",
-				targetListLabel:	"Added",
-				addAllLabel:		"Add All",
-				addLabel:			"Add",
-				removeAllLabel:	"Remove All",
-				removeLabel:		"Remove",
-				sortAttribute:		"value"
-
-			});
-
-			// Example of adding a regular item after picklist creation.
-			// Note there is no "element" property as that's for rich content only.
-			$("#advanced").pickList("insert",
-			{
-				value: 7,
-				label: "Afterwards #2",
-				selected: true
-			});
-		});
-		
-	</script>
-
-	<link type="text/css" href="css/jquery-picklist.css" rel="stylesheet" />
-
+<style type="text/css">
+.dashboard-config-page .cfg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; max-width: 1200px; margin: 0 auto; align-items: start; }
+.dashboard-config-page .cfg-sec { background: var(--dashboard-surface); border: 1px solid var(--dashboard-border); border-radius: var(--dashboard-radius); box-shadow: var(--dashboard-shadow); padding: 14px 16px; }
+.dashboard-config-page .cfg-sec-wide { grid-column: 1 / -1; }
+.dashboard-config-page .cfg-sec-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--dashboard-accent); }
+.dashboard-config-page .cfg-field { margin-bottom: 12px; }
+.dashboard-config-page .cfg-field:last-child { margin-bottom: 0; }
+.dashboard-config-page .cfg-field-label { font-weight: 600; font-size: 13px; margin-bottom: 5px; color: var(--dashboard-text); }
+.dashboard-config-page .cfg-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.dashboard-config-page .cfg-inline:last-child { margin-bottom: 0; }
+.dashboard-config-page .cfg-inline label { font-size: 13px; font-weight: 400; color: var(--dashboard-text); }
+.dashboard-config-page .cfg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dashboard-config-page .cfg-card { position: relative; display: inline-block; cursor: pointer; border: 2px solid var(--dashboard-border); border-radius: 6px; padding: 3px; line-height: 0; }
+.dashboard-config-page .cfg-card input { position: absolute; opacity: 0; pointer-events: none; }
+.dashboard-config-page .cfg-card img { display: block; width: 120px; border-radius: 3px; }
+.dashboard-config-page .cfg-card.cfg-active { border-color: var(--dashboard-accent); box-shadow: 0 0 4px rgba(var(--dashboard-accent-rgb), .55); }
+.dashboard-config-page .cfg-hint { color: var(--dashboard-muted); font-size: 12px; margin: 0 0 9px; }
+.dashboard-config-page .cfg-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; max-width: 1200px; margin: 14px auto 0; padding: 10px 16px; background: var(--dashboard-surface); border: 1px solid var(--dashboard-border); border-radius: var(--dashboard-radius); box-shadow: var(--dashboard-shadow); }
+.dashboard-config-page .cfg-savebar .cfg-hint { margin: 0; }
+.dashboard-config-page .select2-container { max-width: 220px; }
+.dashboard-config-page .cfg-field > .select2-container { max-width: 100%; width: 100% !important; }
+</style>
 </head>
 
 <body class="dashboard-config-page">
 
-<form id="form_preset" name="form_preset" method="post" action="config.php" style="display:none;">
-	<input type="hidden" name="preset_kind" id="preset_kind" value="">
-	<input type="hidden" name="preset_value" id="preset_value" value="">
-</form>
-
 <div id='content'>
-	<div id='container-fluid' style="margin: 0px 5% 0px 7%;"> 	
-	
-		<div id="head-tic" class="fluid" >	
-			<a href="./index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:5px; margin-top:15px;"></i><span></span></a>
-			<div id="titulo" class="tit-config" style="margin-bottom: 25px;"> <a href="config.php" ><?php echo __('Setup')." ".__('Dashboard','dashboard'); ?> </a></div> 
-		</div>
-				                                                           
-			<div id="charts" class="fluid chart" style="background-color:#fff;">				
-			
-					<div id="tabela" class="fluid" >		
-					<?php
-					
-					// selected entity for index
-					$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-					$result_e = $DB->doQuery($sql_e);					
-					$prev_ent = $DB->fetchAssoc($result_e);	
-					
-			      echo '<div id="datas-tec2" class="col-md-12 fluid" style="background-color:#fff; margin-top:20px;">';
-					
-					//separa string com virgulas e converte em array
-					$format_Arr = is_array($prev_ent) ? $prev_ent : array();
-					$formated_arr = array();
-					
-					foreach($format_Arr as $arr){
-						$arr1 = explode(",",$arr);
-						if(count($arr1)>1){
-						    $formated_arr = array_merge($formated_arr,explode(',',$arr));
-						}else{
-						    $formated_arr[] = $arr;
-						}
-					}					
+    <div id='container-fluid'>
 
-					//$entities = $_SESSION['glpiactiveentities'];
-					$entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'],Ticket::$rightname,Ticket::READALL);
-					$ents = implode(",",$entities);
-					
-					// lista de entidades
-					$sql_ent = "
-					SELECT id, name, completename AS cname
-					FROM `glpi_entities`
-					WHERE id IN (".$ents.")
-					ORDER BY `name` ASC ";
-					
-					$result_ent = $DB->doQuery($sql_ent);
-					
-					$arr_ent = array();
-					
-					while ($row_result = $DB->fetchAssoc($result_ent))
-					 {
-					    $v_row_result = $row_result['id'];
-					    $arr_ent[$v_row_result] = $row_result['cname'] ;
-					 }
-					 
-					//$arr_ent[-2] = "-- ". __('Select a entity', 'dashboard') . " --" ;
-				   $arr_ent[-1] = __('All', 'dashboard') ;
-				   		
-				// reload page after settings change (meta-refresh; header() cannot
-				// be used here because HTML output has already started)
-				if (isset($_REQUEST['up']) || isset($_REQUEST['info']) || isset($_REQUEST['due']) || isset($_REQUEST['loc']) || isset($_REQUEST['pop']) || isset($_REQUEST['met'])) {
-					echo "<meta HTTP-EQUIV='refresh' CONTENT='0.1;URL=config.php'>";
-				}
-																		
-															
-		echo '<div id="datas-tecx" class="col-md-12 fluid">'; 																															 
-		echo "<table id='main' class='col-md-12 table-config' border='0' style='width:700px; margin:auto; float:none;'>\n";
-			echo "<tr>\n";
-				echo "<td>\n";			                                		 
-			 		echo '<form id="form2" name="form2" method="post" action="config.php">';   					
-					echo "<input type=\"hidden\" name=\"conf\" value=\"1\">\n";   					
-					echo " -- ".__('Entity','dashboard').":&nbsp;";				
-					//echo dropdown( $name, $options, $selected );	
-					
-					echo '<select name="sel_ent[]" id="sel_ent" multiple style="width: 600px; height: 250px;">';
-					
-					foreach( $arr_ent as $key=>$option )
-					{	
-						if($key != 0) {					
-							if(in_array($key,$formated_arr)) { $select = 'selected'; }	
-							else {$select = '';}						
-							echo '<option value="'.htmlescape($key).'" '.$select.'>'.htmlescape($option).'</option>'."\n";
-						}
-					}					
-					echo "</select>"."\n";
-										
-					echo "<tr><td align='center'><button type='button' class='btn btn-primary' onclick='javascript:this.form.submit();' > ".__('Save')."</button></td></tr>";
-					Html::closeForm(); 										
-				echo "</td>\n";		
-			echo "</tr>\n";
+        <div id="head-tic" class="fluid">
+            <a href="./index.php"><i class="fa fa-home" style="font-size:14pt; margin-left:5px; margin-top:15px;"></i><span></span></a>
+            <div id="titulo" class="tit-config" style="margin-bottom: 25px;"> <a href="config.php" ><?php echo __('Setup')." ".__('Dashboard','dashboard'); ?> </a></div>
+        </div>
 
-					// years in index
-					$sql_y = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'num_years' AND users_id = ".$_SESSION['glpiID']."";
-					$result_y = $DB->doQuery($sql_y);
-					$prev_years = $DB->result($result_y,0,'value');
-			                        
-					//count years
-					$query = "SELECT DISTINCT DATE_FORMAT( date, '%Y' ) AS year
-						FROM glpi_tickets
-						WHERE glpi_tickets.is_deleted = '0'
-						AND date IS NOT NULL
-						ORDER BY year DESC";
-					
-					$result = $DB->doQuery($query);
-					$conta_y = $DB->numrows($result);
-					
-					$arr_years = array();
-					
-					while ($row_y = $DB->fetchAssoc($result)) { 
-						$arr_years[] = $row_y['year'];			
-					} 
-						
-					$count_y = count($arr_years);
-					            			
-			//status for tickets page
-			$query_sta = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = ".$_SESSION['glpiID']."";
-			$result_sta = $DB->doQuery($query_sta);
-			$prev_status = $DB->fetchAssoc($result_sta);
-			
-			//separa string com virgulas e converte em array
-			$format_Arr = is_array($prev_status) ? $prev_status : array();
-			$formated_arr = array();
-			
-			foreach($format_Arr as $arr){
+        <?php
+        // ---- load current settings ----
+            $prev_ent_row   = $DB->doQuery("SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = '".$_SESSION['glpiID']."'");
+            $prev_ent       = $DB->fetchAssoc($prev_ent_row);
+            $selected_ents  = dashboard_parse_values($prev_ent);
 
-				$arr1 = explode(",",$arr);
-				
-				if(count($arr1)>1){
-				    $formated_arr = array_merge($formated_arr,explode(',',$arr));
-				}else{
-				    $formated_arr[]= $arr;
-				}
-			}	
-						
-			//set selected status
-			$active_stat = array();
-		
-			for($i=1; $i <= 4; $i++) {
-				if( in_array($i,$formated_arr)) { $active_stat[$i] = 'selected'; }
-				else { $active_stat[$i] = ''; }
-			}
-					
-			echo "<tr>\n";
-				echo "<td>\n";			                                		 
-			 		echo '<form id="formstatus" name="formstatus" method="post" action="config.php" style="margin-left:15%;">';   					
-					echo "<input type=\"hidden\" name=\"status\" value=\"1\">\n";   					
-					echo " -- ".__('Status in Tickets page','dashboard').": ";														
-					echo '<select name="sel_stat[]" id="sel_stat" multiple="multiple" style="width: 600px; height: 250px;"';					
-					echo "<option value='0'>". __('All')."</option>\n";
-					echo "<option value='1' ".$active_stat[1].">". _x('status', 'New')."</option>\n";
-					echo "<option value='2' ".$active_stat[2].">". _x('status', 'Processing (assigned)')."</option>\n"; 
-					echo "<option value='3' ".$active_stat[3].">". _x('status', 'Processing (planned)')."</option>\n";
-					echo "<option value='4' ".$active_stat[4].">". __('Pending')."</option>\n";														
-					echo "</select>"."\n";
-										
-					echo "<tr><td align='center'><button type='button' class='btn btn-primary' onclick='javascript:this.form.submit();' > ".__('Save')."</button></td></tr>";
-					Html::closeForm(); 										
-				echo "</td>\n";		
-			echo "</tr>\n";
-																							 
-					                               
-		echo "<tr>\n";
-		echo "<td>\n";					
-				
- 		 		echo '<form id="form1" name="form1" method="post" action="config.php">';   					
-				echo "<input type=\"hidden\" name=\"conf\" value=\"1\">\n";
-				echo "-- ".__('Period in index page','dashboard').":&nbsp; ";  
-				echo "<select id='num' name='num' style='width: 130px;' onChange='reload(\"form1\")'> 
-							<option value=''>".__('Select','dashboard')."</option>
-							<option value='0'>".__('All')."</option>
-							<option value='1'>".__('Current year','dashboard')."</option>\n";
-						
-						$year = date("Y");		
-						for($i=2; $i <= $conta_y; $i++) {	
-							echo "<option value='".$i."'>".$year." - ".($arr_years[0]-($i-1))."</option>\n";
-					   }							   			
-				Html::closeForm(); 
+            $prev_years     = dashboard_get_config($DB, 'num_years');
+            $prev_status_row= $DB->doQuery("SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = '".$_SESSION['glpiID']."'");
+            $prev_status    = $DB->fetchAssoc($prev_status_row);
+            $selected_stat  = dashboard_parse_values($prev_status);
+            $sel_period     = dashboard_get_config($DB, 'metric');
+            $info_val       = dashboard_get_config($DB, 'info');
+            $due_val        = dashboard_get_config($DB, 'duedate');
+            $ent_cham_val   = dashboard_get_config($DB, 'entity_cham');
+            $loc_val        = dashboard_get_config($DB, 'location');
+            $pop_val        = dashboard_get_config($DB, 'popup');
+            $tit_val        = dashboard_get_config($DB, 'title');
 
-		echo "</td>\n";					 	
-		echo "</tr>\n";			
+            $theme_val      = dashboard_get_config($DB, 'theme');
+            $theme_base     = preg_replace('/\.css$/', '', (string) $theme_val);
+            if (!array_key_exists($theme_base, $dashboard_themes)) { $theme_base = 'material'; }
+            $colors_val     = dashboard_get_config($DB, 'charts_colors');
+            $colors_base    = preg_replace('/\.js$/', '', (string) $colors_val);
+            if (!array_key_exists($colors_base, $dashboard_chart_themes)) { $colors_base = 'default'; }
 
-		// metric period
-		$query_met = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'metric' AND users_id = ".$_SESSION['glpiID']." ";																
-		$result_met = $DB->doQuery($query_met);
-		
-		$sel_period = $DB->result($result_met,0,'value');	
-		
+            // ---- entity list ----
+            $entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
+            $ents = implode(',', $entities);
+            $sql_ent = "SELECT id, name, completename AS cname FROM `glpi_entities` WHERE id IN (".$ents.") ORDER BY `name` ASC";
+            $result_ent = $DB->doQuery($sql_ent);
+            $arr_ent = array();
+            while ($row_result = $DB->fetchAssoc($result_ent)) {
+                $arr_ent[$row_result['id']] = $row_result['cname'];
+            }
+            $arr_ent[-1] = __('All', 'dashboard');
 
-		if($sel_period == 0) {
-			$period0 = 'selected';
-			$period1 = ""; $period2 = ""; $period3 = ""; $period4 = ""; $period5 = ""; $period6 = ""; $period7 = ""; 
-		}
-		if($sel_period == 1) {
-			$period1 = 'selected';
-			$period0 = ""; $period2 = ""; $period3 = ""; $period4 = ""; $period5 = ""; $period6 = ""; $period7 = "";
-		}	
-		if($sel_period == 2) {
-			$period2 = 'selected';
-			$period0 = ""; $period1 = ""; $period3 = ""; $period4 = ""; $period5 = ""; $period6 = ""; $period7 = "";
-		}
-		if($sel_period == 3) {
-			$period3 = 'selected';
-			$period0 = ""; $period1 = ""; $period2 = ""; $period4 = ""; $period5 = ""; $period6 = ""; $period7 = "";
-		}
-		if($sel_period == 4) {
-			$period4 = 'selected';
-			$period0 = ""; $period1 = ""; $period2 = ""; $period3 = ""; $period5 = ""; $period6 = ""; $period7 = "";
-		}
-		if($sel_period == 5) {
-			$period5 = 'selected';
-			$period0 = ""; $period1 = ""; $period2 = ""; $period3 = ""; $period4 = ""; $period6 = ""; $period7 = "";
-		}
-		if($sel_period == 6) {
-			$period6 = 'selected';
-			$period0 = ""; $period1 = ""; $period2 = ""; $period3 = "";  $period4 = ""; $period5 = ""; $period7 = "";
-		}
-		if($sel_period == 7) {
-			$period7 = 'selected';
-			$period0 = ""; $period1 = ""; $period2 = ""; $period3 = "";  $period4 = ""; $period5 = ""; $period6 = "";
-		}
-		if($sel_period == '') {
-			$period0 = 'selected';
-			$period1 = ""; $period2 = ""; $period3 = ""; $period4 = ""; $period5 = ""; $period6 = ""; $period7 = "";
-		}
+            // ---- years list ----
+            $query = "SELECT DISTINCT DATE_FORMAT( date, '%Y' ) AS year FROM glpi_tickets WHERE glpi_tickets.is_deleted = '0' AND date IS NOT NULL ORDER BY year DESC";
+            $result = $DB->doQuery($query);
+            $arr_years = array();
+            while ($row_y = $DB->fetchAssoc($result)) {
+                $arr_years[] = $row_y['year'];
+            }
+            $conta_y = count($arr_years);
+            $year = date('Y');
 
-					
-		echo "<tr>\n";
-		echo "<td>\n";									
-				echo '<form id="form_met" name="form_met" class="form_met" method="post" action="config.php">';   					
-				echo "<input type=\"hidden\" name=\"met\" value=\"1\">\n";   						
-				echo "-- ".__('Period for Metrics','dashboard').":&nbsp; ";
-				echo "<select id='metric' name='metric' style='width: 160px;' onChange='reload(\"form_met\")'>\n";												
-								echo "					
-									<option value='0' ".$period0.">".__('Total')."</option>
-									<option value='1' ".$period1.">".__('Current year','dashboard')."</option>
-									<option value='2' ".$period2.">".__('Current month','dashboard')."</option>
-									<option value='3' ".$period3.">".__('Last week')."</option>
-									<option value='4' ".$period4.">".__('Last 15 days','dashboard')."</option>
-									<option value='5' ".$period5.">".__('Last 30 days','dashboard')."</option>
-									<option value='6' ".$period6.">".__('Last 90 days','dashboard')."</option>
-									<option value='7' ".$period7.">".__('Last 180 days','dashboard')."</option>
-								</select>\n";						   			
+            // ---- metric period options ----
+            $metric_options = array(
+                '0' => __('Total'),
+                '1' => __('Current year', 'dashboard'),
+                '2' => __('Current month', 'dashboard'),
+                '3' => __('Last week'),
+                '4' => __('Last 15 days', 'dashboard'),
+                '5' => __('Last 30 days', 'dashboard'),
+                '6' => __('Last 90 days', 'dashboard'),
+                '7' => __('Last 180 days', 'dashboard'),
+            );
+            if ($sel_period === '' || $sel_period === null || $sel_period === false) { $sel_period = '0'; }
+            $sel_period = (string) $sel_period;
 
-				Html::closeForm();	
-			
-			echo "</td>\n";
-			echo "</tr>\n";				
+            // ---- status options ----
+            $status_options = array(
+                '0' => __('All'),
+                '1' => _x('status', 'New'),
+                '2' => _x('status', 'Processing (assigned)'),
+                '3' => _x('status', 'Processing (planned)'),
+                '4' => __('Pending'),
+            );
+            ?>
+            <form id="config-form" name="config-form" method="post" action="config.php">
+                <div class="cfg-grid">
 
-		
-			// server info
-			$query_info = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'info' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_info = $DB->doQuery($query_info);			
-			$info = $DB->result($result_info,0,'value');	
-			
-			echo "<tr>\n";
-			echo "<td>\n";								
-					echo '<form id="form5" name="form5" class="form5" method="post" action="config.php">';   						
-					echo "-- ".__('Show Server info','dashboard').":&nbsp; 
-							<select id='info' name='info' style='width: 130px;' onChange='reload(\"form5\")'> ";
-								if($info == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-					Html::closeForm();	
-			echo "</td>\n";			
-			echo "</tr>\n";				
-			
-			
-			// Tickets page settings
-			$query_due = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'duedate' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_due = $DB->doQuery($query_due);			
-			$due = $DB->result($result_due,0,'value');	
+                    <section class="cfg-sec">
+                        <h3 class="cfg-sec-title"><?php echo __('Data', 'dashboard'); ?></h3>
+                        <div class="cfg-field">
+                            <div class="cfg-field-label"><?php echo __('Entity', 'dashboard'); ?></div>
+                            <select name="sel_ent[]" id="sel_ent" multiple="multiple">
+                                <?php foreach ($arr_ent as $key => $option) {
+                                    $sel = in_array((string) $key, array_map('strval', $selected_ents)) ? ' selected' : '';
+                                    echo '<option value="'.htmlescape($key).'"'.$sel.'>'.htmlescape($option).'</option>'."\n";
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="cfg-field">
+                            <div class="cfg-field-label"><?php echo __('Status in Tickets page', 'dashboard'); ?></div>
+                            <select name="sel_stat[]" id="sel_stat" multiple="multiple">
+                                <?php foreach ($status_options as $val => $label) {
+                                    $sel = in_array((string) $val, array_map('strval', $selected_stat)) ? ' selected' : '';
+                                    echo '<option value="'.$val.'"'.$sel.'>'.htmlescape($label).'</option>'."\n";
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="info"><?php echo __('Show Server info', 'dashboard'); ?></label>
+                            <?php dashboard_yesno_select('info', $info_val); ?>
+                        </div>
+                    </section>
 
-			$query_ent = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity_cham' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_ent = $DB->doQuery($query_ent);			
-			$ent_cham = $DB->result($result_ent,0,'value');
-			
-			$query_loc = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'location' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_loc = $DB->doQuery($query_loc);			
-			$loc = $DB->result($result_loc,0,'value');
-			
-			$query_pop = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'popup' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_pop = $DB->doQuery($query_pop);			
-			$pop = $DB->result($result_pop,0,'value');
-			
-			$query_tit = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'title' AND users_id = ".$_SESSION['glpiID']." ";																
-			$result_tit = $DB->doQuery($query_tit);			
-			$tit = $DB->result($result_tit,0,'value');				
-						
-			
-			echo "<tr>\n";
-			echo "<td>\n";								
-					echo '<form id="form6" name="form6" class="form6" method="post" action="config.php">';
-					
-					echo "-- ".__('Tickets Page','dashboard').":&nbsp; <br><p>";
-					
-					echo "<table><tr><td>";   						
-						echo _sx('button', 'Show')." ".__('Entity').":&nbsp;&nbsp; 
-							<select id='entity' name='entity' style='width: 130px;' onChange='reload(\"form6\")'> ";
-								if($ent_cham == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-					echo "</td><td>\n";			
-														
-						echo _sx('button', 'Show')." ".__('Location').":&nbsp;&nbsp; 
-							<select id='loc' name='loc' style='width: 130px;' onChange='reload(\"form6\")'> ";			
-								if($loc == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select>\n";						   			
-									}				
-					
-					echo "</td><td>\n";
-						echo _sx('button', 'Show')." ".__('Due Date', 'dashboard').":&nbsp; 
-							<select id='due' name='due' style='width: 130px;' onChange='reload(\"form6\")'>\n ";
-								if($due == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select><br><p>";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select><br></p>";						   			
-									}				
-		
-					echo "</td><td>\n";				
-					echo _sx('button', 'Show')." ".__('Popup','dashboard').":&nbsp;&nbsp; 
-							<select id='pop' name='pop' style='width: 130px;' onChange='reload(\"form6\")'>\n";
-								if($pop == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select>\n";						   			
-									}		
-									
-					echo "</td><td>\n";				
-					echo _sx('button', 'Show')." ".__('Title').":&nbsp;&nbsp; 
-							<select id='tit' name='tit' style='width: 130px;' onChange='reload(\"form6\")'>\n";
-								if($tit == 1) {							
-									echo "					
-										<option value='0'>".__('No')."</option>
-										<option value='1' selected>".__('Yes')."</option>
-									</select>\n";						   			
-									}
-								else 	{							
-									echo "					
-										<option value='0' selected>".__('No')."</option>
-										<option value='1'>".__('Yes')."</option>
-									</select>\n";						   			
-									}
+                    <section class="cfg-sec">
+                        <h3 class="cfg-sec-title"><?php echo __('Periods', 'dashboard'); ?></h3>
+                        <div class="cfg-inline">
+                            <label for="num"><?php echo __('Period in index page', 'dashboard'); ?></label>
+                            <select id='num' name='num'>
+                                <option value=''><?php echo __('Select','dashboard'); ?></option>
+                                <option value='0' <?php echo ((string) $prev_years === '0') ? 'selected' : ''; ?>><?php echo __('All'); ?></option>
+                                <option value='1' <?php echo ((string) $prev_years === '1') ? 'selected' : ''; ?>><?php echo __('Current year', 'dashboard'); ?></option>
+                                <?php for ($i = 2; $i <= $conta_y; $i++) {
+                                    $sel = ((string) $prev_years === (string) $i) ? ' selected' : '';
+                                    echo "<option value='".$i."'".$sel.">".$year.' - '.($arr_years[0]-($i-1))."</option>\n";
+                                } ?>
+                            </select>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="metric"><?php echo __('Period for Metrics', 'dashboard'); ?></label>
+                            <select id='metric' name='metric'>
+                                <?php foreach ($metric_options as $val => $label) {
+                                    $sel = ($sel_period === (string) $val) ? ' selected' : '';
+                                    echo "<option value='".$val."'".$sel.">".$label."</option>\n";
+                                } ?>
+                            </select>
+                        </div>
+                    </section>
 
-																																					
-					Html::closeForm();
-					echo "</td></tr></table>\n";	
-			echo "</td>\n";			
-			echo "</tr>\n";			
-			
-			//index widgets
-			echo "<tr>\n";
-			echo "<td>\n";		
-			echo "-- ". __('Widgets settings','dashboard').":  &nbsp; &nbsp;  <button class='btn btn-sm btn-primary' onclick='window.localStorage.clear();'>". __('Clear')." ". __('Settings')."</button>";
-			echo "</td>\n";
-			echo "</tr>\n";	
-			
+                    <section class="cfg-sec">
+                        <h3 class="cfg-sec-title"><?php echo __('Tickets Page', 'dashboard'); ?></h3>
+                        <div class="cfg-inline">
+                            <label for="show_entity"><?php echo _sx('button', 'Show')." ".__('Entity'); ?></label>
+                            <?php dashboard_yesno_select('show_entity', $ent_cham_val); ?>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="show_loc"><?php echo _sx('button', 'Show')." ".__('Location'); ?></label>
+                            <?php dashboard_yesno_select('show_loc', $loc_val); ?>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="show_due"><?php echo _sx('button', 'Show')." ".__('Due Date', 'dashboard'); ?></label>
+                            <?php dashboard_yesno_select('show_due', $due_val); ?>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="show_popup"><?php echo _sx('button', 'Show')." ".__('Popup','dashboard'); ?></label>
+                            <?php dashboard_yesno_select('show_popup', $pop_val); ?>
+                        </div>
+                        <div class="cfg-inline">
+                            <label for="show_title"><?php echo _sx('button', 'Show')." ".__('Title'); ?></label>
+                            <?php dashboard_yesno_select('show_title', $tit_val); ?>
+                        </div>
+                    </section>
 
-					
-			echo "</table>";
-			//end table configs
-												 
-			 			 echo '<div id="temas"  class="col-md-12">'; 
-			 			  
-						 echo "<table border='0' style='margin-bottom: 5px; margin-top:20px; margin-left:auto; margin-right: auto; width:80%;'>									
-								<tr>
-									<td>-- ".__('Theme','dashboard').":&nbsp;</td>
-			  				   </tr>
-								<tr style='text-align:center;'>
-									<td><div id='default-t' style='cursor:pointer;' ><img src='./img/default-t.png' alt='default'/></div></td>
-									<td>&nbsp;&nbsp;</td>	
-									<td><div id='material-t' style='cursor:pointer;' ><img src='./img/material-t.png' alt='material'/></div></td>
-									<td>&nbsp;&nbsp;</td>				
-									<td><div id='glpi-t' style='cursor:pointer;' ><img src='./img/glpi-t.png' alt='glpi'/></div></td>
-									<td>&nbsp;&nbsp;</td>						
-									<td><div id='graphite-t' style='cursor:pointer;' ><img src='./img/graphite-t.png' alt='graphite'/></div></td>
-									<td>&nbsp;&nbsp;</td>						
-									<td><div id='nature-t' style='cursor:pointer;' ><img src='./img/nature-t.png' alt='nature'/></div></td>	
+                    <section class="cfg-sec">
+                        <h3 class="cfg-sec-title"><?php echo __('Widgets settings', 'dashboard'); ?></h3>
+                        <p class="cfg-hint"><?php echo __('Widget layout is kept in your browser. Clearing resets it to the default layout.', 'dashboard'); ?></p>
+                        <button class='btn btn-sm btn-primary' type='button' onclick="if(confirm('<?php echo htmlescape(__('Clear all widget settings?', 'dashboard')); ?>')){ window.localStorage.clear(); }"><?php echo __('Clear')." ".__('Settings'); ?></button>
+                    </section>
 
-								</tr>
-								<tr><td height='10px'></td></tr>
-								<tr style='text-align:center;'>				
-									<td><button class='btn btn-primary btn-sm' type='submit' id='skin-default' name='glpi_skin' value=\"Default\" onclick=\"changeTheme('default')\"> Default </button></td>
-									<td>&nbsp;&nbsp;</td>		
-									<td><button class='btn btn-primary btn-sm' type='button' id='skin-material' name='glpi_skin' value=\"Material\" onclick=\"changeTheme('material')\"> Material </button></td>
-									<td>&nbsp;&nbsp;</td>				
-									<td><button class='btn btn-primary btn-sm' type='button' id='skin-glpi' name='glpi_skin' value=\"GLPI\" onclick=\"changeTheme('glpi')\">GLPI</button></td>
-									<td>&nbsp;&nbsp;</td>										
-									<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Graphite\" id='skin-graphite' onclick=\"changeTheme('graphite')\">Graphite</button></td>
-									<td>&nbsp;&nbsp;</td>
-									<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Nature\" id='skin-nature' onclick=\"changeTheme('nature')\">Nature</button></td>
-														
-								</tr>																
-								</table>
-																
-								<table border='0' style='width: 40%; margin:auto; margin-bottom: 5px; margin-top:20px;'>									
-								<tr style='text-align:center;'>									
-									<td><div id='darkt-t' style='cursor:pointer;' ><img src='./img/darkt-t.png' alt='dark'/></div></td>	
-									<td>&nbsp;&nbsp;</td>												
-									<td><div id='trans-t' style='cursor:pointer;' ><img src='./img/trans-t.png' alt='trans'/></div></td>
-								</tr>
-								<tr><td height='10px'></td><td height='10px'></td></tr>
-								
-								<tr style='text-align:center;'>																						
-									<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Dark\" id='skin-dark' onclick=\"changeTheme('dark')\">Dark</button></td>
-									<td>&nbsp;&nbsp;</td>
-									<td><button class='btn btn-primary btn-sm' type='button' name='glpi_skin' value=\"Transparent\" id='skin-trans' onclick=\"changeTheme('trans')\">Transparent</button></td>					
-								</tr>
-								
-								<tr>
-									<td>&nbsp;</td><td>&nbsp;</td><td style='vertical-align:bottom; height:35px;'>". __('Background','dashboard').":</td>
-								</tr>
-									
-								<tr><td>&nbsp;</td><td>&nbsp;</td>
-									<td>
-										<div id='theme-bg' class='theme-bg'>
-											<div id='button-bg' onclick='submitPreset(\"back\",\"back.jpg\")'></div>
-											<div id='button-bg1' onclick='submitPreset(\"back\",\"bg1.jpg\")'></div>
-											<div id='button-bg2' onclick='submitPreset(\"back\",\"bg2.jpg\")'></div>
-											<div id='button-bg3' onclick='submitPreset(\"back\",\"bg3.jpg\")'></div>
-											<div id='button-bg4' onclick='submitPreset(\"back\",\"bg4.jpg\")'></div>								
-											<div id='button-bg5' onclick='submitPreset(\"back\",\"bg5.jpg\")'></div>																																															
-											<div id='button-bg6' onclick='submitPreset(\"back\",\"bg6.jpg\")'></div>
-											<div id='button-bg7' onclick='submitPreset(\"back\",\"bg7.jpg\")'></div>
-											<div id='button-bg8' onclick='submitPreset(\"back\",\"bg8.jpg\")'></div>
-											<div id='button-bg9' onclick='submitPreset(\"back\",\"bg9.jpg\")'></div>
-											<div id='button-bg10' onclick='submitPreset(\"back\",\"bg10.jpg\")'></div>
-											<div id='button-bg11' onclick='submitPreset(\"back\",\"bg11.jpg\")'></div>
-										</div>
-									</td>
-								</tr>
-								</table>																	
-														
-								<div id='skins' class='form1'>
-									<table border='0' width=420px>	
-										<tr style='text-align:center;'></tr>								
-									</table>				
-								</div> 
-								</div>\n";
-							
-						 echo '<div id="gcolors"  style="left: -14%; ">';  
-						 echo "<table border='0' style='width: 460px; margin-left: auto; margin-right: auto; margin-bottom: 20px; margin-top:20px;'>									
-								<tr>
-									<td>-- ".__('Charts Theme','dashboard').":&nbsp;</td>
-			  				   </tr>
-								<tr style='text-align:center;'>
-									<td><div id='defaultc-t' style='cursor:pointer;' ><img src='./img/defaultc-t.png' alt='default'/></div></td>
-									<td>&nbsp;&nbsp;</td>					
-									<td><div id='dark-t' style='cursor:pointer;' ><img src='./img/dark-t.png' alt='dark'/></div></td>
-									<td>&nbsp;&nbsp;</td>							
-									<td><div id='sand-t' style='cursor:pointer;' ><img src='./img/sand-t.png' alt='sand'/></div></td>
-									<td>&nbsp;&nbsp;</td>						
-									<td><div id='clean-t' style='cursor:pointer;' ><img src='./img/clean-t.png' alt='clean'/></div></td>
-								</tr>
-								<tr><td height='10px'></td></tr>
-								<tr style='text-align:center;'>				
-									<td><button class='btn btn-primary btn-sm' type='button' id='default' name='gcolor' value=\"Default\" onclick=\"chart('default.js')\"> Default </button></td>
-									<td>&nbsp;&nbsp;</td>						
-									<td><button class='btn btn-primary btn-sm' type='button' id='dark' name='gcolor' value=\"Dark Unica\" onclick=\"chart('dark-unica.js')\">Dark Unica</button></td>
-									<td>&nbsp;&nbsp;</td>
-									<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Sand Signika\" id='sand' onclick=\"chart('sand-signika.js')\">Sand Signika</button></td>
-									<td>&nbsp;&nbsp;</td>
-									<td><button class='btn btn-primary btn-sm' type='button' name='gcolor' value=\"Clean\" id='clean' onclick=\"chart('grid-light.js')\">Grid-light</button></td>
-								</tr>															
-							</table>\n";									
-							
-					echo "</div>\n"; 	
-																														  
-			?>
-					<style type="text/css">
-						#default-s { display:none; }
-						#material-s { display:none; }
-						#glpi-s{ display:none; }
-						#graphite-s { display:none; }
-						#nature-s { display:none; }
-						#darkt-s { display:none; }
-						#trans-s { display:none; }
-						
-						#defaultc-s { display:none; } 
-						#dark-s { display:none; }
-						#sand-s { display:none; }
-						#clean-s { display:none; } 
-					</style>  		
-					  		
-					<div id="default-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/default-s.png" alt="default" />
-					</div>
-					<div id="material-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/material-s.png" alt="default" />
-					</div>
-					<div id="glpi-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/glpi-s.png" alt="glpi" />
-					</div>   		
-					<div id="graphite-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/graphite-s.png" alt="graphite" />
-					</div>
-					<div id="nature-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/nature-s.png" alt="nature" />
-					</div> 
-					<div id="darkt-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/darkt-s.png" alt="dark" />
-					</div>  
-					<div id="trans-s" style="position:absolute; margin-left:13%; margin-top: -60%; cursor:pointer;">
-						<img src="./img/trans-s.png" alt="transparent" />
-					</div>	
-										
-					<div id="defaultc-s" style="position:absolute; margin-left:18%; margin-top: -40%; cursor:pointer;">
-						<img src="./img/defaultc-s.png" alt="default" />
-					</div>
-					<div id="dark-s" style="position:absolute; margin-left:18%; margin-top: -40%; cursor:pointer;">
-						<img src="./img/dark-s.png" alt="dark" />
-					</div>   		
-					<div id="sand-s" style="position:absolute; margin-left:18%; margin-top: -40%; cursor:pointer;">
-						<img src="./img/sand-s.png" alt="sand" />
-					</div>
-					<div id="clean-s" style="position:absolute; margin-left:18%; margin-top: -40%; cursor:pointer;">
-						<img src="./img/clean-s.png" alt="clean" />
-					</div>  	
-			  		
-			      </div>
-			
-			<!-- charts -->
-			</div>	
-	</div>
-</div>
+                    <section class="cfg-sec cfg-sec-wide">
+                        <h3 class="cfg-sec-title"><?php echo __('Appearance', 'dashboard'); ?></h3>
+                        <div class="cfg-field">
+                            <div class="cfg-field-label"><?php echo __('Theme', 'dashboard'); ?></div>
+                            <div class="cfg-row">
+                                <?php foreach ($dashboard_themes as $base => $file) {
+                                    $active = ($base === $theme_base) ? ' cfg-active' : '';
+                                    $checked = ($base === $theme_base) ? ' checked' : '';
+                                    echo '<label class="cfg-card'.$active.'"><input type="radio" name="theme" value="'.$base.'"'.$checked.'><img src="./img/'.$base.'-t.png" alt="'.$base.'"></label>';
+                                } ?>
+                            </div>
+                        </div>
+                        <div class="cfg-field">
+                            <div class="cfg-field-label"><?php echo __('Charts Theme', 'dashboard'); ?></div>
+                            <div class="cfg-row">
+                                <?php
+                                $chart_preview = array(
+                                    'default'      => 'defaultc-t.png',
+                                    'dark-unica'   => 'dark-t.png',
+                                    'sand-signika' => 'sand-t.png',
+                                    'grid-light'   => 'clean-t.png',
+                                    'gray'         => '',
+                                );
+                                $chart_label = array(
+                                    'default'      => 'Default',
+                                    'dark-unica'   => 'Dark Unica',
+                                    'sand-signika' => 'Sand Signika',
+                                    'grid-light'   => 'Grid-light',
+                                    'gray'         => 'Gray',
+                                );
+                                foreach ($dashboard_chart_themes as $base => $file) {
+                                    $active = ($base === $colors_base) ? ' cfg-active' : '';
+                                    $checked = ($base === $colors_base) ? ' checked' : '';
+                                    $preview = $chart_preview[$base];
+                                    $label = $chart_label[$base];
+                                    if ($preview !== '') {
+                                        echo '<label class="cfg-card'.$active.'" title="'.htmlescape($label).'"><input type="radio" name="charts_colors" value="'.$base.'"'.$checked.'><img src="./img/'.$preview.'" alt="'.$base.'"></label>';
+                                    } else {
+                                        echo '<label class="cfg-card'.$active.'" title="'.htmlescape($label).'"><input type="radio" name="charts_colors" value="'.$base.'"'.$checked.'><span class="btn btn-sm btn-primary">'.$label.'</span></label>';
+                                    }
+                                }
+                                ?>
+                            </div>
+                        </div>
+                    </section>
 
-	
-<script type="text/javascript" >
-$(document).ready(function() { $("#num").select2(); });
-$(document).ready(function() { $("#sel_ent1").select2(); });
-$(document).ready(function() { $("#sel_stat").select2(); placeholder: "Selecione os Status"; });
-$(document).ready(function() { $("#metric").select2(); });
-$(document).ready(function() { $("#up").select2(); });
-$(document).ready(function() { $("#info").select2(); });
-$(document).ready(function() { $("#due").select2(); });
-$(document).ready(function() { $("#entity").select2(); });
-$(document).ready(function() { $("#loc").select2(); });
-$(document).ready(function() { $("#pop").select2(); });
-$(document).ready(function() { $("#tit").select2(); });
+                </div>
 
-$(document).ready(function () {
-	
-	$('#default-t').on("click", "img", function () {
-	    //alert('You Clicked Me');
-	    $('#default-s').show(); 
-	});	
-	$('#default-s').on("click", "img", function () {    
-	    $('#default-s').hide(); 
-	});	
-	
-	$('#material-t').on("click", "img", function () {
-	    $('#material-s').show(); 
-	});	
-	$('#material-s').on("click", "img", function () {    
-	    $('#material-s').hide(); 
-	});	
-	
-	$('#glpi-t').on("click", "img", function () {
-	    $('#glpi-s').show(); 
-	});	
-	$('#glpi-s').on("click", "img", function () {    
-	    $('#glpi-s').hide(); 
-	});
-	
-	$('#graphite-t').on("click", "img", function () {   
-	    $('#graphite-s').show(); 
-	});	
-	$('#graphite-s').on("click", "img", function () {    
-	    $('#graphite-s').hide(); 
-	});
-	
-	$('#nature-t').on("click", "img", function () {
-	    $('#nature-s').show(); 
-	});	
-	$('#nature-s').on("click", "img", function () {    
-	    $('#nature-s').hide(); 
-	});
-	
-	$('#darkt-t').on("click", "img", function () {
-	    $('#darkt-s').show(); 
-	});	
-	$('#darkt-s').on("click", "img", function () {    
-	    $('#darkt-s').hide(); 
-	});
-	
-	$('#trans-t').on("click", "img", function () {
-	    $('#trans-s').show(); 
-	});	
-	$('#trans-s').on("click", "img", function () {    
-	    $('#trans-s').hide(); 
-	});	
-	
-	
-	
-	$('#defaultc-t').on("click", "img", function () {
-	    //alert('You Clicked Me');
-	    $('#defaultc-s').show(); 
-	});	
-	$('#defaultc-s').on("click", "img", function () {    
-	    $('#defaultc-s').hide(); 
-	});
-	
-	$('#dark-t').on("click", "img", function () {
-		$('#dark-s').show(); 
-	});
-		
-	$('#dark-s').on("click", "img", function () {    
-	    $('#dark-s').hide(); 
-	});
-	
-	$('#sand-t').on("click", "img", function () {	    
-	    $('#sand-s').show(); 
-	});	
-	$('#sand-s').on("click", "img", function () {    
-	    $('#sand-s').hide(); 
-	});
-	
-	$('#clean-t').on("click", "img", function () {	    
-	    $('#clean-s').show(); 
-	});	
-	$('#clean-s').on("click", "img", function () {    
-	    $('#clean-s').hide(); 
-	});
-    
+                <div class="cfg-savebar">
+                    <span class="cfg-hint"><?php echo __('All changes are stored with the Save button below.', 'dashboard'); ?></span>
+                    <button type='submit' class='btn btn-primary'><?php echo __('Save'); ?></button>
+                </div>
+                <?php Html::closeForm(); ?>
+
+        </div>
+    </div>
+
+<script type="text/javascript">
+$(function() {
+    $("#sel_ent").select2();
+    $("#sel_stat").select2();
+    $("#num").select2();
+    $("#metric").select2();
+    $("#info").select2();
+    $("#show_entity").select2();
+    $("#show_loc").select2();
+    $("#show_due").select2();
+    $("#show_popup").select2();
+    $("#show_title").select2();
 });
-
 </script>
 
-<!--</div>-->
 </body>
 </html>

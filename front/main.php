@@ -68,17 +68,6 @@ $_SESSION['theme'] = $theme;
 $_SESSION['style'] = $theme;
 
 
-# background
-$sql_back = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'back' AND users_id = ".$userID."";
-$result_back = $DB->doQuery($sql_back);
-$back = $DB->result($result_back,0,'value');
-
-if($back == '') {
-	$back = 'bg1.jpg';	
-}
-$back = dashboard_allowed_background($back);
-$_SESSION['back'] = $back;
-
     switch (date("m")) {
 	    case "01": $mes = __('January','dashboard'); break;
 	    case "02": $mes = __('February','dashboard'); break;
@@ -169,12 +158,7 @@ $_SESSION['back'] = $back;
 </head>
 
 	<?php
-	if($theme == 'trans.css') {		
-   	echo "<body style=\"background: url('./img/".$back."') no-repeat top center fixed; \">";
-   }
-   else {
-	    echo '<body>';
-   }	 
+	echo '<body>';
    ?>
    
 <?php     

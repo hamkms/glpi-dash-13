@@ -588,3 +588,20 @@ msgstr "Час"
 
 msgid "Hours"
 msgstr "Часы"
+msgid "Data"
+msgstr "Данные"
+
+msgid "Periods"
+msgstr "Периоды"
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "Clear all widget settings?"
+msgstr "Очистить все настройки виджетов?"
+
+msgid "All changes are stored with the Save button below."
+msgstr "Все изменения сохраняются кнопкой «Сохранить» внизу страницы."
+
+msgid "Widget layout is kept in your browser. Clearing resets it to the default layout."
+msgstr "Раскладка виджетов хранится в браузере. Очистка сбрасывает её к значениям по умолчанию."
