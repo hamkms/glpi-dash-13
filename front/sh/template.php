@@ -426,12 +426,6 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
                                                 <span class='hidden-minibar'> <?php echo __('by Date','dashboard'); ?></span>
                                             </a>
                                         </li>
-                                       <li class=' '>
-                                              <a href="./graphs/slas.php" data-original-title=' por SLA' target="_blank">
-                                                <i class="fa fa-angle-right"></i>
-                                                <span class='hidden-minibar'> <?php echo __('by SLA','dashboard'); ?></span>
-                                            </a>
-                                        </li>
                            
                                     </ul>
                                 </li><!-- delighted pages -->  

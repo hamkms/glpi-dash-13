@@ -695,51 +695,6 @@ table a {
   color: var(--dashboard-accent);
 }
 
-.highcharts-container,
-.highcharts-root {
-  font-family: var(--tblr-font-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif) !important;
-}
-
-.highcharts-background {
-  fill: var(--dashboard-surface) !important;
-}
-
-.highcharts-title,
-.highcharts-subtitle,
-.highcharts-axis-labels text,
-.highcharts-legend-item text {
-  fill: var(--dashboard-text) !important;
-}
-
-.highcharts-grid-line {
-  stroke: var(--dashboard-border) !important;
-}
-
-.highcharts-background {
-  fill: var(--dashboard-surface);
-}
-
-.highcharts-title {
-  fill: var(--dashboard-text);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.highcharts-subtitle,
-.highcharts-axis-labels,
-.highcharts-legend-item text {
-  fill: var(--dashboard-muted);
-}
-
-.highcharts-grid-line {
-  stroke: var(--dashboard-border);
-}
-
-.highcharts-tooltip-box {
-  fill: var(--dashboard-surface);
-  stroke: var(--dashboard-border);
-}
-
 .dashboard-toolbar {
   position: relative;
   z-index: 20;

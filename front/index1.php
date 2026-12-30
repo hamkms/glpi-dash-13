@@ -257,7 +257,7 @@ else {
 			}, 120);
 		};
 
-		// Chart internals (ECharts/Highcharts tooltips, canvases) rewrite style
+		// Chart internals (ECharts tooltips, canvases) rewrite style
 		// attributes continuously while the user hovers a chart. Open select2
 		// dropdowns likewise mutate their result lists while they open, scroll and
 		// close. Those mutations carry no layout change and must not re-measure
@@ -266,7 +266,7 @@ else {
 			if (!target || target.nodeType !== 1 || typeof target.closest !== 'function') {
 				return false;
 			}
-			return !!(target.closest('[data-dashboard-chart], .highcharts-container, .select2-dropdown'));
+			return !!(target.closest('[data-dashboard-chart], .select2-dropdown'));
 		};
 
 		var handleMutations = function (mutations) {
