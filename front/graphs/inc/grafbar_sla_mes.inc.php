@@ -28,14 +28,7 @@ else {
 
 
 
-// distinguish between 0.90.x and 9.1 version
-if (GLPI_VERSION >= 9.1){
-	$slaid = "slts_ttr_id";		
-}
-
-else {
-	$slaid = "slas_id";	
-}
+$slaid = "slas_id_ttr";
 
 
 $query3 = "
