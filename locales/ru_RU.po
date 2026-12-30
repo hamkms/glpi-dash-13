@@ -537,9 +537,6 @@ msgstr "Информация о сервере"
 msgid "SLA"
 msgstr "SLA"
 
-msgid "Popup"
-msgstr "всплывающие уведомления"
-
 msgid "Enter the latitude and longitude in Administration -> Entities -> Dashboard Map"
 msgstr "Введите долготу и широту в Администрирование -> Организации -> Карта панели отчетов"
 

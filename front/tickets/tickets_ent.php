@@ -28,10 +28,6 @@ Session::checkRight("profile", READ);
 		<link href="../js/media/css/dataTables.bootstrap.css" type="text/css" rel="stylesheet" />  
 		<script src="../js/media/js/dataTables.bootstrap.js"></script> 
 		
-		
-		<script src="../lib/sweet-alert.min.js"></script>
-		<link href="../lib/sweet-alert.css" type="text/css" rel="stylesheet" />
-		
 		<script type="text/javascript">
 			$(function($) {
 				var options = {
@@ -98,17 +94,12 @@ Session::checkRight("profile", READ);
 			".$status1."
 			AND glpi_tickets.entities_id IN (".$ent.")" ;
 
-			$result = $DB->doQuery($sql);
-			$data = $DB->fetchAssoc($result);
+		$result = $DB->doQuery($sql);
+		$data = $DB->fetchAssoc($result);
 
-			$abertos = $data['total'];
+		$abertos = $data['total'];
 
-			// Compare with session value for new ticket detection
-			$session_key = 'dashboard_tickets_count_entity_' . $ent;
-			$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
-			$_SESSION[$session_key] = $abertos;
-
-			//contar chamados de hoje - today tickets
+		//contar chamados de hoje - today tickets
 			$datahoje = date("Y-m-d");
 			
 			$sql = "
@@ -146,55 +137,14 @@ Session::checkRight("profile", READ);
 			FROM glpi_entities
 			WHERE glpi_entities.id = ".$ent." " ;
 			
-			$result_n = $DB->doQuery($query_name);
-			$ent_name = $DB->result($result_n, 0, 'name');
-		}
-		?> 
+		$result_n = $DB->doQuery($query_name);
+		$ent_name = $DB->result($result_n, 0, 'name');
+	}
+	?> 
 	</head>
 
 <?php
-
-if($abertos > $atual) {
-	
-	//modal alert	
-	$sql_pop = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'popup' AND users_id = ".$_SESSION['glpiID']."";
-	$result_pop = $DB->doQuery($sql_pop);
-	$popup = $DB->result($result_pop,0,'value');		
-	
-	if($popup == 1) {
-		echo '<body onload=\'swal("' . __('New ticket') . '!", "'. __('') .'","success")\'>';
-	}		
-		
-	//sound
-	if($_SESSION['glpilanguage'] == "pt_BR") {	
-	
-	    // IE    
-	    echo '<!--[if IE]>';
-	    echo '<embed src="../sounds/novo_chamado.mp3" autostart="true" width="0" height="0" type="application/x-mplayer2"></embed>';
-	    echo '<![endif]-->';   
-	    // Browser HTML5    
-	    echo '<audio preload="auto" autoplay>';
-	    echo '<source src="../sounds/novo_chamado.ogg" type="audio/ogg"><source src="sounds/novo_chamado.ogg" type="audio/mpeg">';
-	    echo '</audio>';
-	}
-	
-	else {
-	
-	    // IE    
-	    echo '<!--[if IE]>';
-	    echo '<embed src="../sounds/new_ticket.mp3" autostart="true" width="0" height="0" type="application/x-mplayer2"></embed>';
-	    echo '<![endif]-->';
-	    // Browser HTML5   
-	    echo '<audio preload="auto" autoplay>';
-	    echo '<source src="../sounds/new_ticket.ogg" type="audio/ogg"><source src="sounds/new_ticket.ogg" type="audio/mpeg">';
-	    echo '</audio>';
-	}
-}	
-
-else {
-	echo '<body>';		
-	}
-
+echo '<body>';
 ?>
 
 <div id="clock" style="align:right; position:absolute; margin-top:5px;"></div>
@@ -295,11 +245,11 @@ else {
 		$th_due = '';
 		if($show_due == 1) {		
 			if($count_due > 0) {
-				$th_due = "<th style='text-align:center;'><a href='chamados.php?order=da'>&nbsp<font size=2.5pt; font-family='webdings'>&#x25BE;&nbsp;</font></a>". __('Due Date','dashboard')."<a href='chamados.php?order=dd'><font size=2.5pt; font-family='webdings'>&nbsp;&#x25B4;</font></a></th>";
+				$th_due = "<th style='text-align:center;'><a href='tickets_ent.php?ent=".$ent."&order=da'>&nbsp<font size=2.5pt; font-family='webdings'>&#x25BE;&nbsp;</font></a>". __('Due Date','dashboard')."<a href='tickets_ent.php?ent=".$ent."&order=dd'><font size=2.5pt; font-family='webdings'>&#x25B4;</font></a></th>";
 			}
 		}				
 			
-		echo "<table id='tickets' class='display' style='font-size: 20px; font-weight:bold;' cellpadding = 2px >				
+		echo "<table id='tickets' class='display' style='font-size: 20px; font-weight:bold;' cellpadding = 2px >
 		<thead>
 			<tr class='up-down' >
 				<th style='text-align:center;'><a href='tickets_ent.php?ent=".$ent."&order=ta'>&nbsp<font size=2.5pt; font-family='webdings'>&#x25BE;&nbsp;</font></a>". __('ID','dashboard')."<a href='tickets_ent.php?ent=".$ent."&order=td'><font size=2.5pt; font-family='webdings'>&nbsp;&#x25B4;</font></a></th>
@@ -421,44 +371,46 @@ while($row = $DB->fetchAssoc($result_cham)){
 			
 		if($show_due != 0) {
 			if($count_due > 0) {
-				$now = date("Y-m-d H:i");
-							
-					//porcentagem
-					$time_total = strtotime($row['duedate']) - strtotime($row['initdate']);
-					$time_pass = strtotime($row['duedate']) - strtotime($now);
-					$perc = round(($time_pass*100)/$time_total,1);
-					$barra = round(100 - $perc,1);
-			
-					// cor barra
-					if($barra == 100) { $cor = "progress-bar-danger"; }
-					if($barra > 95 and $barra < 100) { $cor = "progress-bar-danger"; }
-					if($barra > 70 and $barra < 95) { $cor = "progress-bar-warning"; }
-					if($barra > 50 and $barra <= 70) { $cor = "progress-bar-default"; }
-					if($barra > 0 and $barra <= 50) { $cor = "progress-bar-success"; }
-					if($barra < 0) { $cor = ""; $barra = 0; }									
-					
-				if($row['duedate'] != ''  && $row['duedate'] < $now ) {
-					echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:red;'><span>". conv_data_hora($row['duedate']) ."</span> 
+				if($row['duedate'] != '') {
+					$now = date("Y-m-d H:i");
+								
+						//porcentagem
+						$time_total = strtotime($row['duedate']) - strtotime($row['initdate']);
+						$time_pass = strtotime($row['duedate']) - strtotime($now);
+						$perc = round(($time_pass*100)/$time_total,1);
+						$barra = round(100 - $perc,1);
+		
+						// cor barra
+						if($barra == 100) { $cor = "progress-bar-danger"; }
+						if($barra > 95 and $barra < 100) { $cor = "progress-bar-danger"; }
+						if($barra > 70 and $barra < 95) { $cor = "progress-bar-warning"; }
+						if($barra > 50 and $barra <= 70) { $cor = "progress-bar-default"; }
+						if($barra > 0 and $barra <= 50) { $cor = "progress-bar-success"; }
+						if($barra < 0) { $cor = ""; $barra = 0; }
+						
+					if($row['duedate'] < $now ) {
+						echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:red;'><span>". conv_data_hora($row['duedate']) ."</span> 
 								<div class='progress' style='margin-top: 9px;'>
 									<div class='progress-bar progress-bar-danger' role='progressbar' aria-valuenow='100' aria-valuemin='0' aria-valuemax='100' style='width: 100%;'>
 						    			<span style='font-weight:bold; color:#fff;'>100% </span>
 						    		</div>
 								</div>								
 							</td>";
+					}
+					else {
+						echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:green;'><span>". conv_data_hora($row['duedate']) ."</span>";
+							if($barra != 0) { 
+							echo " 
+									<div class='progress' style='margin-top: 9px;'>
+										<div class='progress-bar ". $cor ."' role='progressbar' aria-valuenow='".$barra."' aria-valuemin='0' aria-valuemax='100' style='width: ".$barra."%;'>
+							    			<span style='font-weight:bold; color:#fff;'>".$barra."% </span> 
+							    		</div>
+									</div>								
+								</td>";
+							}
+							else { echo "</td>";}
+					}
 				}
-				else {
-					echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:green;'><span>". conv_data_hora($row['duedate']) ."</span>";
-						if($barra != 0) { 
-						echo " 
-								<div class='progress' style='margin-top: 9px;'>
-									<div class='progress-bar ". $cor ."' role='progressbar' aria-valuenow='".$barra."' aria-valuemin='0' aria-valuemax='100' style='width: ".$barra."%;'>
-						    			<span style='font-weight:bold; color:#fff;'>".$barra."% </span> 
-						    		</div>
-								</div>								
-							</td>";
-						}
-						else { echo "</td>";}
-				}	
 			}
 		}
 			

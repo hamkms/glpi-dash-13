@@ -241,12 +241,12 @@ $theme = dashboard_allowed_theme($theme, 'skin-default1.css');
                                         </span>
                                     </a>
 													<ul  class="animated fadeInDown">
-                                        <li class=' '>
-                                            <a href="./tickets/chamados.php" data-original-title=' Geral' target="_blank">
-                                                <i class="fa fa-angle-right"></i>
-                                                <span class='hidden-minibar'> <?php echo __('Overall','dashboard'); ?> </span>
-                                            </a>
-                                        </li>
+                                         <li class=' '>
+                                             <a href="./tickets/tickets.php" data-original-title=' Geral' target="_blank">
+                                                 <i class="fa fa-angle-right"></i>
+                                                 <span class='hidden-minibar'> <?php echo __('Overall','dashboard'); ?> </span>
+                                             </a>
+                                         </li>
                                         <li class=' '>
                                              <a href="./tickets/select_ent.php" data-original-title=' por Entidade' target="_blank">
                                                 <i class="fa fa-angle-right"></i>

@@ -28,10 +28,6 @@ Session::checkRight("profile", READ);
 		<link href="../js/media/css/dataTables.bootstrap.css" type="text/css" rel="stylesheet" />  
 		<script src="../js/media/js/dataTables.bootstrap.js"></script> 
 		
-		
-		<script src="../lib/sweet-alert.min.js"></script>
-		<link href="../lib/sweet-alert.css" type="text/css" rel="stylesheet" />
-		
 		<script type="text/javascript">
 			$(function($) {
 				var options = {
@@ -125,56 +121,10 @@ Session::checkRight("profile", READ);
 
 		$abertos = $data['total'];
 
-		// Compare with session value for new ticket detection
-		$session_key = 'dashboard_tickets_count_' . md5($ent . '_' . $res_status);
-		$atual = isset($_SESSION[$session_key]) ? $_SESSION[$session_key] : $abertos;
-		$_SESSION[$session_key] = $abertos;
-
 		?>
 	</head>
 <?php
-
-if($abertos > $atual) {
-	
-	//modal alert	
-	$sql_pop = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'popup' AND users_id = ".$_SESSION['glpiID']."";
-	$result_pop = $DB->doQuery($sql_pop);
-	$popup = $DB->result($result_pop,0,'value');		
-	
-	if($popup == 1) {
-		echo '<body onload=\'swal("' . __('New ticket') . '!", "'. __('') .'","success")\'>';
-	}		
-		
-	//sound
-	if($_SESSION['glpilanguage'] == "pt_BR") {	
-	
-	    // IE    
-	    echo '<!--[if IE]>';
-	    echo '<embed src="../sounds/novo_chamado.mp3" autostart="true" width="0" height="0" type="application/x-mplayer2"></embed>';
-	    echo '<![endif]-->';   
-	    // Browser HTML5    
-	    echo '<audio preload="auto" autoplay>';
-	    echo '<source src="../sounds/novo_chamado.ogg" type="audio/ogg"><source src="sounds/novo_chamado.ogg" type="audio/mpeg">';
-	    echo '</audio>';
-	}
-	
-	else {
-	
-	    // IE    
-	    echo '<!--[if IE]>';
-	    echo '<embed src="../sounds/new_ticket.mp3" autostart="true" width="0" height="0" type="application/x-mplayer2"></embed>';
-	    echo '<![endif]-->';
-	    // Browser HTML5   
-	    echo '<audio preload="auto" autoplay>';
-	    echo '<source src="../sounds/new_ticket.ogg" type="audio/ogg"><source src="sounds/new_ticket.ogg" type="audio/mpeg">';
-	    echo '</audio>';
-	}
-}	
-
-else {
-   echo '<body>';	
-	}
-
+echo '<body>';
 
 //contar chamados de hoje - today tickets
 $datahoje = date("Y-m-d");
@@ -457,10 +407,11 @@ $th_due = "";
 						echo "<td style='vertical-align:middle; text-align:center; font-size:14pt;'>" . htmlescape($row_loc['name']) . "</td>";
 					}
 					
-					if($show_due != 0) {
-						if($count_due > 0) {
+				if($show_due != 0) {
+					if($count_due > 0) {
+						if($row['duedate'] != '') {
 							$now = date("Y-m-d H:i");
-										
+											
 								//porcentagem
 								$time_total = strtotime($row['duedate']) - strtotime($row['initdate']);
 								$time_pass = strtotime($row['duedate']) - strtotime($now);
@@ -473,32 +424,33 @@ $th_due = "";
 								if($barra > 70 and $barra < 95) { $cor = "progress-bar-warning"; }
 								if($barra > 50 and $barra <= 70) { $cor = "progress-bar-default"; }
 								if($barra > 0 and $barra <= 50) { $cor = "progress-bar-success"; }
-								if($barra < 0) { $cor = ""; $barra = 0; }												
+								if($barra < 0) { $cor = ""; $barra = 0; }
 								
-							if($row['duedate'] != ''  && $row['duedate'] < $now ) {
-								echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:red;'><span>". conv_data_hora($row['duedate']) ."</span> 
+								if($row['duedate'] < $now ) {
+									echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:red;'><span>". conv_data_hora($row['duedate']) ."</span> 
 											<div class='progress' style='margin-top: 9px;'>
 												<div class='progress-bar progress-bar-danger' role='progressbar' aria-valuenow='100' aria-valuemin='0' aria-valuemax='100' style='width: 100%;'>
 									    			<span style='font-weight:bold; color:#FFF;'> 100% </span>
 									    		</div>
-											</div>								
-										</td>";
-							}
-							else {
-								echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:green;'><span>". conv_data_hora($row['duedate']) ."</span>";
-									if($barra != 0) { 
-									echo " 
-											<div class='progress' style='margin-top: 9px;'>
-												<div class='progress-bar ". $cor ."' role='progressbar' aria-valuenow='".$barra."' aria-valuemin='0' aria-valuemax='100' style='width: ".$barra."%;'>
-									    			<span style='font-weight:bold; color:#FFF;'>".$barra."% </span>
-									    		</div>
-											</div>								
-										</td>";
-									}
-									else { echo "</td>";}
-							}	
+												</div>								
+											</td>";
+								}
+								else {
+									echo "<td style='text-align:center; vertical-align:middle; font-size:14pt; color:green;'><span>". conv_data_hora($row['duedate']) ."</span>";
+										if($barra != 0) { 
+										echo " 
+												<div class='progress' style='margin-top: 9px;'>
+													<div class='progress-bar ". $cor ."' role='progressbar' aria-valuenow='".$barra."' aria-valuemin='0' aria-valuemax='100' style='width: ".$barra."%;'>
+										    			<span style='font-weight:bold; color:#FFF;'>".$barra."% </span>
+										    		</div>
+													</div>								
+												</td>";
+										}
+										else { echo "</td>";}
+								}
 						}
 					}
+				}
 						
 					echo "								
 						<td style='vertical-align:middle; text-align:center; background-color:". $prio_color .";'>" . $prio_name . "</td>

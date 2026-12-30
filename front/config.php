@@ -120,7 +120,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'show_due'     => 'duedate',
         'show_entity'  => 'entity_cham',
         'show_loc'     => 'location',
-        'show_popup'   => 'popup',
         'show_title'   => 'title',
     );
     foreach ($ticket_toggles as $post_name => $config_name) {
@@ -263,8 +262,8 @@ function dashboard_get_config($DB, $name) {
             $due_val        = dashboard_get_config($DB, 'duedate');
             $ent_cham_val   = dashboard_get_config($DB, 'entity_cham');
             $loc_val        = dashboard_get_config($DB, 'location');
-            $pop_val        = dashboard_get_config($DB, 'popup');
             $tit_val        = dashboard_get_config($DB, 'title');
+            if ($tit_val === false || $tit_val === null || $tit_val === '') { $tit_val = '1'; }
 
             $theme_val      = dashboard_get_config($DB, 'theme');
             $theme_base     = preg_replace('/\.css$/', '', (string) $theme_val);
@@ -386,10 +385,6 @@ function dashboard_get_config($DB, $name) {
                             <?php dashboard_yesno_select('show_due', $due_val); ?>
                         </div>
                         <div class="cfg-inline">
-                            <label for="show_popup"><?php echo _sx('button', 'Show')." ".__('Popup','dashboard'); ?></label>
-                            <?php dashboard_yesno_select('show_popup', $pop_val); ?>
-                        </div>
-                        <div class="cfg-inline">
                             <label for="show_title"><?php echo _sx('button', 'Show')." ".__('Title'); ?></label>
                             <?php dashboard_yesno_select('show_title', $tit_val); ?>
                         </div>
@@ -468,7 +463,6 @@ $(function() {
     $("#show_entity").select2();
     $("#show_loc").select2();
     $("#show_due").select2();
-    $("#show_popup").select2();
     $("#show_title").select2();
 });
 </script>
