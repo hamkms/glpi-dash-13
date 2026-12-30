@@ -554,10 +554,7 @@ $info = $DB->result($result_info,0,'value');
 </div>
 
 <div id="widgets" class="row">
-	<div class="col-sm-6 col-md-6">
-		<?php include __DIR__ . '/inc/widget_server_info.php'; ?>
-	</div>
-	
+	<?php include __DIR__ . '/inc/widget_server_info.php'; ?>
 	<div class="col-sm-6 col-md-6 align2" style="margin-leftx:-15px;"> 	
    <div id="tickets_status" class="widget widget-table action-table striped card1" >
       <div class="widget-header wred">                 

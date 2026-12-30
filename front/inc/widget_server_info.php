@@ -42,6 +42,7 @@ if (($showServerInfo == 1 || $showServerInfo === '' || $showServerInfo === null)
 		JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
 	);
 ?>
+<div class="col-sm-6 col-md-6">
 <div id="server_info" class="widget widget-table action-table striped card1">
 	<div class="widget-header wblue">
 		<h3><i class="fa fa-info-circle" aria-hidden="true"></i> <?php echo __('Server Info', 'dashboard'); ?></h3>
@@ -188,6 +189,7 @@ $(function () {
     window.dashboardChart('server_disk_gauge', serverGaugeOption(<?php echo $diskDataJson; ?>));
 });
 </script>
+</div>
 <?php
 }
 ?>
