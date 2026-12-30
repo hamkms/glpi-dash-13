@@ -388,7 +388,7 @@ msgid "Print"
 msgstr "Печать"
 
 msgid "by SLA"
-msgstr "По SLA"
+msgstr "по SLA"
 
 msgid "SLA Level"
 msgstr "Уровень SLA"
