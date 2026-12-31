@@ -208,20 +208,18 @@ else {
 			}
 
 
-$slaid = "AND glpi_tickets.olas_id_ttr = ";
-$ola_comp = "AND glpi_tickets.olas_id_ttr = glpi_olas.id";	
-	
+$slaid = "AND glpi_tickets.id IN (SELECT items_id FROM glpi_items_olas WHERE itemtype = 'Ticket' AND ola_type = 0 AND olas_id = ";
+
 $sql_sla = 
-"SELECT COUNT(glpi_tickets.id) AS total, glpi_olas.name AS ola_name, glpi_tickets.date AS date, glpi_tickets.solvedate as solvedate, 
-glpi_tickets.status, glpi_tickets.internal_time_to_resolve AS duedate, ola_waiting_duration AS olawait, glpi_tickets.type,
-FROM_UNIXTIME( UNIX_TIMESTAMP( `glpi_tickets`.`solvedate` ) , '%Y-%m' ) AS date_unix, AVG( glpi_tickets.solve_delay_stat ) AS time, glpi_olas.id AS ola_id
-FROM glpi_tickets, glpi_olas
+"SELECT COUNT(glpi_tickets.id) AS total, glpi_olas.name AS ola_name, glpi_olas.id AS ola_id
+FROM glpi_tickets
+JOIN glpi_items_olas io ON io.items_id = glpi_tickets.id AND io.itemtype = 'Ticket' AND io.ola_type = 0
+JOIN glpi_olas ON glpi_olas.id = io.olas_id
 WHERE glpi_tickets.is_deleted = 0
-AND glpi_olas.type = 0
 AND glpi_tickets.date ".$datas2."
 ".$entidade."
 
-GROUP BY ola_name DESC
+GROUP BY glpi_olas.id
 ORDER BY total DESC ";
 
 $result_sla = $DB->doQuery($sql_sla);			
@@ -249,11 +247,11 @@ echo "
 											
 				 // Chamados
 				$sql_cham = 
-				"SELECT count( glpi_tickets.id ) AS total, glpi_tickets.solvedate as solvedate, glpi_tickets.internal_time_to_resolve AS duedate, ola_waiting_duration AS olawait
+				"SELECT count( glpi_tickets.id ) AS total
 				FROM glpi_tickets
 				WHERE glpi_tickets.is_deleted = 0
 				AND glpi_tickets.date ".$datas2."
-				".$slaid.$row['ola_id']."
+				".$slaid.$row['ola_id']." )
 				".$entidade." ";
 				
 				$result_cham = $DB->doQuery($sql_cham);
@@ -267,7 +265,7 @@ echo "
 				WHERE glpi_tickets.is_deleted = 0
 				AND glpi_tickets.date ".$datas2."
 				AND glpi_tickets.status NOT IN ".$status_closed."
-				".$slaid.$row['ola_id']."
+				".$slaid.$row['ola_id']." )
 				".$entidade." ";
 				
 				$result_abe = $DB->doQuery($sql_abe);	
@@ -281,7 +279,7 @@ echo "
 				WHERE glpi_tickets.is_deleted = 0
 				AND glpi_tickets.date ".$datas2."
 				AND glpi_tickets.status = 5
-				".$slaid.$row['ola_id']."
+				".$slaid.$row['ola_id']." )
 				".$entidade." ";
 				
 				$result_sol = $DB->doQuery($sql_sol);	
@@ -295,7 +293,7 @@ echo "
 				WHERE glpi_tickets.is_deleted = 0
 				AND glpi_tickets.date ".$datas2."
 				AND glpi_tickets.status = 6
-				".$slaid.$row['ola_id']." 
+				".$slaid.$row['ola_id']." )
 				".$entidade." ";
 				
 				$result_fech = $DB->doQuery($sql_fech);	
@@ -308,7 +306,7 @@ echo "
 				FROM glpi_tickets
 				WHERE glpi_tickets.is_deleted = '0'				
 				AND glpi_tickets.date ".$datas2."
-				".$slaid.$row['ola_id']."
+				".$slaid.$row['ola_id']." )
 				".$entidade."";
 			
 				$result_stat = $DB->doQuery($query_stat);			

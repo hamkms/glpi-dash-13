@@ -250,14 +250,7 @@ else {
 }
 
 
-// distinguish between 0.90.x and 9.1 version
-//if (GLPI_VERSION >= 9.1){
-	$slaid = "AND glpi_tickets.olas_id_tto = ".$id_ola."";	
-/*}
-
-else {
-	$slaid = "AND glpi_tickets.olas_tto = ".$id_ola."";
-}	*/
+$slaid = "AND glpi_tickets.id IN (SELECT items_id FROM glpi_items_olas WHERE itemtype = 'Ticket' AND ola_type = 1 AND olas_id = ".$id_ola.")";
 
 //status
 $status = "";
@@ -284,10 +277,11 @@ else {
 
 // Chamados
 $sql_cham =
-"SELECT glpi_tickets.id AS id, glpi_tickets.name AS descr, glpi_tickets.date AS date, glpi_tickets.solvedate as solvedate, glpi_tickets.status, glpi_tickets.internal_time_to_resolve AS duedate, ola_waiting_duration AS olawait, glpi_tickets.type,
+"SELECT glpi_tickets.id AS id, glpi_tickets.name AS descr, glpi_tickets.date AS date, glpi_tickets.solvedate as solvedate, glpi_tickets.status, io.due_time AS duedate, io.waiting_time AS olawait, glpi_tickets.type,
 FROM_UNIXTIME( UNIX_TIMESTAMP( `glpi_tickets`.`solvedate` ) , '%Y-%m' ) AS date_unix, AVG( glpi_tickets.takeintoaccount_delay_stat ) AS time,
-glpi_tickets.internal_time_to_own AS tto, glpi_tickets.takeintoaccount_delay_stat AS tia, glpi_tickets.date_creation AS aceite
+io.due_time AS tto, glpi_tickets.takeintoaccount_delay_stat AS tia, glpi_tickets.date_creation AS aceite
 FROM glpi_tickets
+LEFT JOIN glpi_items_olas io ON io.items_id = glpi_tickets.id AND io.itemtype = 'Ticket' AND io.ola_type = 1 AND io.olas_id = ".$id_ola."
 WHERE glpi_tickets.is_deleted = 0
 ".$slaid."
 AND glpi_tickets.date ".$datas2."
