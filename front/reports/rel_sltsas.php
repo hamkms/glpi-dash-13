@@ -210,7 +210,6 @@ else {
 // distinguish between 0.90.x and 9.1 version
 //if (GLPI_VERSION >= 9.1){	
 $slaid = "AND glpi_tickets.slas_id_tto = ";
-$sla_comp = "AND glpi_tickets.slas_id_tto = glpi_slas.id";	
 
 $sql_sla = 
 "SELECT COUNT(glpi_tickets.id) AS total, glpi_slas.name AS sla_name, glpi_tickets.date AS date, glpi_tickets.solvedate as solvedate, 

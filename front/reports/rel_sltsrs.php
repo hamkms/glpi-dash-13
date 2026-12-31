@@ -209,8 +209,7 @@ else {
 
 
 $slaid = "AND glpi_tickets.slas_id_ttr = ";
-$sla_comp = "AND glpi_tickets.slas_id_ttr = glpi_slas.id";	
-	
+
 $sql_sla = 
 "SELECT COUNT(glpi_tickets.id) AS total, glpi_slas.name AS sla_name, glpi_tickets.date AS date, glpi_tickets.solvedate as solvedate, 
 glpi_tickets.status, glpi_tickets.time_to_resolve AS duedate, sla_waiting_duration AS slawait, glpi_tickets.type,
