@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../inc/auth_gate.php';
+require_once __DIR__ . '/../../../inc/auth_gate.php';
 
 $querydays = "
 SELECT count( id ) AS chamados , DATEDIFF( solvedate, date ) AS days

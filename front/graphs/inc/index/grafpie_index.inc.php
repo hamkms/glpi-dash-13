@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../inc/auth_gate.php';
+require_once __DIR__ . '/../../../inc/auth_gate.php';
 
 $status = "(5,6)"	;	
 
