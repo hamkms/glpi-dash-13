@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 $gaugeVal = (float) $gauge_val;
 

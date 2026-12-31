@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../inc/auth_gate.php';
 global $DB;
 
 $datai_s = date("Y-m-d");  //hoje

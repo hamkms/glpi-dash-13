@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if($data_ini == $data_fin) {
 $datas = "LIKE '".$data_ini."%'";	

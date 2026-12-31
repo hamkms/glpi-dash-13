@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../inc/auth_gate.php';
 
 $month_keys = array('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12');
 

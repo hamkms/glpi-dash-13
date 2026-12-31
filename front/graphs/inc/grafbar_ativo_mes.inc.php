@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/../../inc/auth_gate.php';
 global $DB, $CFG_GLPI;
 
 if($data_ini == $data_fin) {

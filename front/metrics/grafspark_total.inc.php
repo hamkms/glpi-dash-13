@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 $totalLabels = json_encode(array_values($grfm), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $totalData = json_encode(array_map('intval', array_values($quantm)), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);

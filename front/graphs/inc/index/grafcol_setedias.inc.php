@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../inc/auth_gate.php';
 
 $data_inis = date("Y-m-d");  //hoje
 $data_fins = date('Y-m-d', strtotime('-6 days'));

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 // RAG status column for "Tickets by Type" (Request / Incident / Problem).
 // ECharts port of the legacy ControlFrag R.A.G chart, rendered as a single

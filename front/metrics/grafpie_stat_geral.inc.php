@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 $query2 = "
 SELECT COUNT(glpi_tickets.id) as tick, glpi_tickets.status as stat
