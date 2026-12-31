@@ -5,6 +5,7 @@ global $DB, $CFG_GLPI;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -488,16 +489,15 @@ if($con == "1") {
 		$entidade = "AND glpi_tickets.entities_id IN (".$id_ent.") ";
 	}
 	
-	$arr_param = array($id_ent, $id_sta, $id_req, $id_pri, $id_cat, $id_tip);
-	
-	//dates
-	if($data_ini2 == $data_fin2) {
-		$datas2 = "LIKE '%".$data_ini2."%'";			
-	}	
-	
-	else {
-		$datas2 = "BETWEEN '".$data_ini2." 00:00:00' AND '".$data_fin2." 23:59:59'";	
-	}	
+	// FK filters: exact "= N" when a value is selected, empty otherwise.
+	// Replaces the old "LIKE '%N'" pattern (matched extra ids, dropped NULLs).
+	$f_req = dashboard_fk_filter('glpi_tickets.requesttypes_id', $id_req);
+	$f_pri = dashboard_fk_filter('glpi_tickets.priority', $id_pri);
+	$f_cat = dashboard_fk_filter('glpi_tickets.itilcategories_id', $id_cat);
+	$f_tip = dashboard_fk_filter('glpi_tickets.type', $id_tip);
+
+	//dates (index-friendly range; single day collapses to a one-day range)
+	$datas2 = "BETWEEN '".$data_ini2." 00:00:00' AND '".$data_fin2." 23:59:59'";
 	
 	//date type
 	if($id_sta1 == 5) {
@@ -514,18 +514,18 @@ if($con == "1") {
 	
 	
 	// Chamados
-	$sql_cham = 
-	"SELECT id, entities_id, name, date, closedate, solvedate, status, users_id_recipient, requesttypes_id, priority, itilcategories_id, type, time_to_resolve 
+	$sql_cham =
+	"SELECT id, entities_id, name, content, date, closedate, solvedate, status, users_id_recipient, requesttypes_id, priority, itilcategories_id, type, time_to_resolve
 	FROM glpi_tickets
 	WHERE glpi_tickets.is_deleted = 0
 	".$entidade."
 	".$period."
 	".$id_sta."
 	".$id_due."
-	AND glpi_tickets.requesttypes_id LIKE '%".$id_req."'
-	AND glpi_tickets.priority LIKE '%".$id_pri."'
-	AND glpi_tickets.itilcategories_id LIKE '%".$id_cat."'
-	AND glpi_tickets.type LIKE '%".$id_tip."'
+	".$f_req."
+	".$f_pri."
+	".$f_cat."
+	".$f_tip."
 	ORDER BY id DESC ";
 	
 	$result_cham = $DB->doQuery($sql_cham);
@@ -538,10 +538,10 @@ if($con == "1") {
 	".$period."
 	".$id_sta."
 	".$id_due."
-	AND glpi_tickets.requesttypes_id LIKE '%".$id_req."'
-	AND glpi_tickets.priority LIKE '%".$id_pri."'
-	AND glpi_tickets.itilcategories_id LIKE '%".$id_cat."'
-	AND glpi_tickets.type LIKE '%".$id_tip."' ";
+	".$f_req."
+	".$f_pri."
+	".$f_cat."
+	".$f_tip." ";
 	
 	$result_cons1 = $DB->doQuery($consulta1);
 	//$conta_cons = $DB->numrows($result_cons1);
@@ -582,10 +582,10 @@ if($consulta > 0) {
 	".$period."
 	".$id_sta."
 	".$id_due."
-	AND glpi_tickets.requesttypes_id LIKE '%".$id_req."'
-	AND glpi_tickets.priority LIKE '%".$id_pri."'
-	AND glpi_tickets.itilcategories_id LIKE '%".$id_cat."'
-	AND glpi_tickets.type LIKE '%".$id_tip."' ";
+	".$f_req."
+	".$f_pri."
+	".$f_cat."
+	".$f_tip." ";
 	
 	 $result_stat = $DB->doQuery($query_stat);
 	
@@ -642,85 +642,86 @@ if($consulta > 0) {
 	<tbody>";
 	
 	
-	while($row = $DB->fetchAssoc($result_cham)){
-		
-		$status1 = $row['status']; 
-	
-		if($status1 == "1" ) { $status1 = "new";} 
-		if($status1 == "2" ) { $status1 = "assign";} 
-		if($status1 == "3" ) { $status1 = "plan";} 
-		if($status1 == "4" ) { $status1 = "waiting";} 
-		if($status1 == "5" ) { $status1 = "solved";}  	            
-		if($status1 == "6" ) { $status1 = "closed";}	
-		
+	// Batch-load per-ticket related data once instead of 4-5 queries per row (N+1).
+	// The old per-row $sql_due query re-fetched time_to_resolve/closedate/solvedate
+	// that are already present in $row, so it was removed as dead code.
+	$rows_all = array();
+	while ($row_buf = $DB->fetchAssoc($result_cham)) {
+		$rows_all[] = $row_buf;
+	}
+
+	$ticket_ids = array();
+	foreach ($rows_all as $row_buf) {
+		$ticket_ids[] = (int) $row_buf['id'];
+	}
+	$id_list = !empty($ticket_ids) ? implode(',', array_unique($ticket_ids)) : '0';
+
+	$row_user_map = array();
+	$sql_users = "SELECT glpi_tickets_users.tickets_id AS tid, glpi_tickets_users.type AS utype, glpi_users.firstname AS name, glpi_users.realname AS sname
+		FROM glpi_tickets_users, glpi_users
+		WHERE glpi_tickets_users.tickets_id IN (" . $id_list . ")
+		AND glpi_tickets_users.users_id = glpi_users.id
+		AND glpi_tickets_users.type IN (1, 2)";
+	$result_users = $DB->doQuery($sql_users);
+	while ($row_u = $DB->fetchAssoc($result_users)) {
+		$tid = (int) $row_u['tid'];
+		$utype = (int) $row_u['utype'];
+		if (!isset($row_user_map[$tid])) {
+			$row_user_map[$tid] = array(1 => null, 2 => null);
+		}
+		if ($row_user_map[$tid][$utype] === null) {
+			$row_user_map[$tid][$utype] = $row_u;
+		}
+	}
+
+	$rt_map = array();
+	$result_rt = $DB->doQuery("SELECT id, name FROM glpi_requesttypes");
+	while ($row_rt = $DB->fetchAssoc($result_rt)) {
+		$rt_map[(int) $row_rt['id']] = $row_rt['name'];
+	}
+
+	$cat_map = array();
+	$result_catmap = $DB->doQuery("SELECT id, completename AS name FROM glpi_itilcategories");
+	while ($row_catmap = $DB->fetchAssoc($result_catmap)) {
+		$cat_map[(int) $row_catmap['id']] = $row_catmap['name'];
+	}
+
+	foreach ($rows_all as $row) {
+
+		$status1 = $row['status'];
+
+		if($status1 == "1" ) { $status1 = "new";}
+		if($status1 == "2" ) { $status1 = "assign";}
+		if($status1 == "3" ) { $status1 = "plan";}
+		if($status1 == "4" ) { $status1 = "waiting";}
+		if($status1 == "5" ) { $status1 = "solved";}
+		if($status1 == "6" ) { $status1 = "closed";}
+
 		//type
 		if($row['type'] == 1) { $type = __('Incident'); }
 		else { $type = __('Request'); }
-		
+
 		//priority
 		$prio = $row['priority'];
-		
-		if($prio == "1" ) { $pri = _x('priority', 'Very low');} 
-		if($prio == "2" ) { $pri = _x('priority', 'Low');} 
-		if($prio == "3" ) { $pri = _x('priority', 'Medium');} 
-		if($prio == "4" ) { $pri = _x('priority', 'High');} 
-		if($prio == "5" ) { $pri = _x('priority', 'Very high');} 
-		if($prio == "6" ) { $pri = _x('priority', 'Major');} 
-		
-		//requerente	
-		$sql_user = "SELECT glpi_tickets.id AS id, glpi_tickets.name AS title, glpi_tickets.content AS content, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets_users.type = 1 ";
-	
-		$result_user = $DB->doQuery($sql_user);
-				
-		$row_user = $DB->fetchAssoc($result_user);
-					
-		//tecnico	
-		$sql_tec = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets_users.type = 2 ";
-		
-		$result_tec = $DB->doQuery($sql_tec);	
-		$row_tec = $DB->fetchAssoc($result_tec);
-			
-			
-		//origem	
-		$sql_req = "SELECT glpi_tickets.id AS id, glpi_requesttypes.name AS name
-		FROM `glpi_tickets` , glpi_requesttypes
-		WHERE glpi_tickets.requesttypes_id = glpi_requesttypes.`id`
-		AND glpi_tickets.id = ". $row['id'] ." ";
-		
-		$result_req = $DB->doQuery($sql_req);	
-		$row_req = $DB->fetchAssoc($result_req);
-			
-			
-		//categoria	
-		$sql_cat = "SELECT glpi_tickets.id AS id, glpi_itilcategories.completename AS name
-		FROM `glpi_tickets`, glpi_itilcategories
-		WHERE glpi_tickets.itilcategories_id = glpi_itilcategories.`id`
-		AND glpi_tickets.id = ". $row['id'] ." ";
-		
-		$result_cat = $DB->doQuery($sql_cat);	
-		$row_cat = $DB->fetchAssoc($result_cat);
-				
-		//check time_to_resolve	
-		$sql_due = "SELECT time_to_resolve, closedate, solvedate 
-		FROM glpi_tickets
-		WHERE glpi_tickets.is_deleted = 0
-		AND glpi_tickets.id = ". $row['id'] ." ";
-				
-		$result_due = $DB->doQuery($sql_due);
-		$row_due = $DB->fetchAssoc($result_due);
-	
-			
-	echo "	
+
+		if($prio == "1" ) { $pri = _x('priority', 'Very low');}
+		if($prio == "2" ) { $pri = _x('priority', 'Low');}
+		if($prio == "3" ) { $pri = _x('priority', 'Medium');}
+		if($prio == "4" ) { $pri = _x('priority', 'High');}
+		if($prio == "5" ) { $pri = _x('priority', 'Very high');}
+		if($prio == "6" ) { $pri = _x('priority', 'Major');}
+
+		// Batched lookups (replaces per-row queries)
+		$tid = (int) $row['id'];
+		$row_user = isset($row_user_map[$tid][1]) ? $row_user_map[$tid][1] : array('name' => '', 'sname' => '');
+		$row_tec  = isset($row_user_map[$tid][2]) ? $row_user_map[$tid][2] : array('name' => '', 'sname' => '');
+		$row_req  = array('name' => isset($rt_map[(int) $row['requesttypes_id']]) ? $rt_map[(int) $row['requesttypes_id']] : '');
+		$row_cat  = array('name' => isset($cat_map[(int) $row['itilcategories_id']]) ? $cat_map[(int) $row['itilcategories_id']] : '');
+
+		$title   = $row['name'];
+		$content = isset($row['content']) ? $row['content'] : '';
+
+	echo "
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
 			<td style='vertical-align:middle;'><img src=".$CFG_GLPI['root_doc']."/pics/".$status1.".png title='".Ticket::getStatus($row['status'])."' style=' cursor: pointer; cursor: hand;'/>&nbsp; ".Ticket::getStatus($row['status'])."</td>
@@ -728,8 +729,8 @@ if($consulta > 0) {
 			<td style='vertical-align:middle;'> ". htmlescape($row_req['name']) ." </td>
 			<td style='vertical-align:middle;text-align:center;'> ". $pri ." </td>
 			<td style='vertical-align:middle; max-width:150px;'> ". htmlescape($row_cat['name']) ." </td>		
-			<td style='vertical-align:middle;'> ". substr(htmlescape($row_user['title']),0,55) ." </td>
-			<td style='vertical-align:middle; max-width:550px;'> ". htmlspecialchars(strip_tags(html_entity_decode($row_user['content'], ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
+			<td style='vertical-align:middle;'> ". substr(htmlescape($title),0,55) ." </td>
+			<td style='vertical-align:middle; max-width:550px;'> ". htmlspecialchars(strip_tags(html_entity_decode($content, ENT_QUOTES, 'UTF-8')), ENT_QUOTES, 'UTF-8') ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle; text-align:center;'> ". conv_data_hora($row['date']) ." </td>		

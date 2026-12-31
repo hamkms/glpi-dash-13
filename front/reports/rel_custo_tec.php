@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $CFG_GLPI;
 
@@ -311,8 +312,17 @@ if($con == "1") {
 	ORDER BY id DESC ";
 	
 	$result_cham = $DB->doQuery($sql_cham);
-	
-	
+
+	// Batch-compute ticket costs once (replaces the per-ticket computeCost() N+1
+	// in the total-cost and per-row loops below).
+	$cust_ids = array();
+	while ($rc = $DB->fetchAssoc($result_cham)) {
+		$cust_ids[] = $rc['id'];
+	}
+	$cost_map = dashboard_ticket_cost_map($cust_ids);
+	$DB->dataSeek($result_cham, 0);
+
+
 	$consulta1 =
 	"SELECT glpi_tickets.id AS id, glpi_tickets.name, glpi_tickets.date AS adate, glpi_tickets.closedate AS sdate,
 	FROM_UNIXTIME( UNIX_TIMESTAMP( `glpi_tickets`.`closedate` ) , '%Y-%m' ) AS date_unix, AVG( glpi_tickets.solve_delay_stat ) AS time
@@ -412,7 +422,7 @@ if($con == "1") {
 	$DB->dataSeek($result_cham, 0);
 	while($row = $DB->fetchAssoc($result_cham)){
 	
-	$total_cost += computeCost($row['id']);
+	$total_cost += (isset($cost_map[$row['id']]) ? $cost_map[$row['id']] : 0);
 	
 	}
 
@@ -464,7 +474,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 
 	$type = Ticket::getTicketTypeName($row['type']);
 	
-	$comp_cost = computeCost($row['id']);
+	$comp_cost = (isset($cost_map[$row['id']]) ? $cost_map[$row['id']] : 0);
 	
 
 		echo "
@@ -478,7 +488,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 			<td style='vertical-align:middle; text-align:right;'> ". number_format($comp_cost, 2, ',', ' ') ."</td>			
 		</tr>\n";	    
 		
-	$comp_cost2 += computeCost($row['id']);
+	$comp_cost2 += (isset($cost_map[$row['id']]) ? $cost_map[$row['id']] : 0);
 }
 
 echo "</tbody>

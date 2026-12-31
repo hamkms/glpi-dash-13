@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $CFG_GLPI;
 
@@ -252,14 +253,9 @@ else {
 		
 	//$arr_param = array($id_ent, $id_sta, $id_req, $id_pri, $id_cat, $id_tip);
 	
-	//dates
-	if($data_ini2 == $data_fin2) {
-		$datas2 = "LIKE '%".$data_ini2."%'";
-	}
-	
-	else {
-		$datas2 = "AND glpi_tickets.date BETWEEN '".$data_ini2." 00:00:00' AND '".$data_fin2." 23:59:59'";
-	}
+	//dates (index-friendly range; the old single-day "LIKE '%date%'" branch was
+	//missing the column reference and produced invalid SQL)
+	$datas2 = dashboard_date_between('glpi_tickets.date', $data_ini2, $data_fin2);
 	
 	// Chamados	
 	$sql_cham =
@@ -316,35 +312,47 @@ else {
 		</thead>
 	<tbody>";
 	
-	while($row = $DB->fetchAssoc($result_cham)){
-	
-		//requerente
-		$sql_user = "SELECT glpi_tickets.id AS id, glpi_tickets.name AS descr, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets_users.type = 1 ";
-		$result_user = $DB->doQuery($sql_user);
-	
-		$row_user = $DB->fetchAssoc($result_user);
-	
-		//tecnico
-		$sql_tec = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets_users.type = 2 ";
-	
-		$result_tec = $DB->doQuery($sql_tec);
-	
-		$row_tec = $DB->fetchAssoc($result_tec);
-	
+	// Batch-load requester/technician once instead of 2 queries per row (N+1).
+	$rows_all = array();
+	while ($row_buf = $DB->fetchAssoc($result_cham)) {
+		$rows_all[] = $row_buf;
+	}
+
+	$ticket_ids = array();
+	foreach ($rows_all as $row_buf) {
+		$ticket_ids[] = (int) $row_buf['id'];
+	}
+	$id_list = !empty($ticket_ids) ? implode(',', array_unique($ticket_ids)) : '0';
+
+	$user_map = array();
+	$sql_users = "SELECT glpi_tickets_users.tickets_id AS tid, glpi_tickets_users.type AS utype, glpi_users.firstname AS name, glpi_users.realname AS sname
+		FROM glpi_tickets_users, glpi_users
+		WHERE glpi_tickets_users.tickets_id IN (" . $id_list . ")
+		AND glpi_tickets_users.users_id = glpi_users.id
+		AND glpi_tickets_users.type IN (1, 2)";
+	$result_users = $DB->doQuery($sql_users);
+	while ($row_u = $DB->fetchAssoc($result_users)) {
+		$tid = (int) $row_u['tid'];
+		$utype = (int) $row_u['utype'];
+		if (!isset($user_map[$tid])) {
+			$user_map[$tid] = array(1 => null, 2 => null);
+		}
+		if ($user_map[$tid][$utype] === null) {
+			$user_map[$tid][$utype] = $row_u;
+		}
+	}
+
+	foreach ($rows_all as $row) {
+
+		$tid = (int) $row['id'];
+		$row_user = isset($user_map[$tid][1]) ? $user_map[$tid][1] : array('name' => '', 'sname' => '');
+		$row_tec  = isset($user_map[$tid][2]) ? $user_map[$tid][2] : array('name' => '', 'sname' => '');
+		$descr    = $row['titulo'];
+
 	echo "
 		<tr style='font-weight:normal;'>
 			<td style='vertical-align:middle; text-align:center; font-weight:bold;'><a href=".$CFG_GLPI['url_base']."/front/ticket.form.php?id=". $row['id'] ." target=_blank >" . $row['id'] . "</a></td>
-			<td style='vertical-align:middle;'> ". substr(htmlescape($row_user['descr']),0,55) ." </td>
+			<td style='vertical-align:middle;'> ". substr(htmlescape($descr),0,55) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_user['name']) ." ".htmlescape($row_user['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['abertura']) ." </td>

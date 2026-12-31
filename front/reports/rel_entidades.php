@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $con;
 
@@ -184,13 +185,9 @@ if(isset($_GET['con'])) {
 			);
 		}  
 		
-		if($data_ini2 == $data_fin2) {
-			$datas2 = "LIKE '".$data_ini2."%'";	
-		}	
-		
-		else {
-			$datas2 = "BETWEEN '".$data_ini2." 00:00:00' AND '".$data_fin2." 23:59:59'";	
-		}
+		// index-friendly range for both single-day and multi-day periods
+		// (the old single-day "LIKE 'date%'" branch forced full scans)
+		$datas2 = "BETWEEN '".$data_ini2." 00:00:00' AND '".$data_fin2." 23:59:59'";
 
 		//status
 		$status = "";
@@ -232,119 +229,39 @@ if(isset($_GET['con'])) {
 			<tbody>";
 			
 		
-		while($id_ent = $DB->fetchAssoc($result_tec)) {	
-		
-			//tickets
-			$sql_cham = "SELECT count(glpi_tickets.id) AS total, glpi_entities.name AS name, glpi_entities.completename AS cname
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.date ".$datas2." ";
-			
-			$result_cham = $DB->doQuery($sql_cham);
-			$data_cham = $DB->fetchAssoc($result_cham);
-			
-			$chamados = $data_cham['total'];
-			
-			
-			//chamados abertos
-			$sql_ab = "SELECT count(glpi_tickets.id) AS total, glpi_entities.name AS name, glpi_entities.completename AS cname
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.status NOT IN ".$status_closed."
-			AND glpi_tickets.date ".$datas2." ";
-			
-			$result_ab = $DB->doQuery($sql_ab);
-			$data_ab = $DB->fetchAssoc($result_ab);
-			
-			$abertos = $data_ab['total'];
-			
-			
-			//chamados solucionados
-			$sql_sol = "SELECT count(glpi_tickets.id) AS total, glpi_entities.name AS name, glpi_entities.completename AS cname
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.status = 5
-			AND glpi_tickets.solvedate ".$datas2." ";
-			
-			$result_sol = $DB->doQuery($sql_sol);
-			$data_sol = $DB->fetchAssoc($result_sol);
-			
-			$solucionados = $data_sol['total'];
-			
-			
-			//chamados fechados
-			$sql_clo = "SELECT count(glpi_tickets.id) AS total, glpi_entities.name AS name, glpi_entities.completename AS cname
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.status = 6
-			AND glpi_tickets.closedate ".$datas2." ";
-			
-			$result_clo = $DB->doQuery($sql_clo);
-			$data_clo = $DB->fetchAssoc($result_clo);
-			
-			$fechados = $data_clo['total'];
-			
-			//chamados pendentes
-/*			$sql_pen = "SELECT count(glpi_tickets.id) AS total, glpi_entities.name AS name, glpi_entities.completename AS cname
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.status = 4
-			AND glpi_tickets.closedate ".$datas2." ";
-			
-			$result_pen = $DB->doQuery($sql_pen);
-			$data_pen = $DB->fetchAssoc($result_pen);
-			
-			$pendentes = $data_pen['total'];*/
+		while($id_ent = $DB->fetchAssoc($result_tec)) {
 
+			// Single conditional-aggregation query replaces the previous six
+			// per-entity COUNT queries (N+1). The base set is all non-deleted
+			// tickets of the entity (no date filter in WHERE) so the backlog
+			// metric (date < $data_ini) still sees pre-period tickets; each
+			// metric applies its own date column/range inside the CASE.
+			$sql_agg = "
+			SELECT
+				COUNT(CASE WHEN glpi_tickets.date ".$datas2." THEN 1 END) AS chamados,
+				COUNT(CASE WHEN glpi_tickets.status = 5 AND glpi_tickets.solvedate ".$datas2." THEN 1 END) AS solucionados,
+				COUNT(CASE WHEN glpi_tickets.status = 6 AND glpi_tickets.closedate ".$datas2." THEN 1 END) AS fechados,
+				COUNT(CASE WHEN glpi_tickets.time_to_resolve IS NOT NULL
+					AND glpi_tickets.status <> 4
+					AND glpi_tickets.date ".$datas2."
+					AND ( glpi_tickets.solvedate > glpi_tickets.time_to_resolve
+					      OR ( glpi_tickets.solvedate IS NULL AND glpi_tickets.time_to_resolve < NOW() ) )
+					THEN 1 END) AS atrasados,
+				COUNT(CASE WHEN glpi_tickets.status <> 6 AND glpi_tickets.date < '".$data_ini." 00:00:00' THEN 1 END) AS back_ac
+			FROM glpi_tickets
+			WHERE glpi_tickets.entities_id = ".$id_ent['id']."
+			AND glpi_tickets.is_deleted = 0";
 
-			//chamados atrasados
-			$sql_due = "
-			SELECT count( glpi_tickets.id ) AS total, glpi_tickets.id as ID
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND `glpi_tickets`.`time_to_resolve` IS NOT NULL 
-			AND  `glpi_tickets`.is_deleted = 0
-			AND `glpi_tickets`.`status` <> 4
-			AND glpi_tickets.date ".$datas2." 
-			AND 
-			(
-			  `glpi_tickets`.`solvedate` > `glpi_tickets`.`time_to_resolve`  
-			  OR (
-			    `glpi_tickets`.`solvedate` IS NULL AND `glpi_tickets`.`time_to_resolve` < NOW()
-			  )
-			)
-			AND glpi_entities.id = ".$id_ent['id']."  " ;
-			
-			$result_due = $DB->doQuery($sql_due);
-			$data_due = $DB->fetchAssoc($result_due);
-			 
-			$atrasados = $data_due['total'];
-					
-			// backlog acumulado
-			$sql_bac = "SELECT count(glpi_tickets.id) AS total
-			FROM glpi_entities, glpi_tickets
-			WHERE glpi_tickets.entities_id = glpi_entities.id
-			AND glpi_entities.id = ".$id_ent['id']."
-			AND glpi_tickets.is_deleted = 0
-			AND glpi_tickets.status <> 6			
-			AND glpi_tickets.date < '".$data_ini." 00:00:00' ";
-			
-			$result_bac = $DB->doQuery($sql_bac);
-			$data_bac = $DB->fetchAssoc($result_bac);
-			
-			$back_ac = $data_bac['total'];		
-				
-			//opened		
+			$result_agg = $DB->doQuery($sql_agg);
+			$data_agg = $DB->fetchAssoc($result_agg);
+
+			$chamados     = (int) $data_agg['chamados'];
+			$solucionados = (int) $data_agg['solucionados'];
+			$fechados     = (int) $data_agg['fechados'];
+			$atrasados    = (int) $data_agg['atrasados'];
+			$back_ac      = (int) $data_agg['back_ac'];
+
+			//opened
 			$cont_abertos = ($chamados - $fechados);
 			if($cont_abertos < 0) { $abertos = 0; }
 			else { $abertos = $cont_abertos; }
