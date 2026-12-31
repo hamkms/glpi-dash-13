@@ -15,6 +15,9 @@ $unix_data2 = strtotime($data2);
 $interval = ($unix_data2 - $unix_data1) / 86400;
 $datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
 $arr_months = array();
+ $arr_monthsn = array();
+ $arr_days = array();
+ $arr_daysn = array();
 
 if($interval <= "31") {
 	
