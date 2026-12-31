@@ -17,6 +17,16 @@ if(!empty($_POST['submit']))
     );
 }
 
+elseif(isset($_GET['date1']) && isset($_GET['date2']))
+{
+    list($data_ini, $data_fin) = dashboard_sanitize_dates(
+        $_GET['date1'],
+        $_GET['date2'],
+        date("Y-m-01"),
+        date("Y-m-d")
+    );
+}
+
 else {
 	$data_ini = date("Y-m-01");
 	$data_fin = date("Y-m-d");
