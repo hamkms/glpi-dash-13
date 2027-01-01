@@ -5,6 +5,7 @@ global $CFG_GLPI;
 global $DB;
 
 require_once __DIR__ . '/inc/sanitize_settings.php';
+require_once __DIR__ . '/inc/query_helpers.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -356,7 +357,7 @@ else {
   	 <?php 
 	  	echo '<link rel="stylesheet" type="text/css" href="./css/skin-'.$theme.'">'; 
 	  echo '<link rel="stylesheet" type="text/css" href="./css/style-'.$style.'">';
-    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">';
+    echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=' . dashboard_asset_version() . '">';
  	 ?>  	  	 
 </head>
 

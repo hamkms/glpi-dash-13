@@ -2,6 +2,7 @@
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 if(isset($_REQUEST['ent'])) {
 
@@ -69,7 +70,7 @@ else {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link href="../css/bootstrap.css" rel="stylesheet">
-    <link href="controlfrog.css?v=20261218.1" rel="stylesheet" media="screen">
+    <link href="controlfrog.css?v=<?php echo dashboard_asset_version(); ?>" rel="stylesheet" media="screen">
 	<link rel="icon" href="../img/dash.ico" type="image/x-icon" />
    <link rel="shortcut icon" href="../img/dash.ico" type="image/x-icon" />
 	
@@ -82,7 +83,7 @@ else {
 	<link href="../css/font-awesome.css" type="text/css" rel="stylesheet" /> 
 	
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script>window.dashboardPalette = ['#2b908f', '#90ee7e', '#f45b5b', '#7798BF', '#aaeeee', '#ff0066', '#eeaaee', '#55BF3B', '#DF5353', '#7798BF', '#aaeeee'];</script>
 	
 	<script src="reload.js"></script>	
@@ -95,7 +96,7 @@ else {
 	<script>
 		var themeColour = 'black';
 	</script>
-   <script src="controlfrog.js?v=20261218.1"></script>
+   <script src="controlfrog.js?v=<?php echo dashboard_asset_version(); ?>"></script>
     
 <style type="text/css">.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}</style></head>
 

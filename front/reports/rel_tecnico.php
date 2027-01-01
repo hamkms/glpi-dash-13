@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $CFG_GLPI;
 
@@ -640,10 +641,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 			<td style='vertical-align:middle; font-weight:normal; text-align:center;'> ". conv_data_hora($row['date']) ." </td>
 			<td style='vertical-align:middle; font-weight:normal; text-align:center;'> ". conv_data_hora($row['closedate']) ." </td>
 			<td style='vertical-align:middle; font-weight:normal; text-align:right;'> ". time_ext($row['time']) ."</td>
-			<td style='vertical-align:middle; text-align:center;'>		
-				<span class='label' style=\"background:url('../img/stars/star". $satc1."_22.png') no-repeat;  
-				color:#000 !important; padding-left: 8px !important; padding-top: 4px; font-size:11px; \">".$satc1. "</span> 
-			</td>		
+			<td style='vertical-align:middle; text-align:center;'>		". dashboard_stars_html($satc1) ."	</td>
 		</tr>";
 	}
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/inc/sanitize_settings.php';
+require_once __DIR__ . '/inc/query_helpers.php';
 
 global $DB;
 
@@ -198,8 +199,8 @@ function dashboard_get_config($DB, $name) {
 <title> GLPI - <?php echo __('Setup'); ?> </title>
 <meta charset="utf-8">
 
-<link rel="icon" href="../img/dash.ico" type="image/x-icon" />
-<link rel="shortcut icon" href="../img/dash.ico" type="image/x-icon" />
+<link rel="icon" href="img/dash.ico" type="image/x-icon" />
+<link rel="shortcut icon" href="img/dash.ico" type="image/x-icon" />
 <link href="./css/styles.css" rel="stylesheet" type="text/css">
 <link href="./css/bootstrap.css" rel="stylesheet" type="text/css">
 <link href="./css/bootstrap-responsive.css" rel="stylesheet" type="text/css">
@@ -210,7 +211,7 @@ function dashboard_get_config($DB, $name) {
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
 <?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
-<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261230.1">
+<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=<?php echo dashboard_asset_version(); ?>">
 <script src="./js/glpi12-bridge.js"></script>
 
 <style type="text/css">

@@ -357,10 +357,7 @@ else {
 			<td style='vertical-align:middle;'> ". htmlescape($row_tec['name']) ." ".htmlescape($row_tec['sname']) ." </td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['abertura']) ." </td>
 			<td style='vertical-align:middle;'> ". conv_data_hora($row['fechamento']) ." </td>
-			<td style='vertical-align:middle; text-align:center;'>
-				<span class='label' style=\"background:url('../img/stars/star". $row['nota']."_22.png') no-repeat;
-				color:#000 !important; padding-left: 8px !important; padding-top: 4px; font-size:11px; \">".$row['nota']. "</span>
-			</td>
+			<td style='vertical-align:middle; text-align:center;'>". dashboard_stars_html($row['nota']) ."</td>
 			<td style='vertical-align:middle; text-align:left; width:30%;'> ". htmlescape($row['comentarios'])." </td>
 	
 		</tr>";

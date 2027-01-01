@@ -2,6 +2,7 @@
 global $DB, $CFG_GLPI;
 
 require_once __DIR__ . "/../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 if (!Session::getLoginUserID()) { Session::checkLoginUser(); }
 Session::checkRight("profile", READ);
@@ -207,7 +208,7 @@ foreach($arr_assets as $asset) {
 <script src="../js/jquery.min.js" type="text/javascript"></script>
 <script>window.jQuery && (window.$ = window.jQuery);</script>
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$styleName.'">';  ?>
 <?php if ($styleName === 'default.css') { ?>
@@ -232,9 +233,9 @@ foreach($arr_assets as $asset) {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261227.1">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=<?php echo dashboard_asset_version(); ?>">
 <script src="../js/glpi12-bridge.js"></script>
-<script src="../js/assets.js?v=20261216.4" defer></script>
+<script src="../js/assets.js?v=<?php echo dashboard_asset_version(); ?>" defer></script>
 
 </head>
 

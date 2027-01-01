@@ -145,7 +145,7 @@ $_SESSION['style'] = $theme;
 	  	 if (basename((string) $style) === 'default.css') {
 	  	 	 echo '<link rel="stylesheet" type="text/css" href="./css/style-default.css">';
 	  	 }
-        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=20261227.1">';
+        echo '<link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=' . dashboard_asset_version() . '">';
  	 ?>  	
  	
  	<!-- gauge -->
@@ -450,7 +450,7 @@ $(document).on('click', '.dashboard-control-close', function () {
 	}
 });
 </script>
-<script src="js/dashboard-reload.js?v=20261227.1"></script>
+<script src="js/dashboard-reload.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script>
 </script>
 <!-- <div id="pad-wrapper"> -->
@@ -934,7 +934,7 @@ $info = $DB->result($result_info,0,'value');
 <script src="js/jquery-ui.min.js" type="text/javascript"></script> 
 
 <script src="js/echarts.min.js"></script>
-<script src="js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script type="text/javascript">
 window.dashboardPalette = [
 	'#1f3b73',
@@ -950,7 +950,7 @@ window.dashboardPalette = [
 
 
 
-<script src="js/widgets.js?v=20261223.3"></script>
+<script src="js/widgets.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 
 
 </body>

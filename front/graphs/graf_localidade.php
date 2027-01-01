@@ -4,6 +4,7 @@
 Session::checkLoginUser();
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -46,7 +47,7 @@ global $DB;
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script type="text/javascript">
 window.dashboardPalette = [
 	'#1f3b73',

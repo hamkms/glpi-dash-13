@@ -5,6 +5,7 @@ Session::checkLoginUser();
 Session::checkRight("profile", READ);
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB;
     switch (date("m")) {
@@ -42,7 +43,7 @@ global $DB;
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script type="text/javascript">
 window.dashboardPalette = [
 	'#1f3b73',
@@ -63,7 +64,7 @@ window.dashboardPalette = [
 <?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
-<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=20261217.6">
+<link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=<?php echo dashboard_asset_version(); ?>">
 
  <!-- odometer -->
 <link href="../css/odometer.css" rel="stylesheet">

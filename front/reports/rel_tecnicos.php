@@ -5,6 +5,7 @@ global $DB, $con;
 
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
@@ -587,11 +588,8 @@ else { $barra_due = 0;}
 
 		   
 if($sats != '') {
-		echo "<td style='vertical-align:middle; text-align:center;'>		
-					<span class='label' style=\"background:url('../img/stars/star". $nota."_22.png') no-repeat;  
-					color:#000 !important; padding-left: 8px !important; padding-top: 4px; font-size:11px; \">".$nota. "</span> 
-				</td>";
-			}
+		echo "<td style='vertical-align:middle; text-align:center;'>		". dashboard_stars_html($nota) ."	</td>";
+		}
 
 	echo "</tr>";
 

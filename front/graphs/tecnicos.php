@@ -4,6 +4,7 @@
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 include_once "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 
 ?>
@@ -24,7 +25,7 @@ include_once "../inc/functions.php";
 
 <script type="text/javascript" src="../js/jquery.min.js"></script> 
 <script src="../js/echarts.min.js"></script>
-<script src="../js/dashboard-echarts.js?v=20261225.1"></script>
+<script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
 <script type="text/javascript">
 window.dashboardPalette = [
 	'#1f3b73',

@@ -37,7 +37,7 @@ Session::checkRight("profile", READ);
 <script src="../js/bootstrap.min.js" type="text/javascript" ></script>  
 
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
-<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=20261227.1">
+<link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=<?php echo dashboard_asset_version(); ?>">
 <script src="../js/glpi12-bridge.js"></script>
 
   <link rel="stylesheet" href="css/leaflet.css" />

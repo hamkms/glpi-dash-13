@@ -116,3 +116,32 @@ function dashboard_day_between($column, $day) {
     }
     return ' AND ' . $column . " BETWEEN '" . $day . " 00:00:00' AND '" . $day . " 23:59:59' ";
 }
+
+// Satisfaction rating as Font Awesome stars (F1 fix). The old implementation
+// referenced ../img/stars/star{N}_22.png sprites that were removed in the
+// media cleanup, so the rating rendered empty. $nota is the 0-5 satisfaction
+// value; out-of-range or non-numeric values are clamped to 0-5.
+function dashboard_stars_html($nota) {
+    $nota = (int) $nota;
+    if ($nota < 0) {
+        $nota = 0;
+    }
+    if ($nota > 5) {
+        $nota = 5;
+    }
+    $html = '';
+    for ($i = 1; $i <= 5; $i++) {
+        $icon = ($i <= $nota) ? 'fa-star' : 'fa-star-o';
+        $color = ($i <= $nota) ? '#f0ad4e' : '#c0c0c0';
+        $html .= '<i class="fa ' . $icon . '" style="color:' . $color . ';font-size:13px;" aria-hidden="true"></i> ';
+    }
+    return $html;
+}
+
+// Single source of truth for asset cache-busting query strings (F3 fix). The
+// front pages hard-coded seven different ?v= versions across 39 asset URLs;
+// every ?v= reference now calls this helper, so bumping the value here refreshes
+// all asset URLs together on the next deploy.
+function dashboard_asset_version() {
+    return '20270101.1';
+}
