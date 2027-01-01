@@ -173,19 +173,9 @@ else {
 }
 */
 
-# entity name
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
-
-if($sel_ent == '' OR strstr($sel_ent,",")) { 	
-   //if($sel_ent == '') { 	
-	$sel_ent1 = explode(",",$sel_ent);
-	$actent = 'GLPI '.$CFG_GLPI['version'];
-}
-
-if($sel_ent != '' AND !strstr($sel_ent,",")) {
-	$query = "SELECT name FROM glpi_entities WHERE id IN (".$sel_ent.")";
+# entity name — reuse the sanitized $sel_ent from the entity block above (S2)
+if($sel_ent != '' AND $sel_ent != -1 AND !strstr($sel_ent,",")) {
+	$query = "SELECT name FROM glpi_entities WHERE id = ".(int)$sel_ent;
 	$result = $DB->doQuery($query);
 	$ent_name1 = $DB->result($result,0,'name');
 	$actent = $ent_name1 ;

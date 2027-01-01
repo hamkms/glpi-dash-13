@@ -24,6 +24,28 @@ elseif(isset($_REQUEST['grp'])) {
 		header("Location: select_grupo.php");
 		exit;
 	}
+
+	// S3: validate group existence and entity access (C5 pattern)
+	$group_check = new Group();
+	if (!$group_check->getFromDB($id_grp)) {
+		http_response_code(404);
+		echo htmlescape(__('Group not found.'));
+		exit;
+	}
+
+	$user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));
+	if (!$user_entities) {
+		$user_entities = array_map('intval', $_SESSION['glpiactiveentities'] ?? array());
+	}
+
+	$group_entity = (int) $group_check->fields['entities_id'];
+	$is_recursive = (int) ($group_check->fields['is_recursive'] ?? 0);
+	if (!in_array($group_entity, $user_entities, true) && !$is_recursive) {
+		http_response_code(403);
+		echo htmlescape(__('Access denied to this group.'));
+		exit;
+	}
+
 	$indexw = "indexw.php?grp=".$id_grp;
 	$indexb = "index.php?grp=".$id_grp;
 	include "metrics_grp.inc.php";

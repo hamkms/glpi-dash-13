@@ -113,6 +113,13 @@ $sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' A
 $result_e = $DB->doQuery($sql_e);
 $sel_ent = $DB->result($result_e,0,'value');
 
+// S2: restrict the stored entity selection to entities the user can access
+$user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));
+if ($sel_ent != -1 && $sel_ent != '') {
+	$valid_ent = array_values(array_intersect(array_map('intval', explode(',', $sel_ent)), $user_entities));
+	$sel_ent = empty($valid_ent) ? '' : implode(',', $valid_ent);
+}
+
 if($sel_ent != -1 && $sel_ent != '') {			
 	$entidade = "AND glpi_tickets.entities_id IN (".$sel_ent.")";
 	$ent_problem =  "AND glpi_problems.entities_id IN (".$sel_ent.")";
