@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 $entityFilter = $assetEntityList;
@@ -58,21 +59,21 @@ $(document).ready(function() {
         buttons: [
         	    {
                  extend: "copyHtml5",
-                 text: "<?php echo __('Copy'); ?>"
+                 text: <?php echo dashboard_js_string(__('Copy')); ?>
              },
              {
              	  extend: "collection",
-                 text: "<?php echo __('Print','dashboard'); ?>",
+                 text: <?php echo dashboard_js_string(__('Print','dashboard')); ?>,
 						  buttons:[ 
 						  	{               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('All','dashboard'); ?>",		                		     
+		                 text: <?php echo dashboard_js_string(__('All','dashboard')); ?>,
 		                }, 
 							  {               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('Selected','dashboard'); ?>",		                 
+		                 text: <?php echo dashboard_js_string(__('Selected','dashboard')); ?>,
 		                 exportOptions: {
 		                    modifier: {
 		                        selected: true

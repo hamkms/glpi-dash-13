@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../inc/query_helpers.php';
+
 include "../inc/functions.php";
 
 global $DB, $style, $CFG_GLPI;
@@ -538,22 +540,22 @@ $(document).ready(function() {
         buttons: [
         	    {
                  extend: "copyHtml5",
-                 text: "<?php echo __('Copy'); ?>"
+                 text: <?php echo dashboard_js_string(__('Copy')); ?>
              },
              {
              	  extend: "collection",
-                 text: "<?php echo __('Print','dashboard'); ?>",
+                 text: <?php echo dashboard_js_string(__('Print','dashboard')); ?>,
 						  buttons:[ 
 						  	{               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('All','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('All','dashboard')); ?>,
 		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' class='fluid' style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Requester', 'dashboard'); ?> : </span><?php echo htmlescape($user); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Tickets','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",		     
 		                }, 
 							  {               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('Selected','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('Selected','dashboard')); ?>,
 		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:35px; margin-left: -1px;'><table id='print_tb' class='fluid' style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Requester', 'dashboard'); ?> : </span><?php echo htmlescape($user); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Tickets','dashboard'); ?> : </span><?php echo $consulta ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td> </table></div>",
 		                 exportOptions: {
 		                    modifier: {

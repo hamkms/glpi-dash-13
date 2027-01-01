@@ -728,7 +728,7 @@ $info = $DB->result($result_info,0,'value');
             <div class="widget-content">
 				<?php				
 				$query_evt = "
-				SELECT *
+				SELECT type, date, message
 				FROM `glpi_events`
 				ORDER BY `glpi_events`.id DESC
 				LIMIT 10 ";   
@@ -810,68 +810,67 @@ $info = $DB->result($result_info,0,'value');
 	<div class="col-sm-6 col-md-6" style="margin-rightx:-15px;">  	 				              
 		 <div id="logged_users" class="widget widget-table action-table card1">
             <div class="widget-header wblue">
-				<?php
-				//logged users								
-				$path = GLPI_SESSION_DIR . '/' ;
-				$diretorio = opendir($path);        
-				
-				$arr_arq = array();
-				$arquivos = array();    
-				       
-				while($arquivo = readdir($diretorio)){   
-				      
-				     $arr_arq[] = $path.$arquivo;           
-				 }				 
-								
-				foreach ($arr_arq as $listar) {										  
-				   if ( is_file($listar) && $listar != '.' && $listar != '..'){ 
-							$arquivos[]=$listar;
-				   }
-				}
-				
-				$conta = count($arquivos);
-				
-				if($conta > 0) {
-				
-					for($i=0; $i < $conta; $i++) {					
-					
-						$file = $arquivos[$i];						
-						
-						$strings = file_get_contents( $file ); 
-						
-						if (version_compare(phpversion(), '7.2', '<')) {
+			<?php
+			//logged users
+			$path = GLPI_SESSION_DIR . '/' ;
+			$arr_ids = array();
+			$arr_arq = array();
+			$arquivos = array();
+			$diretorio = @opendir($path);
 
-							$list = preg_match( '/glpiID\|[a-z]:[0-9]:"(.+)/', $strings, $matches );					
-							$arr = isset($matches[0]) ? $matches[0] : '';					
-							$posicao = strpos($arr, 'glpiID|s:');					
-							$string2 = substr($arr, $posicao, 25);					
-							$string3 = explode("\"", $string2);					
-							$arr_ids[] = isset($string3[1]) ? $string3[1] : '';			
-					
-					   } else { 																		
-							$list = preg_match('/glpiID\|[a-z]:[0-9]+/', $strings, $matches);
-							$string = isset($matches[0]) ? $matches[0] : '';	
-	//						$string1 = substr("$string",0, strrpos($string,':'));
-							$string2 = substr("$string", (strrpos($string,':') + 1));	
-							$arr_ids[] = isset($string2) ? $string2 : '';
-						}									
-					
+			if ($diretorio) {
+				while($arquivo = readdir($diretorio)){
+
+				     $arr_arq[] = $path.$arquivo;
+			 }
+				closedir($diretorio);
+			}
+
+			foreach ($arr_arq as $listar) {
+			   if ( is_file($listar) && $listar != '.' && $listar != '..'){
+						$arquivos[]=$listar;
+			   }
+			}
+
+			$conta = count($arquivos);
+
+			if($conta > 0) {
+
+				for($i=0; $i < $conta; $i++) {
+
+					$file = $arquivos[$i];
+
+					$strings = @file_get_contents( $file );
+					if ($strings === false) {
+						continue;
 					}
+
+					if (preg_match('/glpiID\|[a-z]:[0-9]+/', $strings, $matches)) {
+						$string2 = substr($matches[0], (strrpos($matches[0], ':') + 1));
+						$arr_ids[] = (int) $string2;
+					}
+
 				}
-				
-				$ids = array_values($arr_ids);
+			}
+
+			$ids = array_values(array_unique($arr_ids));
+			$num_users = 0;
+			$result_name = false;
+
+			if (!empty($ids)) {
 				$ids2 = implode("','",$ids);
 
-				$query_name = 
-				"SELECT firstname AS name, realname AS sname, id AS uid, name AS glpiname, picture 
-				FROM glpi_users				
+				$query_name =
+				"SELECT firstname AS name, realname AS sname, id AS uid, name AS glpiname, picture
+				FROM glpi_users
 				WHERE id IN ('".$ids2."')
-				ORDER BY name"; 														
-				
-				$result_name = $DB->doQuery($query_name); 
-				$num_users = $DB->numrows($result_name);          
-				            
-				?>    
+				ORDER BY name";
+
+				$result_name = $DB->doQuery($query_name);
+				$num_users = $DB->numrows($result_name);
+			}
+
+			?>
            <h3><i class="fa fa-group" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Logged Users','dashboard')."  :  " .$num_users; ?></h3>
 			   <span  class="fa fa-times hide-widget"></span>
 
@@ -883,8 +882,8 @@ $info = $DB->result($result_info,0,'value');
 			?>
               <table class="table table-hover table-condensed logged_users_table" >
 				<?php
-								
-				while($row_name = $DB->fetchAssoc($result_name)) 
+
+				while($result_name && $row_name = $DB->fetchAssoc($result_name))
 	  			   {
 						echo "<tr>
 									<td style='text-align: left;'><img src=". User::getURLForPicture($row_name['picture']) ." alt='' width='30px' height='35px' />&nbsp; &nbsp;<a href=../../../front/user.form.php?id=".$row_name['uid']." target=_blank style='color: #526273;'>".htmlescape($row_name['name'])." ".htmlescape($row_name['sname'])." (".$row_name['uid'].")</a>	

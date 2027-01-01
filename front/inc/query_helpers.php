@@ -145,3 +145,11 @@ function dashboard_stars_html($nota) {
 function dashboard_asset_version() {
     return '20270101.1';
 }
+
+// JSON-encode a translated string for safe interpolation into JavaScript string
+// literals (F4 fix). Raw __() output could contain quotes/backslashes that break
+// the surrounding JS literal; the HEX flags keep <, >, ', ", & escaped so the
+// result is safe inside <script> blocks too.
+function dashboard_js_string($value) {
+    return json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+}

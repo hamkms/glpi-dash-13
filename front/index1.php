@@ -69,20 +69,6 @@ $style = dashboard_allowed_theme($style);
 $_SESSION['theme'] = $theme;
 $_SESSION['style'] = $theme;
 
-
-# charts colors 
-$sql_colors = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'charts_colors' AND users_id = ".$userID."";
-$result_colors = $DB->doQuery($sql_colors);
-$colors = $DB->result($result_colors,0,'value');
-
-if($colors == '') {
-	$colors = 'default.js';	
-}
-
-$colors = dashboard_allowed_chart_theme($colors);
-
-$_SESSION['charts_colors'] = $colors;
-
     switch (date("m")) {
 	    case "01": $mes = __('January','dashboard'); break;
 	    case "02": $mes = __('February','dashboard'); break;

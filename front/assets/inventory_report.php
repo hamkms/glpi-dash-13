@@ -142,7 +142,7 @@ $(function () {
         pageLength: 10,
         lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
         order: [[1, 'asc']],
-        buttons: ['copyHtml5', 'csvHtml5', 'excelHtml5', 'print']
+        buttons: ['copyHtml5', 'print']
     });
 });
 </script>

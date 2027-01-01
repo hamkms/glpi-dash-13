@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
@@ -61,7 +62,7 @@ $(function () {
 
 	window.dashboardChart('graf_perip1', {
 		title: {
-			text: '".__('Peripherals by Manufacturer','dashboard')."'
+			text: " . dashboard_js_string(__('Peripherals by Manufacturer','dashboard')) . "
 		},
 		tooltip: {
 			trigger: 'item',

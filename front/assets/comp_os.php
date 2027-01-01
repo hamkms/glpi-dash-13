@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
@@ -47,7 +48,7 @@ $(function () {
 
 	window.dashboardChart('graf_os', {
 		title: {
-			text: '".__('Computers by Operating System','dashboard')."'
+			text: " . dashboard_js_string(__('Computers by Operating System','dashboard')) . "
 		},
 		tooltip: {
 			trigger: 'item',

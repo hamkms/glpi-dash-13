@@ -348,22 +348,22 @@ var table = $('#tec').dataTable({
         buttons: [
         	    {
                  extend: "copyHtml5",
-                 text: "<?php echo __('Copy'); ?>"
+                 text: <?php echo dashboard_js_string(__('Copy')); ?>
              },
              {
              	  extend: "collection",
-                 text: "<?php echo __('Print','dashboard'); ?>",
+                 text: <?php echo dashboard_js_string(__('Print','dashboard')); ?>,
 						  buttons:[ 
 						  	{               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('All','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('All','dashboard')); ?>,
 		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:12px; margin-left: -1px;'></div>"		     
 		                }, 
 							  {               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('Selected','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('Selected','dashboard')); ?>,
 		                 message: "<div id='print' class='info_box fluid span12' style='margin-bottom:12px; margin-left: -1px;'></div>",
 		                 exportOptions: {
 		                    modifier: {

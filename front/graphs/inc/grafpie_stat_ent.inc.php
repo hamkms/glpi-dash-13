@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . '/../../inc/auth_gate.php';
+require_once __DIR__ . '/../../inc/query_helpers.php';
 global $DB;
 
 if($data_ini == $data_fin) {
@@ -52,7 +53,7 @@ $(function () {
 
 	window.dashboardChart('graf2', {
 		title: {
-			text: '".__('Tickets by Status','dashboard')."'
+			text: " . dashboard_js_string(__('Tickets by Status','dashboard')) . "
 		},
 		tooltip: {
 			trigger: 'item',

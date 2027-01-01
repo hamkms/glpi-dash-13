@@ -17,13 +17,6 @@ $dashboard_themes = array(
     'dark'     => 'dark.css',
     'trans'    => 'trans.css',
 );
-$dashboard_chart_themes = array(
-    'default'      => 'default.js',
-    'dark-unica'   => 'dark-unica.js',
-    'sand-signika' => 'sand-signika.js',
-    'grid-light'   => 'grid-light.js',
-    'gray'         => 'gray.js',
-);
 
 // B1: handle the unified settings POST before any output (PRG).
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -99,20 +92,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $save_config('theme', $theme_stored);
         $_SESSION['theme'] = $theme_stored;
         $_SESSION['style'] = $theme_stored;
-        $updated = true;
-    }
-
-    // chart colors (stored as "<base>.js")
-    if (isset($_POST['charts_colors'])) {
-        $colors_base = (string) $_POST['charts_colors'];
-        if (!array_key_exists($colors_base, $dashboard_chart_themes)) {
-            http_response_code(400);
-            echo htmlescape(__('Invalid chart colors.', 'dashboard'));
-            exit;
-        }
-        $colors_stored = $dashboard_chart_themes[$colors_base];
-        $save_config('charts_colors', $colors_stored);
-        $_SESSION['charts_colors'] = $colors_stored;
         $updated = true;
     }
 
@@ -269,9 +248,6 @@ function dashboard_get_config($DB, $name) {
             $theme_val      = dashboard_get_config($DB, 'theme');
             $theme_base     = preg_replace('/\.css$/', '', (string) $theme_val);
             if (!array_key_exists($theme_base, $dashboard_themes)) { $theme_base = 'material'; }
-            $colors_val     = dashboard_get_config($DB, 'charts_colors');
-            $colors_base    = preg_replace('/\.js$/', '', (string) $colors_val);
-            if (!array_key_exists($colors_base, $dashboard_chart_themes)) { $colors_base = 'default'; }
 
             // ---- entity list ----
             $entities = Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL);
@@ -407,38 +383,6 @@ function dashboard_get_config($DB, $name) {
                                     $checked = ($base === $theme_base) ? ' checked' : '';
                                     echo '<label class="cfg-card'.$active.'"><input type="radio" name="theme" value="'.$base.'"'.$checked.'><img src="./img/'.$base.'-t.png" alt="'.$base.'"></label>';
                                 } ?>
-                            </div>
-                        </div>
-                        <div class="cfg-field">
-                            <div class="cfg-field-label"><?php echo __('Charts Theme', 'dashboard'); ?></div>
-                            <div class="cfg-row">
-                                <?php
-                                $chart_preview = array(
-                                    'default'      => 'defaultc-t.png',
-                                    'dark-unica'   => 'dark-t.png',
-                                    'sand-signika' => 'sand-t.png',
-                                    'grid-light'   => 'clean-t.png',
-                                    'gray'         => '',
-                                );
-                                $chart_label = array(
-                                    'default'      => 'Default',
-                                    'dark-unica'   => 'Dark Unica',
-                                    'sand-signika' => 'Sand Signika',
-                                    'grid-light'   => 'Grid-light',
-                                    'gray'         => 'Gray',
-                                );
-                                foreach ($dashboard_chart_themes as $base => $file) {
-                                    $active = ($base === $colors_base) ? ' cfg-active' : '';
-                                    $checked = ($base === $colors_base) ? ' checked' : '';
-                                    $preview = $chart_preview[$base];
-                                    $label = $chart_label[$base];
-                                    if ($preview !== '') {
-                                        echo '<label class="cfg-card'.$active.'" title="'.htmlescape($label).'"><input type="radio" name="charts_colors" value="'.$base.'"'.$checked.'><img src="./img/'.$preview.'" alt="'.$base.'"></label>';
-                                    } else {
-                                        echo '<label class="cfg-card'.$active.'" title="'.htmlescape($label).'"><input type="radio" name="charts_colors" value="'.$base.'"'.$checked.'><span class="btn btn-sm btn-primary">'.$label.'</span></label>';
-                                    }
-                                }
-                                ?>
                             </div>
                         </div>
                     </section>

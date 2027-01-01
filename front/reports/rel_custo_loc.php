@@ -536,22 +536,22 @@ var table =  $('#tec').DataTable( {
         buttons: [
         	    {
                  extend: "copyHtml5",
-                 text: "<?php echo __('Copy'); ?>"
+                 text: <?php echo dashboard_js_string(__('Copy')); ?>
              },
              {
              	  extend: "collection",
-                 text: "<?php echo __('Print','dashboard'); ?>",
+                 text: <?php echo dashboard_js_string(__('Print','dashboard')); ?>,
 						  buttons:[ 
 						  	{               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('All','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('All','dashboard')); ?>,
 		message: "<div id='print' class='fluid span12' style='margin-bottom: 25px; margin-left: -1px;'><table id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><tr><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Entity', 'dashboard'); ?> : </span><?php echo htmlescape($ent_name); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Tickets','dashboard'); ?> : </span><?php echo $conta_cons ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td></tr> <tr><td>&nbsp;</td></tr> <tr><td style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Total cost'); ?> : </span><?php echo number_format($total_cost, 2, ',', ' '); ?></td></tr> </table></div>",
 		                }, 
 							  {               
 		                 extend: "print",
 		                 autoPrint: true,
-		                 text: "<?php echo __('Selected','dashboard'); ?>",
+		                 text: <?php echo dashboard_js_string(__('Selected','dashboard')); ?>,
 		message: "<div id='print' class='fluid span12' style='margin-bottom: 25px; margin-left: -1px;'><table id='print_tb' class='fluid'  style='width: 80%; margin-left: 10%; font-size: 18px; font-weight:bold;' cellpadding = '1px'><tr><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo __('Entity', 'dashboard'); ?> : </span><?php echo htmlescape($ent_name); ?> </td> <td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Tickets','dashboard'); ?> : </span><?php echo $conta_cons ; ?></td><td colspan='2' style='font-size: 16px; font-weight:bold; vertical-align:middle; width:200px;'><span style='color:#000;'> <?php echo  __('Period','dashboard'); ?> : </span> <?php echo conv_data($data_ini2); ?> a <?php echo conv_data($data_fin2); ?> </td></tr> <tr><td>&nbsp;</td></tr> <tr><td style='font-size: 16px; font-weight:bold; vertical-align:middle;'><span style='color:#000;'> <?php echo  __('Total cost'); ?> : </span><?php echo number_format($total_cost, 2, ',', ' '); ?></td></tr> </table></div>",
 		                 exportOptions: {
 		                    modifier: {

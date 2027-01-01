@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../inc/auth_gate.php';
+require_once __DIR__ . '/../../inc/query_helpers.php';
 global $DB;
 
 $querydays = "
@@ -91,7 +92,7 @@ $(function () {
 
 	window.dashboardChart('graf_time1', {
 		title: {
-			text: '".__('Ticket Solving Period','dashboard')."'
+			text: " . dashboard_js_string(__('Ticket Solving Period','dashboard')) . "
 		},
 		tooltip: {
 			trigger: 'item',

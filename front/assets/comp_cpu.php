@@ -1,6 +1,7 @@
 
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
+require_once __DIR__ . '/../inc/query_helpers.php';
 require_once __DIR__ . '/../inc/assets_entity_filter.php';
 global $DB;
 
@@ -63,11 +64,11 @@ $(document).ready(function() {
          "aButtons": [
              {
                  "sExtends": "copy",
-                 "sButtonText": "<?php echo __('Copy'); ?>"
+                 "sButtonText": <?php echo dashboard_js_string(__('Copy')); ?>
              },
              {
                  "sExtends": "print",
-                 "sButtonText": "<?php echo __('Print','dashboard'); ?>"
+                 "sButtonText": <?php echo dashboard_js_string(__('Print','dashboard')); ?>
                  
               }
 
