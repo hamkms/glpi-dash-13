@@ -72,7 +72,7 @@ $(function () {
 
 	window.dashboardChart('graf_prio', {
 		title: {
-			text: '".__('Tickets by Source','dashboard')."'
+			text: '".__('Tickets by Priority','dashboard')."'
 		},
 		tooltip: {
 			trigger: 'item',

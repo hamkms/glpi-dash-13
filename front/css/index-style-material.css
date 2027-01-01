@@ -7,12 +7,6 @@ body {
   background-color: #e5e5e5 !important;
 }
 
-.iframe-side {
-	width: 85% !important;
-	margin-left: 15% !important;
-
-}
-
 #head {
 	width: 115%;
 	background-color: #606CC4;
@@ -24,10 +18,7 @@ body {
 			
 	margin-top: -3%;
 	position: relative;
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -41,10 +32,7 @@ body {
 	margin-left: -6%;		
 	margin-top: -3%;
 	position: relative;
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -58,12 +46,8 @@ body {
 	margin-left: -2%;		
 	margin-top: -3%;
 	position: relative;
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
-  
 }
 
 #head-rel .btn-primary, #head-lg .btn-primary {
@@ -79,8 +63,6 @@ body {
   background-color: #4184f3; 
   border-color: #4184f3; 
   box-shadow: 3px 3px 2px 0px rgba(51,51,51,1);
-  box-shadow: 3px 3px 2px 0px rgba(51,51,51,1);
-  box-shadow: 3px 3px 2px 0px rgba(51,51,51,1);
 } 
 
 #head-tic {
@@ -94,11 +76,7 @@ body {
 	margin-right: -5%;	
 	margin-top: -3%;
 	position: relative;
-
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -109,15 +87,10 @@ body {
 	padding-top: 15px;
 	padding-bottom: 20px;
 	height: 360px;
-	margin-left: 0%;		
 	margin-top: -2.5%;
 	position: absolute;
 	z-index: -999;
-
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -131,11 +104,7 @@ body {
 	margin-left: -4%;		
 	margin-top: -1.5%;
 	position: absolute;
-
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -149,11 +118,7 @@ body {
 	margin-left: -4%;		
 	margin-top: -10px;
 	position: absolute;
-
- /* Rounded Corners  box-shadow: 0px 8px 17px 0px rgba(0, 0, 0, 0.2);  */
-  border-radius: 10px;
-  border-radius: 10px;
-  border-radius: 3px;  
+  border-radius: 3px;
   box-shadow: 0px 0px 0px #888888;
 }
 
@@ -164,11 +129,6 @@ body {
 	font-size: 14pt;	
 	width: 30px;	
 	position: absolute;		
-}
-
-#nada {
-	margin-top: -170px;
-	margin-left: -3px;
 }
 
 #nada_rel {
@@ -201,10 +161,6 @@ body {
 	color:#fff;
 	font-size:45pt;
 	font-weight:bold;
-}
-
-#table_form1 a {
-	color: #fff;
 }
 
 .report {
@@ -1377,84 +1333,6 @@ a.interface-upup:hover, a.interface-updown:hover, a.interface-admindown:hover {
 
 .strong {
   font-weight:bold;
-}
-
-.italic {
-  font-style:italic;
-}
-
-.imgshadow {
-  background:#FFFFFF;
-  padding:4px;
-  border:1px solid #AAA;
-  margin-top:5px;
-  box-shadow:0px 0px 5px #666666;
-}
-
-.img_left { /* Image sticks to the left */
-  width:auto;
-  float:left;
-  margin:5px 15px 5px 5px;
-}
-
-/* Header
------------------------------------------------------------------------------*/
-
-/* Login
------------------------------------------------------------------------------*/
-
-/* Logo
------------------------------------------------------------------------------*/
-#p-logo,
-#p-logo a,
-#p-logo a:hover {
-  /*border: 1px solid #000;*/ /*debuging*/
-  width: 350px;
-  height: 96px;
-}
-#p-logo {
-  z-index: 200; position: absolute;
-  top: 00px; left: 0px; /* logo position */
-  overflow: visible;
-}
-#p-logo h5 { display: none; }
-#p-logo a, #p-logo a:hover {
-  display: block;
-  background-repeat: no-repeat;
-  background-position: center left !important;
-  text-decoration: none;
-}
-
-/* Tooltip */
-
-.devicetable {
-  border-collapse: collapse;
-}
-
-tr.devicetable:nth-child(odd)   { background: #e5e5e5; }
-tr.devicetable:nth-child(even)  { background: #ffffff; }
-tr.iftype:nth-child(odd)        { background: #e5e5e5; }
-tr.iftype:nth-child(even)       { background: #ffffff; }
-tr.health:nth-child(odd)        { background: #ffffff; }
-tr.health:nth-child(even)       { background: #eeeeee; }
-tr.ports:nth-child(even)        { background: #ffffff; }
-tr.ports:nth-child(odd)         { background: #eeeeee; }
-tr.bgp:nth-child(even)          { background: #ffffff; }
-tr.locations:nth-child(even)    { background: #e5e5e5; }
-tr.locations:nth-child(odd)     { background: #ffffff; }
-tr.inventory:nth-child(even)    { background: #e5e5e5; }
-tr.inventory:nth-child(odd)     { background: #ffffff; }
-tr.list:nth-child(odd)          { background: #e5e5e5; }
-tr.list:nth-child(even)         { background: #ffffff; }
-tr.eventlog:nth-child(even)     { background: #e5e5e5; }
-tr.eventlog:nth-child(odd)      { background: #ffffff; }
-tr.syslog:nth-child(even)       { background: #e5e5e5; }
-tr.syslog:nth-child(odd)        { background: #ffffff; }
-tr.search:nth-child(even)       { background: #e5e5e5; }
-tr.search:nth-child(odd)        { background: #ffffff; }
-
-.paddedcell {
-  padding: 7px;
 }
 
 .chamado {
