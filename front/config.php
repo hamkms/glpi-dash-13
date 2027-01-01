@@ -163,12 +163,8 @@ function dashboard_parse_values($row) {
     return $out;
 }
 
-// read a single config value for the current user
-function dashboard_get_config($DB, $name) {
-    $sql = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = '".$DB->escape($name)."' AND users_id = '".$_SESSION['glpiID']."'";
-    $res = $DB->doQuery($sql);
-    return $DB->result($res, 0, 'value');
-}
+// read a single config value for the current user: shared helper
+// dashboard_get_config($name) from inc/query_helpers.php (Q2 dedup).
 
 ?>
 <!DOCTYPE html>
@@ -229,23 +225,21 @@ function dashboard_get_config($DB, $name) {
 
         <?php
         // ---- load current settings ----
-            $prev_ent_row   = $DB->doQuery("SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = '".$_SESSION['glpiID']."'");
-            $prev_ent       = $DB->fetchAssoc($prev_ent_row);
-            $selected_ents  = dashboard_parse_values($prev_ent);
+            $prev_ent       = dashboard_get_config('entity');
+            $selected_ents  = dashboard_parse_values(($prev_ent === false || $prev_ent === null) ? false : array('value' => $prev_ent));
 
-            $prev_years     = dashboard_get_config($DB, 'num_years');
-            $prev_status_row= $DB->doQuery("SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = '".$_SESSION['glpiID']."'");
-            $prev_status    = $DB->fetchAssoc($prev_status_row);
-            $selected_stat  = dashboard_parse_values($prev_status);
-            $sel_period     = dashboard_get_config($DB, 'metric');
-            $info_val       = dashboard_get_config($DB, 'info');
-            $due_val        = dashboard_get_config($DB, 'duedate');
-            $ent_cham_val   = dashboard_get_config($DB, 'entity_cham');
-            $loc_val        = dashboard_get_config($DB, 'location');
-            $tit_val        = dashboard_get_config($DB, 'title');
+            $prev_years     = dashboard_get_config('num_years');
+            $prev_status    = dashboard_get_config('status');
+            $selected_stat  = dashboard_parse_values(($prev_status === false || $prev_status === null) ? false : array('value' => $prev_status));
+            $sel_period     = dashboard_get_config('metric');
+            $info_val       = dashboard_get_config('info');
+            $due_val        = dashboard_get_config('duedate');
+            $ent_cham_val   = dashboard_get_config('entity_cham');
+            $loc_val        = dashboard_get_config('location');
+            $tit_val        = dashboard_get_config('title');
             if ($tit_val === false || $tit_val === null || $tit_val === '') { $tit_val = '1'; }
 
-            $theme_val      = dashboard_get_config($DB, 'theme');
+            $theme_val      = dashboard_get_config('theme');
             $theme_base     = preg_replace('/\.css$/', '', (string) $theme_val);
             if (!array_key_exists($theme_base, $dashboard_themes)) { $theme_base = 'material'; }
 

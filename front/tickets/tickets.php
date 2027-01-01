@@ -56,9 +56,7 @@ Session::checkRight("profile", READ);
 		<style>.titulo_cham { text-shadow: none !important; }</style>
 		
 		<?php
-		$sql_s = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'status' AND users_id = ".$_SESSION['glpiID']."";
-		$result_s = $DB->doQuery($sql_s);
-		$res_status = $DB->result($result_s,0,'value');
+		$res_status = dashboard_get_config('status');
 		
 		if($res_status != '') {
 			$status = "(".$res_status.")";
@@ -71,9 +69,7 @@ Session::checkRight("profile", READ);
 		}		
 		
 		// entity
-		$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-		$result_e = $DB->doQuery($sql_e);
-		$sel_ent = $DB->result($result_e,0,'value');
+		$sel_ent = dashboard_get_config('entity');
 
 		if($sel_ent == '' || $sel_ent == -1) {
 			//get user entities
@@ -243,25 +239,13 @@ $ent_name = $DB->result($result_n, 0, 'cname');
 				$count_due = $DB->result($result_due,0,'count_due');
 					
 				//Show due date or location or entity	
-				$query_due = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'duedate' AND users_id = ".$_SESSION['glpiID']." ";																
-				$result_due = $DB->doQuery($query_due);
+				$show_due = dashboard_get_config('duedate');
 				
-				$show_due = $DB->result($result_due,0,'value');	
+				$show_loc = dashboard_get_config('location');
 				
-				$query_loc = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'location' AND users_id = ".$_SESSION['glpiID']." ";																
-				$result_loc = $DB->doQuery($query_loc);
+				$show_ent = dashboard_get_config('entity_cham');
 				
-				$show_loc = $DB->result($result_loc,0,'value');
-				
-				$query_ent = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity_cham' AND users_id = ".$_SESSION['glpiID']." ";																
-				$result_ent = $DB->doQuery($query_ent);
-				
-				$show_ent = $DB->result($result_ent,0,'value');
-				
-				$query_tit = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'title' AND users_id = ".$_SESSION['glpiID']." ";																
-				$result_tit = $DB->doQuery($query_tit);
-				
-				$show_tit = $DB->result($result_tit,0,'value');
+				$show_tit = dashboard_get_config('title');
 				
 				$th_due = '';
 				if($show_due != 0) {

@@ -22,9 +22,7 @@ $datai_m2 = date('Y-m-d', strtotime('-90 days'));
 $dataf = date('Y-m-d', strtotime('-365 days'));
 
 // time period for metrics
-$sql_met = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'metric' AND users_id = ".$_SESSION['glpiID']."";
-$result_met = $DB->doQuery($sql_met);
-$sel_period = $DB->result($result_met,0,'value');
+$sel_period = dashboard_get_config('metric');
 
 switch ($sel_period) {
     case 0:
@@ -110,9 +108,7 @@ switch (date("w")) {
 }
 
 // entity
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
+$sel_ent = dashboard_get_config('entity');
 
 // S2: restrict the stored entity selection to entities the user can access
 $user_entities = array_map('intval', Profile_User::getUserEntitiesForRight($_SESSION['glpiID'], Ticket::$rightname, Ticket::READALL));

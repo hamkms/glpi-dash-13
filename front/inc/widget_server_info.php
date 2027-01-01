@@ -1,11 +1,10 @@
 <?php
 require_once __DIR__ . '/auth_gate.php';
+require_once __DIR__ . '/query_helpers.php';
 
 global $DB;
 
-$query_info = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'info' AND users_id = " . (int) $_SESSION['glpiID'];
-$result_info = $DB->doQuery($query_info);
-	$showServerInfo = $result_info ? $DB->result($result_info, 0, 'value') : null;
+$showServerInfo = dashboard_get_config('info');
 
 if (($showServerInfo == 1 || $showServerInfo === '' || $showServerInfo === null) && is_file('/etc/hosts')) {
 	$gaugeTitlem = '';

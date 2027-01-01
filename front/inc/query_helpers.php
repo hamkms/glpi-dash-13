@@ -153,3 +153,22 @@ function dashboard_asset_version() {
 function dashboard_js_string($value) {
     return json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 }
+
+// Read a single per-user config value from glpi_plugin_dashboard_config (Q2 fix).
+// Replaces the ~90 inline "SELECT value FROM glpi_plugin_dashboard_config WHERE
+// name = '<key>' AND users_id = <id>" blocks scattered across report/graph pages.
+// $users_id defaults to the current session user. Return value is exactly what
+// the replaced inline blocks produced: $DB->result($res, 0, 'value') — the raw
+// value string, or false when no row exists. Callers' loose comparisons
+// (== '' / == -1 / == 1) are unaffected by the false-vs-null distinction.
+function dashboard_get_config($name, $users_id = null) {
+    global $DB;
+    if ($users_id === null) {
+        $users_id = $_SESSION['glpiID'] ?? 0;
+    }
+    $users_id = (int) $users_id;
+    $safe_name = $DB->escape($name);
+    $sql = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = '" . $safe_name . "' AND users_id = " . $users_id;
+    $res = $DB->doQuery($sql);
+    return $DB->result($res, 0, 'value');
+}

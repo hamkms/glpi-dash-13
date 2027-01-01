@@ -13,9 +13,7 @@ Session::checkRight("profile", READ);
 $userID = $_SESSION['glpiID'];
 
 # entity in index
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$userID."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
+$sel_ent = dashboard_get_config('entity', $userID);
 
 if($sel_ent == '') { 	
 	//if($sel_ent == '') { 	
@@ -44,18 +42,14 @@ else {
 }
 
 # years in index
-$sql_y = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'num_years' AND users_id = ".$userID."";
-$result_y = $DB->doQuery($sql_y);
-$num_years = $DB->result($result_y,0,'value');
+$num_years = dashboard_get_config('num_years', $userID);
 
 if($num_years == '') {
 	$num_years = 0;
 }
 
 # color theme
-$sql_theme = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'theme' AND users_id = ".$userID."";
-$result_theme = $DB->doQuery($sql_theme);
-$theme = $DB->result($result_theme,0,'value');
+$theme = dashboard_get_config('theme', $userID);
 $style = $theme;
 
 if($theme == '' || substr($theme,0,5) == 'skin-' ) {

@@ -71,9 +71,7 @@ $month = date("Y-m");
 $datahoje = date("Y-m-d");  
 
 # entity
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
+$sel_ent = dashboard_get_config('entity');
 
 if($sel_ent == '' || $sel_ent == -1) {
 	//get user entities

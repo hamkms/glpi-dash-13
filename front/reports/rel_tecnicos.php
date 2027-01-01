@@ -10,6 +10,8 @@ require_once __DIR__ . '/../inc/query_helpers.php';
 Session::checkLoginUser();
 Session::checkRight("profile", READ);
 
+if (!function_exists('dropdown')) {
+
 function dropdown( $name, array $options, $selected=null )
 {
     /*** begin the select ***/
@@ -35,12 +37,15 @@ function dropdown( $name, array $options, $selected=null )
     /*** and return the completed dropdown ***/
     return $dropdown;
 }
+}
 
+if (!function_exists('margins')) {
 
 function margins() {
 	return '0px 1% 0px 1%';
 }
 
+}
 
 //if(!empty($_POST['submit'])){
 if(!empty($_REQUEST['date1'])) {	
@@ -59,9 +64,7 @@ else {
 }
 
 # entity
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
+$sel_ent = dashboard_get_config('entity');
 
 //select entity
 if($sel_ent == '' || $sel_ent == -1) {

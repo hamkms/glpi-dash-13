@@ -35,6 +35,8 @@ else {
 	$id_ent = (int) $_POST["sel_ent"];
 }
 
+if (!function_exists('conv_data')) {
+
 function conv_data($data) {
 	if($data != "") {
 		$source = $data;
@@ -45,6 +47,9 @@ function conv_data($data) {
 	}
 }
 
+}
+if (!function_exists('conv_data_hora')) {
+
 function conv_data_hora($data) {
 	if($data != "") {
 		$source = $data;
@@ -54,6 +59,9 @@ function conv_data_hora($data) {
 		return "";	
 	}
 }
+
+}
+if (!function_exists('dropdown')) {
 
 function dropdown( $name, array $options, $selected=null )
 {
@@ -75,6 +83,9 @@ function dropdown( $name, array $options, $selected=null )
     /*** and return the completed dropdown ***/
     return $dropdown;
 }
+
+}
+
 ?>
 
 <html> 
@@ -174,9 +185,7 @@ function dropdown( $name, array $options, $selected=null )
 			<?php
 			
 			//select user entities
-			$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-			$result_e = $DB->doQuery($sql_e);
-			$sel_ent = $DB->result($result_e,0,'value');
+			$sel_ent = dashboard_get_config('entity');
 			
 			if($sel_ent == '' || $sel_ent == -1) {
 				

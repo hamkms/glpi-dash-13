@@ -91,6 +91,8 @@ function time_hrs($time)
 }
 
 
+if (!function_exists('dropdown')) {
+
 function dropdown($name, array $options, $selected=null)
 {
     /*** begin the select ***/
@@ -114,6 +116,7 @@ function dropdown($name, array $options, $selected=null)
     return $dropdown;
 }
 
+}
 
 function dropdown2( $name, array $options, $selected=null )
 {

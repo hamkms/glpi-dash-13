@@ -5,6 +5,7 @@ Session::checkLoginUser();
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 require_once __DIR__ . '/../inc/query_helpers.php';
+require_once __DIR__ . '/../inc/dropdown.php';
 Session::checkRight("profile", READ);
 
 global $DB;
@@ -100,9 +101,7 @@ $month = date("Y-m");
 $datahoje = date("Y-m-d");
 
 #entity
-$sql_e = "SELECT value FROM glpi_plugin_dashboard_config WHERE name = 'entity' AND users_id = ".$_SESSION['glpiID']."";
-$result_e = $DB->doQuery($sql_e);
-$sel_ent = $DB->result($result_e,0,'value');
+$sel_ent = dashboard_get_config('entity');
 
 //select entity
 if($sel_ent == '' || $sel_ent == -1) {	
@@ -135,25 +134,6 @@ else {
 
 // lista de grupos
 
-function dropdown( $name, array $options, $selected=null )
-{
-    /*** begin the select ***/
-    $dropdown = '<select style="width: 300px; height: 27px;" autofocus onChange="javascript: document.form1.submit.focus()" name="'.$name.'" id="'.$name.'">'."\n";
-
-    $selected = $selected;
-    /*** loop over the options ***/
-    foreach( $options as $key=>$option )
-    {
-        /*** assign a selected value ***/
-        $select = $selected==$key ? ' selected' : null;
-        /*** add each option to the dropdown ***/
-        $dropdown .= '<option value="'.htmlescape($key).'"'.$select.'>'.htmlescape($option).'</option>'."\n";
-    }
-    /*** close the select ***/
-    $dropdown .= '</select>'."\n";
-    /*** and return the completed dropdown ***/
-    return $dropdown;
-}
 ?>
 
 <div id='content' >
