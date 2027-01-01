@@ -71,3 +71,48 @@ function dashboard_date_between($column, $start, $end) {
     }
     return ' AND ' . $column . " BETWEEN '" . $start . " 00:00:00' AND '" . $end . " 23:59:59' ";
 }
+
+// Build an index-friendly BETWEEN fragment for a DATETIME column restricted to
+// a contiguous list of calendar years. Replaces "DATE_FORMAT(date,'%Y') IN (...)"
+// which prevented index use on glpi_tickets.date. $years is an array of ints
+// (or a comma-separated string); the fragment covers min..max of the list, so a
+// non-contiguous list is a superset — callers pass contiguous year lists only.
+// An empty list yields "AND 1 = 0" to preserve the original "IN (0)" semantics
+// (no rows), rather than dropping the filter.
+function dashboard_year_between($column, $years) {
+    $nums = array();
+    foreach ((array) $years as $year) {
+        $year = (int) $year;
+        if ($year > 0) {
+            $nums[] = $year;
+        }
+    }
+    if (empty($nums)) {
+        return ' AND 1 = 0 ';
+    }
+    $min = min($nums);
+    $max = max($nums);
+    return ' AND ' . $column . " BETWEEN '" . $min . "-01-01 00:00:00' AND '" . $max . "-12-31 23:59:59' ";
+}
+
+// Build an index-friendly BETWEEN fragment for a DATETIME column covering a
+// full calendar month. $month is "Y-m". Replaces "date LIKE 'Y-m%'" which
+// forced a full table scan.
+function dashboard_month_between($column, $month) {
+    if (!preg_match('/^\d{4}-\d{2}$/', (string) $month)) {
+        return '';
+    }
+    list($year, $mon) = explode('-', $month);
+    $days = (int) date('t', mktime(0, 0, 0, (int) $mon, 1, (int) $year));
+    return ' AND ' . $column . " BETWEEN '" . $month . "-01 00:00:00' AND '" . $month . "-" . $days . " 23:59:59' ";
+}
+
+// Build an index-friendly BETWEEN fragment for a DATETIME column covering one
+// full calendar day. $day is "Y-m-d". Replaces "date LIKE 'Y-m-d%'" which
+// forced a full table scan.
+function dashboard_day_between($column, $day) {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $day)) {
+        return '';
+    }
+    return ' AND ' . $column . " BETWEEN '" . $day . " 00:00:00' AND '" . $day . " 23:59:59' ";
+}

@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 
+require_once __DIR__ . '/../inc/query_helpers.php';
+
 if (!defined('GLPI_ROOT')) {
 	define('GLPI_ROOT', '../../../..');
 }
@@ -155,7 +157,7 @@ if(isset($_GET['period_option'])) {
 		case ("today") :
 		   $data_ini2 = date('Y-m-d');
 		   $data_fin2 = date('Y-m-d');														   
-		   $sel_date = "AND gt.date LIKE '".$data_ini2."%'";	
+		   $sel_date = dashboard_day_between("gt.date", $data_ini2);
 		break;
 		case ("week") :
 		   $data_ini2 = date('Y-m-d', strtotime('-1 week'));

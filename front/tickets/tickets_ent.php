@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 global $DB, $CFG_GLPI;
 
 Session::checkLoginUser();
@@ -105,22 +106,22 @@ Session::checkRight("profile", READ);
 			$sql = "
 			SELECT COUNT( * ) AS total
 			FROM glpi_tickets
-			WHERE glpi_tickets.date LIKE '".$datahoje."%'
-			AND glpi_tickets.is_deleted =0 
+			WHERE glpi_tickets.is_deleted =0
+			".dashboard_day_between("glpi_tickets.date", $datahoje)."
 			AND glpi_tickets.entities_id = ".$ent."" ;
-			
+
 			$result = $DB->doQuery($sql);
 			$hoje = $DB->fetchAssoc($result);
-			
-			
+
+
 			// chamados de ontem - yesterday tickets
 			$dataontem = date('Y-m-d', strtotime('-1 day'));
-			
+
 			$sql = "
 			SELECT COUNT( * ) AS total
 			FROM glpi_tickets
-			WHERE glpi_tickets.date LIKE '".$dataontem."%'
-			AND glpi_tickets.is_deleted =0 
+			WHERE glpi_tickets.is_deleted =0
+			".dashboard_day_between("glpi_tickets.date", $dataontem)."
 			AND glpi_tickets.entities_id = ".$ent."" ;
 			
 			$result = $DB->doQuery($sql);

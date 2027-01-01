@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../inc/auth_gate.php';
 
+require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $CFG_GLPI;
 
@@ -165,7 +166,7 @@ WHERE glpi_groups_tickets.`groups_id` = ".$id_grp."
 AND glpi_groups_tickets.`groups_id` = glpi_groups.id
 AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
 AND glpi_tickets.is_deleted = 0
-AND DATE_FORMAT( glpi_tickets.date, '%Y' ) IN (".$ano.")
+".dashboard_year_between("glpi_tickets.date", $ano)."
 $entidade ";
 
 $result_ano = $DB->doQuery($sql_ano);
@@ -179,7 +180,7 @@ WHERE glpi_groups_tickets.`groups_id` = ".$id_grp."
 AND glpi_groups_tickets.`groups_id` = glpi_groups.id
 AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
 AND glpi_tickets.is_deleted = '0'
-AND glpi_tickets.date LIKE '$month%'        
+".dashboard_month_between("glpi_tickets.date", $month)."
 $period
 $entidade ";
 
@@ -225,7 +226,7 @@ FROM `glpi_groups_tickets`, glpi_tickets, glpi_groups
 WHERE glpi_groups_tickets.`groups_id` = ".$id_grp."
 AND glpi_groups_tickets.`groups_id` = glpi_groups.id
 AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
-AND glpi_tickets.date like '$hoje%'      
+".dashboard_day_between("glpi_tickets.date", $hoje)."
 AND glpi_tickets.is_deleted = '0'
 ".$entidade." ";
 

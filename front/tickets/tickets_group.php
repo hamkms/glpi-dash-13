@@ -1,6 +1,7 @@
 <?php
 
 include "../inc/functions.php";
+require_once __DIR__ . '/../inc/query_helpers.php';
 global $DB, $CFG_GLPI;
 
 Session::checkLoginUser();
@@ -123,8 +124,8 @@ Session::checkRight("profile", READ);
 		AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
 		AND glpi_tickets.is_deleted = 0
 		AND glpi_groups_tickets.type = 2
-		AND glpi_tickets.date LIKE '".$datahoje."%' " ;
-		
+		".dashboard_day_between("glpi_tickets.date", $datahoje)." " ;
+
 		$result = $DB->doQuery($sql);
 		$hoje=$DB->fetchAssoc($result);
 		
@@ -139,8 +140,8 @@ Session::checkRight("profile", READ);
 		AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
 		AND glpi_tickets.is_deleted = 0
 		AND glpi_groups_tickets.type = 2
-		AND glpi_tickets.date LIKE '".$dataontem."%' ";
-		
+		".dashboard_day_between("glpi_tickets.date", $dataontem)." ";
+
 		$result = $DB->doQuery($sql);
 		$ontem = $DB->fetchAssoc($result);
 		

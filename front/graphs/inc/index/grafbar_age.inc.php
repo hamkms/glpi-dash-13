@@ -39,7 +39,7 @@ WHERE glpi_tickets.is_deleted = 0
 AND glpi_tickets.type = " . (int) $type . "
 AND glpi_tickets.solvedate IS NOT NULL
 AND " . $condition . "
-AND DATE_FORMAT( date, '%Y' ) IN (" . $years . ")
+" . dashboard_year_between("date", $arr_years) . "
 " . $entidade . "
 AND DATE( solvedate ) <= '" . $today . "'";
 		$query = $DB->doQuery($sql);

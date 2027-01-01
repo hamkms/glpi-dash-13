@@ -25,7 +25,7 @@ $query2 = "
 SELECT COUNT(glpi_tickets.id) as tick, glpi_tickets.status as stat
 FROM glpi_tickets
 WHERE glpi_tickets.is_deleted = 0  
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")             
+".dashboard_year_between("date", $arr_years)."
 GROUP BY glpi_tickets.status
 ORDER BY stat  ASC ";
 		

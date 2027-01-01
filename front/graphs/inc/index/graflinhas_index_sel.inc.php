@@ -13,7 +13,7 @@ for ($i = 0; $i < $conta_y; $i++) {
 	SELECT DISTINCT DATE_FORMAT( date, '%Y' ) AS year, COUNT( id ) AS nb, DATE_FORMAT( date, '%m' ) AS month
 	FROM glpi_tickets
 	WHERE glpi_tickets.is_deleted = '0'
-	AND DATE_FORMAT( date, '%Y' ) = " . $year . "
+	" . dashboard_year_between("date", $year) . "
 	" . $entidade . "
 	GROUP BY month
 	ORDER BY month";

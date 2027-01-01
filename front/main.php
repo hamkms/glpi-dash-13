@@ -8,6 +8,8 @@ require_once __DIR__ . '/inc/sanitize_settings.php';
 
 require_once __DIR__ . '/inc/auth_gate.php';
 
+require_once __DIR__ . '/inc/query_helpers.php';
+
 $userID = $_SESSION['glpiID'];
 
 # entity in index
@@ -221,8 +223,8 @@ else {
 $sql_ano =	"SELECT COUNT(glpi_tickets.id) as total        
       FROM glpi_tickets
       LEFT JOIN glpi_entities ON glpi_tickets.entities_id = glpi_entities.id
-      WHERE glpi_tickets.is_deleted = '0' 
-      AND DATE_FORMAT( glpi_tickets.date, '%Y' ) IN (".$years.") 
+      WHERE glpi_tickets.is_deleted = '0'
+      ".dashboard_year_between("glpi_tickets.date", $arr_years)."
       ".$entidade." ";
 
 $result_ano = $DB->doQuery($sql_ano);
@@ -234,7 +236,7 @@ $sql_ano_ab =	"SELECT COUNT(glpi_tickets.id) as total
       LEFT JOIN glpi_entities ON glpi_tickets.entities_id = glpi_entities.id
       WHERE glpi_tickets.is_deleted = '0' 
       AND glpi_tickets.status <> 6
-      AND DATE_FORMAT( glpi_tickets.date, '%Y' ) IN (".$years.") 
+      ".dashboard_year_between("glpi_tickets.date", $arr_years)."
       ".$entidade." ";
 
 $result_ano_ab = $DB->doQuery($sql_ano_ab);
@@ -245,8 +247,8 @@ $total_ano_ab = $DB->fetchAssoc($result_ano_ab);
 $sql_mes =	"SELECT COUNT(glpi_tickets.id) as total        
       FROM glpi_tickets
       LEFT JOIN glpi_entities ON glpi_tickets.entities_id = glpi_entities.id
-      WHERE glpi_tickets.date LIKE '$month%'      
-      AND glpi_tickets.is_deleted = '0' 
+      WHERE glpi_tickets.is_deleted = '0'
+      ".dashboard_month_between("glpi_tickets.date", $month)."
       ".$entidade." ";
 
 $result_mes = $DB->doQuery($sql_mes);
@@ -256,8 +258,8 @@ $total_mes = $DB->fetchAssoc($result_mes);
 $sql_hoje =	"SELECT COUNT(glpi_tickets.id) as total        
       FROM glpi_tickets
       LEFT JOIN glpi_entities ON glpi_tickets.entities_id = glpi_entities.id
-      WHERE glpi_tickets.date like '$hoje%'      
-      AND glpi_tickets.is_deleted = '0'
+      WHERE glpi_tickets.is_deleted = '0'
+      ".dashboard_day_between("glpi_tickets.date", $hoje)."
       ".$entidade." ";
 
 $result_hoje = $DB->doQuery($sql_hoje);

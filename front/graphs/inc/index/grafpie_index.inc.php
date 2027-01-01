@@ -9,7 +9,7 @@ FROM glpi_tickets
 WHERE glpi_tickets.is_deleted = 0 
 AND glpi_tickets.status NOT IN ".$status."  
 ".$entidade."
-AND DATE_FORMAT( date, '%Y' ) IN (".$years.")      
+".dashboard_year_between("date", $arr_years)."
 GROUP BY glpi_tickets.status
 ORDER BY stat  ASC ";
 
