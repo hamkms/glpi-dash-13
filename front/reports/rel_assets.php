@@ -407,7 +407,7 @@ while($row = $DB->fetchAssoc($result_cham)){
 	</tr>";
 }
 
-//<td style='vertical-align:middle; text-align:center;'> <a href='rel_assets_tickets.php?con=1&itemtype=".$type."&sel_item=".$row['id']."&sel_fab=".$id_fab1."&date1=".$data_ini2."&date2=".$data_fin2."' target=_blank>". $row_count['conta'] ." </a></td>
+
 
 echo "</tbody>
 		</table>

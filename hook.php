@@ -4,20 +4,6 @@ function plugin_dashboard_install(){
 
 	global $DB;
 
-	if (! $DB->tableExists("glpi_plugin_dashboard_count")) {
-        $query = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_count`
-        (`type` INTEGER, `id` INTEGER UNSIGNED NOT NULL AUTO_INCREMENT, `quant` INTEGER, PRIMARY KEY (`id`))
-				ENGINE = InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; ";
-
-        if (! $DB->doQuery($query)) {
-            Toolbox::logInFile('install', 'dashboard-13: error creating table glpi_plugin_dashboard_count', true, false);
-            return false;
-        }
-
-        $insert = "INSERT INTO glpi_plugin_dashboard_count (type,quant) VALUES ('1','1')";
-        $DB->doQuery($insert);
-     }
-
 //map
    if (! $DB->tableExists("glpi_plugin_dashboard_map")) {
         $query_map = "CREATE TABLE IF NOT EXISTS `glpi_plugin_dashboard_map` (
@@ -89,25 +75,6 @@ function plugin_dashboard_update(){
  */
 function dashboard_migrate_schema($DB){
 
-	// count table: composite primary key (type,id) instead of (id)
-	if ($DB->tableExists("glpi_plugin_dashboard_count")) {
-
-		$pk_columns = dashboard_index_columns($DB, 'glpi_plugin_dashboard_count', 'PRIMARY');
-
-		if ($pk_columns !== null && $pk_columns !== ['type', 'id']) {
-			// Legacy installs define `id` as AUTO_INCREMENT; an auto column must
-			// stay a key, so drop the attribute before replacing the primary key.
-			// Nothing inserts into this table after install, so removing
-			// AUTO_INCREMENT is safe.
-			if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_count` MODIFY `id` INTEGER UNSIGNED NOT NULL")) {
-				Toolbox::logInFile('install', 'dashboard-13: error removing AUTO_INCREMENT from glpi_plugin_dashboard_count.id', true, false);
-			}
-			if (! $DB->doQuery("ALTER TABLE `glpi_plugin_dashboard_count` DROP PRIMARY KEY, ADD PRIMARY KEY(`type`,`id`)")) {
-				Toolbox::logInFile('install', 'dashboard-13: error updating primary key of glpi_plugin_dashboard_count', true, false);
-			}
-		}
-	}
-
 	// config table: legacy 'entity' rows stored '-1' for "all entities"
 	if ($DB->tableExists("glpi_plugin_dashboard_config")) {
 
@@ -161,7 +128,6 @@ function dashboard_migrate_schema($DB){
 function dashboard_migrate_unsigned_keys($DB){
 
 	$tables = [
-		'glpi_plugin_dashboard_count'  => ['id'],
 		'glpi_plugin_dashboard_map'    => ['id', 'entities_id'],
 		'glpi_plugin_dashboard_config' => ['id'],
 	];
@@ -295,7 +261,7 @@ function dashboard_column_auto_increment($DB, $table, $column){
 function dashboard_foreign_key_columns($DB){
 
 	$foreign_keys = [];
-	$tables = ['glpi_plugin_dashboard_count', 'glpi_plugin_dashboard_map', 'glpi_plugin_dashboard_config'];
+	$tables = ['glpi_plugin_dashboard_map', 'glpi_plugin_dashboard_config'];
 
 	foreach ($tables as $table) {
 		$result = $DB->doQuery("SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '".$DB->escape($table)."' AND REFERENCED_TABLE_NAME IS NOT NULL ");
@@ -309,38 +275,6 @@ function dashboard_foreign_key_columns($DB){
 	}
 
 	return $foreign_keys;
-}
-
-
-/**
- * Returns the ordered list of columns for a named index, or null when the
- * index does not exist. Uses SHOW INDEX (available on MySQL and MariaDB).
- */
-function dashboard_index_columns($DB, $table, $index_name){
-
-	$result = $DB->doQuery("SHOW INDEX FROM `".$table."`");
-
-	if ($result === false) {
-		return null;
-	}
-
-	$columns = null;
-	$found = false;
-
-	while ($row = $DB->fetchAssoc($result)) {
-		if (isset($row['Key_name']) && $row['Key_name'] === $index_name) {
-			$found = true;
-			$seq = isset($row['Seq_in_index']) ? (int) $row['Seq_in_index'] : 0;
-			$columns[$seq] = isset($row['Column_name']) ? $row['Column_name'] : '';
-		}
-	}
-
-	if (! $found) {
-		return null;
-	}
-
-	ksort($columns);
-	return array_values($columns);
 }
 
 
@@ -373,6 +307,9 @@ function plugin_dashboard_uninstall(){
 
 	global $DB;
 
+	// Legacy cleanup: glpi_plugin_dashboard_count is no longer created (the
+	// table was never read or written by any front-end code), but installs
+	// from older versions may still have it, so drop it here once.
 	$drop_count = "DROP TABLE IF EXISTS glpi_plugin_dashboard_count";
 	$DB->doQuery($drop_count);
 
@@ -381,9 +318,6 @@ function plugin_dashboard_uninstall(){
 
 	$drop_config = "DROP TABLE IF EXISTS glpi_plugin_dashboard_config";
 	$DB->doQuery($drop_config);
-
-	$restore_mode = "SET sql_mode=(SELECT CONCAT(@@sql_mode,',ONLY_FULL_GROUP_BY'));";
-	$DB->doQuery($restore_mode);
 
 	return true;
 

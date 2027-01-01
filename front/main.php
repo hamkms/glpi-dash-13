@@ -135,7 +135,6 @@ $_SESSION['style'] = $theme;
     
    <!-- <link href="less/style.less" rel="stylesheet"  title="lessCss" id="lessCss"> -->
 
-     <!-- <link href="fonts/fonts.css" rel="stylesheet" type="text/css" /> -->
 
  	 <script src="js/jquery.js"></script> 
      

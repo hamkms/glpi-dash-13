@@ -91,29 +91,6 @@ function time_hrs($time)
 }
 
 
-function time_hrs2($time)
-{
-
- if ($time == 0){
-        return '';
-    }
-	
-	$hours = floor($time / (60 * 60));
-	$time -= $hours * (60 * 60);
-	
-	$minutes = floor($time / 60);
-	$time -= $minutes * 60;
-	
-	$seconds = floor($time);
-	$time -= $seconds;
-	
-	$return = $hours; // 1d 6h 50m 31s
-	
-	return $return;
-}
-
-
-
 function dropdown($name, array $options, $selected=null)
 {
     /*** begin the select ***/

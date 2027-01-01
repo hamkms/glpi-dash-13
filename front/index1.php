@@ -353,7 +353,6 @@ else {
 </script>    
    <!-- <link href="less/style.less" rel="stylesheet"  title="lessCss" id="lessCss"> -->
 
-     <!-- <link href="fonts/fonts.css" rel="stylesheet" type="text/css" /> -->     
   	 <?php 
 	  	echo '<link rel="stylesheet" type="text/css" href="./css/skin-'.$theme.'">'; 
 	  echo '<link rel="stylesheet" type="text/css" href="./css/style-'.$style.'">';
@@ -644,8 +643,5 @@ window.openDashboardConfig = openDashboardConfig;
 	<script src="js/bootstrap.min.js"></script>                    
 	<script src="js/jquery.jclock.js"></script>
 
- 	<!-- Remove below two lines in production
- 	<script src="js/theme-options.js"></script>       
- 	<script src="js/core.js"></script>  --> 
 </body>
 </html>
