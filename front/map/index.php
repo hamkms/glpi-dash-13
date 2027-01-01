@@ -74,11 +74,11 @@ Session::checkRight("profile", READ);
 <?php
 
 // check if any entity has address
-$query1 = "SELECT entities_id FROM glpi_plugin_dashboard_map";
+$query1 = "SELECT COUNT(*) AS cnt FROM glpi_plugin_dashboard_map";
 $result1 = $DB->doQuery($query1);
-$teste = $DB->fetchAssoc($result1);
+$row1 = $DB->fetchAssoc($result1);
 
-$conta_teste = !empty($teste) ? count($teste) : 0;
+$conta_teste = isset($row1['cnt']) ? (int) $row1['cnt'] : 0;
 
 $status = "";
 $status_open = "('1','2','3','4','13','14')";

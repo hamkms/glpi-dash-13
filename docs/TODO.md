@@ -40,9 +40,9 @@ Decide whether to restore compatible assets or remove/replace the obsolete CSS r
 
 ## Map coordinates form on single-root-entity installs
 
-**Status:** Deferred; environment limitation, not a code defect (owner decision 2026-12-19).
+**Status:** Resolved (2027-01-01). The root entity is now supported.
 
-`front/map/insert_coord.php` rejects `id <= 0` (`Invalid entity ID`, HTTP 400) as an input guard. The root entity in GLPI always has `id = 0`, and the staging database currently contains only the root entity, so the entity coordinates form (`inc/config.class.php`) cannot save anything there. On installations with child entities (non-zero IDs) the form works as designed; the guard is intentional and must not be relaxed. If verification is ever desired, create a temporary child entity on a copy/staging, confirm save/redirect, then remove it.
+Previously `front/map/insert_coord.php` rejected `id <= 0` (`Invalid entity ID`, HTTP 400), so on installations whose only entity is the root (GLPI always gives it `id = 0`) the entity coordinates form (`inc/config.class.php`) could not save anything, and the tickets map kept showing the "Enter the latitude and longitude" alert. The guard was replaced with a strict non-negative-integer validation (`/^\d+$/`), keeping the real checks (`Entity::getFromDB` → 404, `Entity` UPDATE right → 403). The entity coordinates are now also loaded for the root entity, and the "any coordinates configured" counter on the map page counts rows correctly (`SELECT COUNT(*)` instead of counting the columns of a single fetched row). Verified on staging with the single-root-entity database.
 
 ## SLA/OLA graph and report pages (legacy schema columns)
 

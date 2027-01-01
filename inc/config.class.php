@@ -46,18 +46,12 @@ class PluginDashboardConfig extends CommonDBTM {
 
       $ent_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-      if ($ent_id > 0) {
-         $query_coo = "SELECT * FROM glpi_plugin_dashboard_map WHERE entities_id = ".$ent_id;
-         $result_coo = $DB->doQuery($query_coo);
-         $ent_info = $DB->fetchAssoc($result_coo);
+      $query_coo = "SELECT * FROM glpi_plugin_dashboard_map WHERE entities_id = ".$ent_id;
+      $result_coo = $DB->doQuery($query_coo);
+      $ent_info = $DB->fetchAssoc($result_coo);
 
-         $LNG = isset($ent_info['lng']) ? $ent_info['lng'] : '';
-         $LAT = isset($ent_info['lat']) ? $ent_info['lat'] : '';
-      }
-      else {
-         $LNG = '';
-         $LAT = '';
-      }
+      $LNG = isset($ent_info['lng']) ? $ent_info['lng'] : '';
+      $LAT = isset($ent_info['lat']) ? $ent_info['lat'] : '';
 
       $canedit = Session::haveRight(Config::$rightname, UPDATE);
       if ($canedit) {

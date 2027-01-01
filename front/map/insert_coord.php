@@ -7,13 +7,15 @@ Session::checkRight("profile", READ);
 global $DB;
 global $CFG_GLPI;
 
-$ent_id = isset($_POST["id"]) ? (int) $_POST["id"] : 0;
+$id_raw = isset($_POST["id"]) ? $_POST["id"] : null;
 
-if ($ent_id <= 0) {
+if (!is_scalar($id_raw) || !preg_match('/^\d+$/', (string) $id_raw)) {
     http_response_code(400);
     echo htmlescape(__('Invalid entity ID.'));
     exit;
 }
+
+$ent_id = (int) $id_raw;
 
 $entity_check = new Entity();
 if (!$entity_check->getFromDB($ent_id)) {
