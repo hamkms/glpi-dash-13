@@ -48,49 +48,41 @@ $months = $DB->doQuery($querya);
 
 $arr_grfa = array();
 
-while ($row_result = $DB->fetchAssoc($months))
-	{
-	if($interval >= "31") {
+if($interval >= "31") {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$querya2 = "
-		SELECT DISTINCT DATE_FORMAT( date, '%b-%y' ) AS day_l, DATE_FORMAT( date, '%y-%m' ) AS day, count(id) AS nb
-		FROM glpi_tickets
-		WHERE is_deleted = 0
-		AND type = 1
-		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%y' ) = '".$row_result['day_l']."'
-		".$entidade."
-		GROUP BY day
-		ORDER BY day";
-		}
-	else {
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$querya2 = "
+	SELECT DATE_FORMAT( date, '%b-%y' ) AS day_l, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE is_deleted = 0
+	AND type = 1
+	AND glpi_tickets.date ".$datas."
+	".$entidade."
+	GROUP BY day_l";
+	}
+else {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$querya2 = "
-		SELECT DISTINCT DATE_FORMAT(date, '%b-%d') AS day_l,  COUNT(id) AS nb, DATE_FORMAT(date, '%Y-%m-%d') AS day
-		FROM glpi_tickets
-		WHERE is_deleted = 0
-		AND type = 1
-		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%d' ) = '".$row_result['day_l']."'
-		".$entidade."
-		GROUP BY day
-		ORDER BY day";
-		}
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$querya2 = "
+	SELECT DATE_FORMAT(date, '%b-%d') AS day_l, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE is_deleted = 0
+	AND type = 1
+	AND glpi_tickets.date ".$datas."
+	".$entidade."
+	GROUP BY day_l";
+	}
 
 $months2 = $DB->doQuery($querya2);
-$row_result2 = $DB->fetchAssoc($months2);
+$incidents_map = array();
+while ($row_result2 = $DB->fetchAssoc($months2)) {
+	$incidents_map[$row_result2['day_l']] = (int) $row_result2['nb'];
+}
 
+while ($row_result = $DB->fetchAssoc($months)) {
 	$v_row_result = $row_result['day_l'];
-		if(($row_result2['nb'] ?? '') != '') {
-		$arr_grfa[$v_row_result] = $row_result2['nb'];
-		}
-	else {
-		$arr_grfa[$v_row_result] = 0;
-		}
-
-	}
+	$arr_grfa[$v_row_result] = $incidents_map[$v_row_result] ?? 0;
+}
 
 $grfa = array_keys($arr_grfa) ;
 $quanta = array_values($arr_grfa) ;
@@ -133,49 +125,41 @@ $months = $DB->doQuery($querys);
 
 $arr_grfs = array();
 
-while ($row_result = $DB->fetchAssoc($months))
-	{
-	if($interval >= "31") {
+if($interval >= "31") {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$querys2 = "
-		SELECT DISTINCT DATE_FORMAT( date, '%b-%y' ) AS day_l, DATE_FORMAT( date, '%y-%m' ) AS day, COUNT(id) AS nb
-		FROM glpi_tickets
-		WHERE is_deleted = 0
-		AND type = 2
-		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%y' ) = '".$row_result['day_l']."'
-		".$entidade."
-		GROUP BY day
-		ORDER BY day";
-		}
-	else {
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$querys2 = "
+	SELECT DATE_FORMAT( date, '%b-%y' ) AS day_l, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE is_deleted = 0
+	AND type = 2
+	AND glpi_tickets.date ".$datas."
+	".$entidade."
+	GROUP BY day_l";
+	}
+else {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$querys2 = "
-		SELECT DISTINCT DATE_FORMAT(date, '%b-%d') AS day_l, DATE_FORMAT(date, '%Y-%m-%d') AS day, COUNT(id) AS nb
-		FROM glpi_tickets
-		WHERE is_deleted = 0
-		AND type = 2
-		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%d' ) = '".$row_result['day_l']."'
-		".$entidade."
-		GROUP BY day
-		ORDER BY day";
-		}
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$querys2 = "
+	SELECT DATE_FORMAT(date, '%b-%d') AS day_l, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE is_deleted = 0
+	AND type = 2
+	AND glpi_tickets.date ".$datas."
+	".$entidade."
+	GROUP BY day_l";
+	}
 
 $months2 = $DB->doQuery($querys2);
-$row_result2 = $DB->fetchAssoc($months2);
+$requests_map = array();
+while ($row_result2 = $DB->fetchAssoc($months2)) {
+	$requests_map[$row_result2['day_l']] = (int) $row_result2['nb'];
+}
 
+while ($row_result = $DB->fetchAssoc($months)) {
 	$v_row_result = $row_result['day_l'];
-		if(($row_result2['nb'] ?? '') != '') {
-		$arr_grfs[$v_row_result] = $row_result2['nb'];
-		}
-	else {
-		$arr_grfs[$v_row_result] = 0;
-		}
-
-	}
+	$arr_grfs[$v_row_result] = $requests_map[$v_row_result] ?? 0;
+}
 
 $grfs = array_keys($arr_grfs) ;
 $quants = array_values($arr_grfs) ;
@@ -216,46 +200,39 @@ $months = $DB->doQuery($queryp);
 
 $arr_grfp = array();
 
-while ($row_result = $DB->fetchAssoc($months))
-	{
-	if($interval >= "31") {
+if($interval >= "31") {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$queryp2 = "
-		SELECT DISTINCT DATE_FORMAT(date, '%b-%y') AS day_l, DATE_FORMAT(date, '%y-%m') AS day, COUNT(id) AS nb
-		FROM glpi_problems
-		WHERE is_deleted = 0
-		AND glpi_problems.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%y' ) = '".$row_result['day_l']."'
-		".$problem."
-		GROUP BY day
-		ORDER BY day  ";
-		}
-	else {
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$queryp2 = "
+	SELECT DATE_FORMAT(date, '%b-%y') AS day_l, COUNT(id) AS nb
+	FROM glpi_problems
+	WHERE is_deleted = 0
+	AND glpi_problems.date ".$datas."
+	".$problem."
+	GROUP BY day_l";
+	}
+else {
 
-		$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
-		$queryp2 = "
-		SELECT DISTINCT DATE_FORMAT(date, '%b-%d') AS day_l, DATE_FORMAT(date, '%Y-%m-%d') AS day, COUNT(id) AS nb
-		FROM glpi_problems
-		WHERE is_deleted = 0
-		AND glpi_problems.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%d' ) = '".$row_result['day_l']."'
-		".$problem."
-		GROUP BY day
-		ORDER BY day  ";
-		}
+	$datas = "BETWEEN '".$data_ini." 00:00:00' AND '".$data_fin." 23:59:59'";
+	$queryp2 = "
+	SELECT DATE_FORMAT(date, '%b-%d') AS day_l, COUNT(id) AS nb
+	FROM glpi_problems
+	WHERE is_deleted = 0
+	AND glpi_problems.date ".$datas."
+	".$problem."
+	GROUP BY day_l";
+	}
 
 $months2 = $DB->doQuery($queryp2);
-$row_result2 = $DB->fetchAssoc($months2);
+$problems_map = array();
+while ($row_result2 = $DB->fetchAssoc($months2)) {
+	$problems_map[$row_result2['day_l']] = (int) $row_result2['nb'];
+}
 
+while ($row_result = $DB->fetchAssoc($months)) {
 	$v_row_result = $row_result['day_l'];
-		if(($row_result2['nb'] ?? '') != '') {
-		$arr_grfp[$v_row_result] = $row_result2['nb'];
-		}
-	else {
-		$arr_grfp[$v_row_result] = 0;
-		}
-	}
+	$arr_grfp[$v_row_result] = $problems_map[$v_row_result] ?? 0;
+}
 
 $grfp = array_keys($arr_grfp) ;
 $quantp = array_values($arr_grfp) ;

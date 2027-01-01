@@ -83,68 +83,58 @@ $arr_grfm = array();
 $arr_opened = array();
 
 if($interval >= "31") {
-	
+
+	$querym = "
+	SELECT DATE_FORMAT(glpi_tickets.date, '%Y-%m') as day, COUNT(glpi_tickets.id) as nb
+	FROM glpi_tickets_users, glpi_tickets
+	WHERE glpi_tickets.is_deleted = '0'
+	AND glpi_tickets.date ".$datas."
+	AND glpi_tickets_users.users_id = ".$id_tec."
+	AND glpi_tickets_users.type = 2
+	".$entidade_age."
+	AND glpi_tickets_users.tickets_id = glpi_tickets.id
+	GROUP BY day";
+
+	$resultm = $DB->doQuery($querym);
+	$opened_map = array();
+	while ($row_result2 = $DB->fetchAssoc($resultm)) {
+		$opened_map[$row_result2['day']] = (int) $row_result2['nb'];
+	}
+
 	$DB->dataSeek($resultd, 0);
 	while ($row_result = $DB->fetchAssoc($resultd))
 	{
-	
-		$querym = "
-		SELECT DISTINCT DATE_FORMAT(glpi_tickets.date, '%b-%Y') as day_l,  COUNT(glpi_tickets.id) as nb, DATE_FORMAT(glpi_tickets.date, '%Y-%m') as day
-		FROM glpi_tickets_users, glpi_tickets
-		WHERE glpi_tickets.is_deleted = '0'
-		AND glpi_tickets.date ".$datas." 
-		AND glpi_tickets_users.users_id = ".$id_tec."
-		AND glpi_tickets_users.type = 2
-		".$entidade_age."
-		AND glpi_tickets_users.tickets_id = glpi_tickets.id
-		AND DATE_FORMAT(glpi_tickets.date, '%Y-%m' ) = '".$row_result['day']."'
-		GROUP BY day
-		ORDER BY day ";
-		
-		$resultm = $DB->doQuery($querym);
-		$row_result2 = $DB->fetchAssoc($resultm);
-	
 		$v_row_result = $row_result['day'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grfm[$v_row_result] = $row_result2['nb'];
-		}
-		else {
-			$arr_grfm[$v_row_result] = 0;
-		}
-	}	
+		$arr_grfm[$v_row_result] = $opened_map[$v_row_result] ?? 0;
+	}
 		$arr_opened = $arr_grfm;
 		$label = json_encode(array_keys($arr_monthsn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 }
 
 else {
-	
+
+	$querym = "
+	SELECT DATE_FORMAT(glpi_tickets.date, '%Y-%m-%d') as day, COUNT(glpi_tickets.id) as nb
+	FROM glpi_tickets_users, glpi_tickets
+	WHERE glpi_tickets.is_deleted = '0'
+	AND glpi_tickets.date ".$datas."
+	AND glpi_tickets_users.users_id = ".$id_tec."
+	AND glpi_tickets_users.type = 2
+	".$entidade_age."
+	AND glpi_tickets_users.tickets_id = glpi_tickets.id
+	GROUP BY day";
+
+	$resultm = $DB->doQuery($querym);
+	$opened_map = array();
+	while ($row_result2 = $DB->fetchAssoc($resultm)) {
+		$opened_map[$row_result2['day']] = (int) $row_result2['nb'];
+	}
+
 	$DB->dataSeek($resultd, 0);
 	while ($row_result = $DB->fetchAssoc($resultd)) {
-		
-		$querym = "
-		SELECT DISTINCT DATE_FORMAT(glpi_tickets.date, '%b-%d') as day_l,  COUNT(glpi_tickets.id) as nb, DATE_FORMAT(glpi_tickets.date, '%Y-%m-%d') as day
-		FROM glpi_tickets_users, glpi_tickets
-		WHERE glpi_tickets.is_deleted = '0'
-		AND glpi_tickets.date ".$datas." 
-		AND glpi_tickets_users.users_id = ".$id_tec."
-		AND glpi_tickets_users.type = 2
-		".$entidade_age."
-		AND glpi_tickets_users.tickets_id = glpi_tickets.id
-		AND DATE_FORMAT(glpi_tickets.date, '%Y-%m-%d' ) = '".$row_result['day']."'
-		GROUP BY day
-		ORDER BY day ";
-	
-		$resultm = $DB->doQuery($querym);
-		$row_result2 = $DB->fetchAssoc($resultm);
-	
 		$v_row_result = $row_result['day'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grfm[$v_row_result] = $row_result2['nb'];
-		}
-		else {
-			$arr_grfm[$v_row_result] = 0;
-		}
-	}	
+		$arr_grfm[$v_row_result] = $opened_map[$v_row_result] ?? 0;
+	}
 		$arr_opened = $arr_grfm;
 		$label = json_encode(array_keys($arr_daysn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 }
@@ -190,33 +180,29 @@ if($interval >= "31") {
  }
 
 else {
-	
+
+	$queryf = "
+	SELECT DATE_FORMAT(glpi_tickets.closedate, '%Y-%m-%d') as day, COUNT(glpi_tickets.id) as nb
+	FROM glpi_tickets_users, glpi_tickets
+	WHERE glpi_tickets.is_deleted = '0'
+	AND glpi_tickets.closedate ".$datas."
+	AND glpi_tickets_users.users_id = ".$id_tec."
+	AND glpi_tickets_users.type = 2
+	".$entidade_age."
+	AND glpi_tickets_users.tickets_id = glpi_tickets.id
+	GROUP BY day";
+
+	$resultf = $DB->doQuery($queryf);
+	$closed_map = array();
+	while ($row_result2 = $DB->fetchAssoc($resultf)) {
+		$closed_map[$row_result2['day']] = (int) $row_result2['nb'];
+	}
+
 	$DB->dataSeek($resultd, 0);
-	while ($row_result = $DB->fetchAssoc($resultd))	{
-		$queryf = "
-		SELECT DISTINCT DATE_FORMAT(glpi_tickets.closedate, '%b-%d') as day_l,  COUNT(glpi_tickets.id) as nb, DATE_FORMAT(glpi_tickets.closedate, '%Y-%m-%d') as day
-		FROM glpi_tickets_users, glpi_tickets
-		WHERE glpi_tickets.is_deleted = '0'
-		AND glpi_tickets.closedate ".$datas."
-		AND glpi_tickets_users.users_id = ".$id_tec."
-		AND glpi_tickets_users.type = 2
-		".$entidade_age."
-		AND glpi_tickets_users.tickets_id = glpi_tickets.id	
-		AND DATE_FORMAT(glpi_tickets.closedate, '%Y-%m-%d' ) = '".$row_result['day']."'	
-		GROUP BY day
-		ORDER BY day ";
-		
-		$resultf = $DB->doQuery($queryf);
-		$row_result2 = $DB->fetchAssoc($resultf);
-	
+	while ($row_result = $DB->fetchAssoc($resultd))
+	{
 		$v_row_result = $row_result['day'];
-		
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grff[$v_row_result] = $row_result2['nb'];
-		}
-		else {
-			$arr_grff[$v_row_result] = 0;
-		}
+		$arr_grff[$v_row_result] = $closed_map[$v_row_result] ?? 0;
 	}
 		$arr_closed = $arr_grff;
 		$label = json_encode(array_keys($arr_daysn), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);

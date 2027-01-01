@@ -189,7 +189,7 @@ $query_cloc = "SELECT COUNT(id) AS conta FROM `glpi_locations` WHERE latitude IS
 $res_cloc = $DB->doQuery($query_cloc);
 $cloc = $DB->result($res_cloc,0,'conta');
 
-$query_coo = "	SELECT id
+$query_coo = "	SELECT id, entities_id, name AS location, latitude AS lat, longitude AS lng
 	FROM glpi_locations
 	WHERE latitude IS NOT NULL	
 	".$entidade."
@@ -207,33 +207,39 @@ var locations =
 
 $locations = [];
 
+$coo_rows = array();
 while ($row_id = $DB->fetchAssoc($res_coo)) {
-	
-	// get location info
-	$query_loc = "
-	SELECT id, entities_id, name AS location, latitude AS lat, longitude AS lng
-	FROM glpi_locations
-	WHERE id = ".$row_id['id']."		
-	GROUP BY id
-	ORDER BY id DESC";	
-	
-	$result = $DB->doQuery($query_loc);
-	$row = $DB->fetchAssoc($result);
-	
+	$coo_rows[] = $row_id;
+}
+
+$cham_map = array();
+if(count($coo_rows) > 0) {
+	$loc_ids = array();
+	foreach ($coo_rows as $row_id) {
+		$loc_ids[] = (int) $row_id['id'];
+	}
+
 	// get location tickets
 	$query_cham = "
 	SELECT gt.locations_id, COUNT(gt.id) AS conta
 	FROM glpi_tickets gt
-	WHERE gt.locations_id = ".$row_id['id']."
+	WHERE gt.locations_id IN (".implode(',', $loc_ids).")
 	AND gt.status IN ".$status."
-	".$sel_date."	
+	".$sel_date."
 	AND gt.is_deleted = 0
-	GROUP BY gt.locations_id
-	ORDER BY gt.locations_id DESC";
-	
+	GROUP BY gt.locations_id";
+
 	$result_cham = $DB->doQuery($query_cham);
-	$row_cham = $DB->fetchAssoc($result_cham); 
- 
+	while ($row_cham = $DB->fetchAssoc($result_cham)) {
+		$cham_map[(int) $row_cham['locations_id']] = $row_cham;
+	}
+}
+
+foreach ($coo_rows as $row_id) {
+
+	$row = $row_id;
+	$row_cham = $cham_map[(int) $row_id['id']] ?? null;
+
   $id = $row['entities_id'];
   $title = htmlescape($row['location']);        	
   $url = $CFG_GLPI['root_doc']."/front/ticket.php?is_deleted=0&criteria[0][field]=12&criteria[0][searchtype]=equals&criteria[0][value]=notold&criteria[1][link]=AND&criteria[1][field]=83&criteria[1][searchtype]=equals&criteria[1][value]=".$row_id['id']."&itemtype=Ticket&start=0";      	

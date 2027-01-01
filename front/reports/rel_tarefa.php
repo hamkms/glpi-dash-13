@@ -352,16 +352,31 @@ while($row = $DB->fetchAssoc($result_nome)){
 
 //listar chamados
 
-$DB->dataSeek($result_cham, 0);
+$t_ids = array();
+$cham_rows = array();
 while($row = $DB->fetchAssoc($result_cham)){
-	
-	$sql_req = "SELECT gu.firstname AS name, gu.realname AS sname
+	$cham_rows[] = $row;
+	$t_ids[(int) $row['id']] = (int) $row['id'];
+}
+
+$req_map = array();
+if(count($t_ids) > 0) {
+	$sql_req = "SELECT gtu.tickets_id AS tid, gu.firstname AS name, gu.realname AS sname
 					FROM glpi_users gu, glpi_tickets_users gtu
-					WHERE gtu.tickets_id = ".$row['id']."
+					WHERE gtu.tickets_id IN (".implode(',', $t_ids).")
 					AND gtu.users_id = gu.id
 					AND gtu.type = 1 ";
 	$result_req = $DB->doQuery($sql_req);
-	$req = $DB->fetchAssoc($result_req);
+	while($row_req = $DB->fetchAssoc($result_req)){
+		$tid = (int) $row_req['tid'];
+		if (!isset($req_map[$tid])) {
+			$req_map[$tid] = $row_req;
+		}
+	}
+}
+
+foreach($cham_rows as $row){
+	$req = isset($req_map[(int) $row['id']]) ? $req_map[(int) $row['id']] : array('name' => '', 'sname' => '');
 	
 	echo "
 	<tr style='font-weight:normal;'>

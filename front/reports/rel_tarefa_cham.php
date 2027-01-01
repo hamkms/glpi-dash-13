@@ -282,27 +282,49 @@ while($row = $DB->fetchAssoc($result_cons1)){
 
 //listar chamados
 
+$cham_rows = array();
+$u_ids = array(); $t_ids = array();
 while($row = $DB->fetchAssoc($result_cham)){
-	
+	$cham_rows[] = $row;
+	$u_ids[(int) $row['uid']] = (int) $row['uid'];
+	$t_ids[(int) $row['id']] = (int) $row['id'];
+}
+
+$nome_map = array();
+if(count($u_ids) > 0) {
 	//nome e total
 	$sql_nome = "
 	SELECT glpi_users.id, glpi_users.firstname , glpi_users.realname, glpi_users.name
-	FROM glpi_users, glpi_tickettasks
-	WHERE glpi_tickettasks.users_id = glpi_users.id
-	AND glpi_users.id = ".$row['uid']." ";
-	
+	FROM glpi_users
+	WHERE glpi_users.id IN (".implode(',', $u_ids).") ";
+
 	$result_nome = $DB->doQuery($sql_nome) ;
-	$row_nome = $DB->fetchAssoc($result_nome);
-	
+	while($row_nome = $DB->fetchAssoc($result_nome)){
+		$nome_map[(int) $row_nome['id']] = $row_nome;
+	}
+}
+
+$req_map = array();
+if(count($t_ids) > 0) {
 	//Requester
-	$sql_req = "SELECT gu.firstname AS name, gu.realname AS sname
+	$sql_req = "SELECT gtu.tickets_id AS tid, gu.firstname AS name, gu.realname AS sname
 					FROM glpi_users gu, glpi_tickets_users gtu
-					WHERE gtu.tickets_id = ".$row['id']."
+					WHERE gtu.tickets_id IN (".implode(',', $t_ids).")
 					AND gtu.users_id = gu.id
 					AND gtu.type = 1 ";
-	
+
 	$result_req = $DB->doQuery($sql_req) ;
-	$req = $DB->fetchAssoc($result_req);
+	while($row_req = $DB->fetchAssoc($result_req)){
+		$tid = (int) $row_req['tid'];
+		if (!isset($req_map[$tid])) {
+			$req_map[$tid] = $row_req;
+		}
+	}
+}
+
+foreach($cham_rows as $row){
+	$row_nome = isset($nome_map[(int) $row['uid']]) ? $nome_map[(int) $row['uid']] : array('firstname' => '', 'realname' => '');
+	$req = isset($req_map[(int) $row['id']]) ? $req_map[(int) $row['id']] : array('name' => '', 'sname' => '');
 	
 	
 	echo "

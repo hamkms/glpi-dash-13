@@ -273,80 +273,101 @@ else {
 		<tbody>";
 		
 
-while($row = $DB->fetchAssoc($result_cham)){ 
+// Batch-load per-ticket related data once instead of 4 queries per row (N+1).
+$rows_all = array();
+while ($row_buf = $DB->fetchAssoc($result_cham)) {
+	$rows_all[] = $row_buf;
+}
 
-		$status1 = $row['status']; 
-		
-		if($status1 == "1" ) { $status1 = "new";} 
-		if($status1 == "2" ) { $status1 = "assign";} 
-		if($status1 == "3" ) { $status1 = "plan";} 
-		if($status1 == "4" ) { $status1 = "waiting";} 
-		if($status1 == "5" ) { $status1 = "solved";}  	            
+$t_ids = array(); $l_ids = array();
+foreach ($rows_all as $row_buf) {
+	$t_ids[(int) $row_buf['id']] = (int) $row_buf['id'];
+	if ((int) $row_buf['lid'] > 0) { $l_ids[(int) $row_buf['lid']] = (int) $row_buf['lid']; }
+}
+$t_list = !empty($t_ids) ? implode(',', $t_ids) : '0';
+$l_list = !empty($l_ids) ? implode(',', $l_ids) : '0';
+
+// technician (type=2) + requester (type=1)
+$user_map = array();
+$sql_users = "SELECT glpi_tickets_users.tickets_id AS tid, glpi_tickets_users.type AS utype, glpi_users.firstname AS name, glpi_users.realname AS sname
+FROM glpi_tickets_users, glpi_users
+WHERE glpi_tickets_users.tickets_id IN (" . $t_list . ")
+AND glpi_tickets_users.users_id = glpi_users.id
+AND glpi_tickets_users.type IN (1, 2)";
+$result_users = $DB->doQuery($sql_users);
+while ($row_u = $DB->fetchAssoc($result_users)) {
+	$tid = (int) $row_u['tid'];
+	$utype = (int) $row_u['utype'];
+	if (!isset($user_map[$tid])) {
+		$user_map[$tid] = array(1 => null, 2 => null);
+	}
+	if ($user_map[$tid][$utype] === null) {
+		$user_map[$tid][$utype] = $row_u;
+	}
+}
+
+// priority configs (only a handful exist) keyed by priority number
+$prio_cfg = array();
+$result_prio_all = $DB->doQuery("SELECT name, value FROM glpi_configs WHERE name LIKE 'priority_%'");
+while ($row_pc = $DB->fetchAssoc($result_prio_all)) {
+	if (preg_match('/^priority_(\d+)$/', $row_pc['name'], $m)) {
+		$prio_cfg[(int) $m[1]] = $row_pc;
+	}
+}
+
+// locations
+$loc_map = array();
+$result_loc_all = $DB->doQuery("SELECT id, name FROM glpi_locations WHERE id IN (" . $l_list . ")");
+while ($row_l = $DB->fetchAssoc($result_loc_all)) {
+	$loc_map[(int) $row_l['id']] = $row_l['name'];
+}
+
+foreach($rows_all as $row){
+
+		$status1 = $row['status'];
+
+		if($status1 == "1" ) { $status1 = "new";}
+		if($status1 == "2" ) { $status1 = "assign";}
+		if($status1 == "3" ) { $status1 = "plan";}
+		if($status1 == "4" ) { $status1 = "waiting";}
+		if($status1 == "5" ) { $status1 = "solved";}
 		if($status1 == "6" ) { $status1 = "closed";}
 		if($status1 == "13" ) { $status1 = "feedback";}
 		if($status1 == "14" ) { $status1 = "waiting_list";}
 		if($status1 == "15" ) { $status1 = "in_attendance";}
 
-		//get technician
-		$sql_tec = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets.entities_id = ".$ent."
-		AND glpi_tickets_users.type = 2 ";
-		    
-		$result_tec = $DB->doQuery($sql_tec);	
-		$row_tec = $DB->fetchAssoc($result_tec);
-		
-		//get requester
-		$sql_req = "SELECT glpi_tickets.id AS id, glpi_users.firstname AS name, glpi_users.realname AS sname
-		FROM `glpi_tickets_users` , glpi_tickets, glpi_users
-		WHERE glpi_tickets.id = glpi_tickets_users.`tickets_id`
-		AND glpi_tickets.id = ". $row['id'] ."
-		AND glpi_tickets_users.`users_id` = glpi_users.id
-		AND glpi_tickets_users.type = 1
-		AND glpi_tickets.entities_id = ".$ent." ";
-		    
-		$result_req = $DB->doQuery($sql_req);	
-		$row_req = $DB->fetchAssoc($result_req);
-		
-		//get priority
-		$sql_prio = "SELECT name, value
-				FROM glpi_configs
-				WHERE name LIKE 'priority_".$row['priority']."' ";
-		
-		$result_prio = $DB->doQuery($sql_prio);	
-		$row_prio = $DB->fetchAssoc($result_prio);	
-		
+		//get technician + requester (batched above)
+		$tid = (int) $row['id'];
+		$row_tec = isset($user_map[$tid][2]) ? $user_map[$tid][2] : null;
+		$row_req = isset($user_map[$tid][1]) ? $user_map[$tid][1] : array('name' => '', 'sname' => '');
+
+		//get priority (batched config map above)
+		$pnum = (int) $row['priority'];
+		$row_prio = isset($prio_cfg[$pnum]) ? $prio_cfg[$pnum] : array('name' => 'priority_' . $pnum, 'value' => '');
+
 		$prio_color = (isset($row_prio['value']) && preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $row_prio['value'])) ? $row_prio['value'] : '';
 		$priority = substr($row_prio['name'],9,10);
-		
+
 		if($priority == 1) {
 			$prio_name = _x('priority', 'Very low'); }
-		
+
 		if($priority == 2) {
 			$prio_name = _x('priority', 'Low'); }
-			
+
 		if($priority == 3) {
-			$prio_name = _x('priority', 'Medium'); } 		
-			
-		if($priority == 4) {	
+			$prio_name = _x('priority', 'Medium'); }
+
+		if($priority == 4) {
 			$prio_name = _x('priority', 'High'); }
-			
+
 		if($priority == 5) {
-			$prio_name = _x('priority', 'Very high'); } 	
-			
+			$prio_name = _x('priority', 'Very high'); }
+
 		if($priority == 6) {
-			$prio_name = _x('priority', 'Major'); } 	
-			
-		//get Location
-		$sql_loc = "SELECT id, name
-		FROM glpi_locations
-		WHERE glpi_locations.id = ". $row['lid'] ." ";
-		    
-		$result_loc = $DB->doQuery($sql_loc);	
-		$row_loc = $DB->fetchAssoc($result_loc);		 				 					 	
+			$prio_name = _x('priority', 'Major'); }
+
+		//get Location (batched above)
+		$row_loc = array('name' => isset($loc_map[(int) $row['lid']]) ? $loc_map[(int) $row['lid']] : '');
 
 		echo "
 		<tr class='title' style='font-weight:normal;'>

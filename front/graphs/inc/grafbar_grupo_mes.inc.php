@@ -41,56 +41,59 @@ ORDER BY conta DESC ";
 
 $query_gid = $DB->doQuery($sql_gid);
 
-$contador = $DB->numrows($query_gid);
-
-$chartData = array();
+$group_rows = array();
 while ($row = $DB->fetchAssoc($query_gid)) {
+	$group_rows[] = $row;
+}
 
-	$query = "SELECT count( glpi_groups_tickets.id ) AS conta, glpi_groups.name AS name
+$contador = count($group_rows);
+
+$grp_map = array();
+if(count($group_rows) > 0) {
+
+	$gids = array();
+	foreach ($group_rows as $row) {
+		$gids[] = (int) $row['gid'];
+	}
+
+	$query = "SELECT glpi_groups.id AS gid, glpi_groups.name AS name,
+	count( glpi_groups_tickets.id ) AS conta,
+	SUM(case when glpi_groups_tickets.type = 1 then 1 else 0 end) AS req,
+	SUM(case when glpi_groups_tickets.type = 2 then 1 else 0 end) AS tec,
+	SUM(case when glpi_groups_tickets.type = 3 then 1 else 0 end) AS obs
 	FROM `glpi_groups_tickets` , glpi_tickets, glpi_groups
 	WHERE glpi_groups_tickets.`groups_id` = glpi_groups.id
 	AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
 	AND glpi_tickets.is_deleted = 0
-	AND glpi_groups.id = ".$row['gid']."
+	AND glpi_groups.id IN (".implode(',', $gids).")
 	AND glpi_tickets.date ".$datas."
-	".$entidade." ";
+	".$entidade."
+	GROUP BY glpi_groups.id";
 
 	$result = $DB->doQuery($query);
-	$grupos = $DB->fetchAssoc($result);
+	while ($row_grp = $DB->fetchAssoc($result)) {
+		$grp_map[$row_grp['gid']] = $row_grp;
+	}
+}
 
+$chartData = array();
+foreach ($group_rows as $row) {
+	$grupos = $grp_map[$row['gid']] ?? null;
 	$chartData[] = array(
-		'name' => (string) $grupos['name'],
-		'value' => (int) $grupos['conta']
+		'name' => (string) ($grupos['name'] ?? ''),
+		'value' => (int) ($grupos['conta'] ?? 0)
 	);
 }
 
-$DB->dataSeek($query_gid, 0);
 $drilldownData = array();
-while ($row = $DB->fetchAssoc($query_gid)) {
-
-	$query = "SELECT
-	SUM(case when glpi_groups_tickets.type = 1 then 1 else 0 end) AS req,
-	SUM(case when glpi_groups_tickets.type = 2 then 1 else 0 end) AS tec,
-	SUM(case when glpi_groups_tickets.type = 3 then 1 else 0 end) AS obs,
-	count(glpi_groups_tickets.id) AS conta,
-	glpi_groups.name AS name
-	FROM `glpi_groups_tickets`, glpi_tickets, glpi_groups
-	WHERE glpi_groups_tickets.`groups_id` = glpi_groups.id
-	AND glpi_groups_tickets.`tickets_id` = glpi_tickets.id
-	AND glpi_tickets.is_deleted = 0
-	AND glpi_groups.id = ".$row['gid']."
-	AND glpi_tickets.date ".$datas."
-	".$entidade."	 ";
-
-	$result = $DB->doQuery($query);
-	$grupos = $DB->fetchAssoc($result);
-
+foreach ($group_rows as $row) {
+	$grupos = $grp_map[$row['gid']] ?? null;
 	$drilldownData[] = array(
-		'name' => (string) $grupos['name'],
+		'name' => (string) ($grupos['name'] ?? ''),
 		'data' => array(
-			array('name' => (string) __('Requester'), 'value' => (int) $grupos['req']),
-			array('name' => (string) __('Technician'), 'value' => (int) $grupos['tec']),
-			array('name' => (string) __('Watcher'), 'value' => (int) $grupos['obs'])
+			array('name' => (string) __('Requester'), 'value' => (int) ($grupos['req'] ?? 0)),
+			array('name' => (string) __('Technician'), 'value' => (int) ($grupos['tec'] ?? 0)),
+			array('name' => (string) __('Watcher'), 'value' => (int) ($grupos['obs'] ?? 0))
 		)
 	);
 }

@@ -27,31 +27,48 @@ $result_grp = $DB->doQuery($query_grp);
 
 $arr_grft2 = array();
 
+$group_rows = array();
 while ($row = $DB->fetchAssoc($result_grp)) {
-	
+	$group_rows[] = $row;
+}
+
+if(count($group_rows) > 0) {
+
+	$gids = array();
+	foreach ($group_rows as $row) {
+		$gids[] = (int) $row['gid'];
+	}
+
 	//tickets by type
- 	$query2 = "
- 	SELECT gg.completename AS gname, sum( gt.solve_delay_stat) AS time
- 	FROM glpi_groups_tickets ggt, glpi_tickets gt, glpi_groups gg
- 	WHERE ggt.groups_id = ".$row['gid']."
- 	AND ggt.type = 2
- 	AND ggt.groups_id = gg.id
+	$query2 = "
+	SELECT ggt.groups_id AS gid, gg.completename AS gname, SUM(gt.solve_delay_stat) AS time
+	FROM glpi_groups_tickets ggt, glpi_tickets gt, glpi_groups gg
+	WHERE ggt.groups_id IN (".implode(',', $gids).")
+	AND ggt.type = 2
+	AND ggt.groups_id = gg.id
 	AND gt.is_deleted = 0
 	AND closedate IS NOT NULL
-	AND gt.id = ggt.tickets_id ";
-	
+	AND gt.id = ggt.tickets_id
+	GROUP BY ggt.groups_id";
+
 	$result2 = $DB->doQuery($query2);
-	
-	$row_result = $DB->fetchAssoc($result2);		
-		 			
-		$v_row_result = $row_result['gname'];
-		$arr_grft2[$v_row_result] =  round($row_result['time'], 3);		
-		
-	$grft2 = array_keys($arr_grft2);	
-	$quantt2 = array_values($arr_grft2);
-			 		
+	$time_map = array();
+	while ($row_result2 = $DB->fetchAssoc($result2)) {
+		$time_map[$row_result2['gid']] = array(
+			'gname' => $row_result2['gname'],
+			'time' => round((float) $row_result2['time'], 3)
+		);
+	}
+
+	foreach ($group_rows as $row) {
+		$v_row_result = $time_map[$row['gid']]['gname'] ?? '';
+		$arr_grft2[$v_row_result] = $time_map[$row['gid']]['time'] ?? 0;
+	}
 }
-	$conta = count($arr_grft2);
+
+$grft2 = array_keys($arr_grft2);
+$quantt2 = array_values($arr_grft2);
+$conta = count($arr_grft2);
 
  	$seriesData = array();
  	for($i = 0; $i < $conta; $i++) {

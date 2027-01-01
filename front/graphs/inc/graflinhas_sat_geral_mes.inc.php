@@ -68,23 +68,10 @@ if($interval >= "31") {
 else {
 
 		$DB->dataSeek($resultd, 0);
-		while ($row_result = $DB->fetchAssoc($resultd))
-		{
-			$querym = "
-			SELECT DISTINCT DATE_FORMAT(date, '%b-%d') as day_l,  COUNT(id) as nb, DATE_FORMAT(date, '%Y-%m-%d') as day
-			FROM glpi_tickets
-			WHERE glpi_tickets.is_deleted = '0'
-			AND DATE_FORMAT( date, '%Y-%m-%d' ) = '".$row_result['day']."'
-			".$entidade."
-			GROUP BY day
-			ORDER BY day ";
-
-			$resultm = $DB->doQuery($querym);
-			$row_result2 = $DB->fetchAssoc($resultm);
-
+		while ($row_result = $DB->fetchAssoc($resultd)) {
 			$v_row_result = $row_result['day'];
-			if(($row_result2['nb'] ?? '') != '') {
-				$arr_grfm[$v_row_result] = $row_result2['nb'];
+			if(($row_result['nb'] ?? '') != '') {
+				$arr_grfm[$v_row_result] = $row_result['nb'];
 			}
 			else {
 				$arr_grfm[$v_row_result] = 0;
@@ -144,62 +131,51 @@ else {
 
 if($interval >= "31") {
 
-	while ($row_result = $DB->fetchAssoc($resulta))
-	{
-		$querya2 = "
-		SELECT DISTINCT DATE_FORMAT( date, '%b-%y' ) AS day_l, DATE_FORMAT( date, '%y-%m' ) AS day, count(id) AS nb
-		FROM glpi_tickets
-		WHERE solvedate IS NOT NULL
-		AND time_to_resolve IS NOT NULL
-		AND solvedate > time_to_resolve
-		AND is_deleted = 0
-		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( date, '%b-%y' ) = '".$row_result['day_l']."'
-		".$entidade."
-		GROUP BY day
-		ORDER BY day";
+	$late_map = array();
+	$querya2 = "
+	SELECT DATE_FORMAT( date, '%b-%y' ) AS day_l, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE solvedate IS NOT NULL
+	AND time_to_resolve IS NOT NULL
+	AND solvedate > time_to_resolve
+	AND is_deleted = 0
+	AND glpi_tickets.date ".$datas."
+	".$entidade."
+	GROUP BY day_l";
 
-		$resulta2 = $DB->doQuery($querya2);
-		$row_result2 = $DB->fetchAssoc($resulta2);
+	$resulta2 = $DB->doQuery($querya2);
+	while ($row_result2 = $DB->fetchAssoc($resulta2)) {
+		$late_map[$row_result2['day_l']] = (int) $row_result2['nb'];
+	}
 
+	while ($row_result = $DB->fetchAssoc($resulta)) {
 		$v_row_result = $row_result['day_l'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grfa[$v_row_result] = $row_result2['nb'];
-		}
-	   else {
-			$arr_grfa[$v_row_result] = 0;
-		}
+		$arr_grfa[$v_row_result] = $late_map[$v_row_result] ?? 0;
 	}
 }
 
 else {
 
-		$DB->dataSeek($resultd, 0);
-		while ($row_result = $DB->fetchAssoc($resulta)) {
-
+		$late_map = array();
 		$querya2 = "
-		SELECT FROM_UNIXTIME(UNIX_TIMESTAMP(`solvedate`),'%Y-%m-%d') AS day, COUNT(id) AS nb
+		SELECT DATE_FORMAT( solvedate, '%Y-%m-%d' ) AS day, COUNT(id) AS nb
 		FROM glpi_tickets
 		WHERE solvedate IS NOT NULL
 		AND time_to_resolve IS NOT NULL
 		AND solvedate > time_to_resolve
 		AND glpi_tickets.date ".$datas."
-		AND DATE_FORMAT( solvedate, '%Y-%m-%d' ) = '".$row_result['day']."'
 		".$entidade."
-		GROUP BY day
-		ORDER BY day";
+		GROUP BY day";
 
 		$resulta2 = $DB->doQuery($querya2);
-		$row_result2 = $DB->fetchAssoc($resulta2);
+		while ($row_result2 = $DB->fetchAssoc($resulta2)) {
+			$late_map[$row_result2['day']] = (int) $row_result2['nb'];
+		}
 
-		$v_row_result = $row_result['day'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grfa[$v_row_result] = $row_result2['nb'];
+		while ($row_result = $DB->fetchAssoc($resulta)) {
+			$v_row_result = $row_result['day'];
+			$arr_grfa[$v_row_result] = $late_map[$v_row_result] ?? 0;
 		}
-		else {
-			$arr_grfa[$v_row_result] = 0;
-		}
-	}
 }
 
 $grfa = array_keys($arr_grfa) ;
@@ -241,30 +217,25 @@ if($interval >= "31") {
 
 else {
 
+	$solved_map = array();
+	$querys = "
+	SELECT DATE_FORMAT( solvedate, '%Y-%m-%d' ) AS day, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE glpi_tickets.is_deleted = '0'
+	AND glpi_tickets.solvedate ".$datas."
+	AND glpi_tickets.solvedate IS NOT NULL
+	".$entidade."
+	GROUP BY day";
+
+	$results = $DB->doQuery($querys);
+	while ($row_result2 = $DB->fetchAssoc($results)) {
+		$solved_map[$row_result2['day']] = (int) $row_result2['nb'];
+	}
+
 	$DB->dataSeek($resultd, 0);
 	while ($row_result = $DB->fetchAssoc($resultd)) {
-	
-		$querys = "
-		SELECT FROM_UNIXTIME(UNIX_TIMESTAMP(`solvedate`),'%Y-%m-%d') AS day, COUNT(id) AS nb
-		FROM glpi_tickets
-		WHERE glpi_tickets.is_deleted = '0'
-		AND glpi_tickets.solvedate ".$datas."
-		AND DATE_FORMAT( solvedate, '%Y-%m-%d' ) = '".$row_result['day']."'
-		AND glpi_tickets.solvedate IS NOT NULL
-		".$entidade."
-		GROUP BY day
-		ORDER BY day  ";
-		
-		$results = $DB->doQuery($querys);
-		$row_result2 = $DB->fetchAssoc($results);
-	
 		$v_row_result = $row_result['day'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grfs[$v_row_result] = $row_result2['nb'];
-		}
-		else {
-			$arr_grfs[$v_row_result] = 0;
-		}
+		$arr_grfs[$v_row_result] = $solved_map[$v_row_result] ?? 0;
 	}
 }
 
@@ -309,29 +280,24 @@ if($interval >= "31") {
 
 else {
 	
+	$closed_map = array();
+	$queryf = "
+	SELECT DATE_FORMAT( closedate, '%Y-%m-%d' ) AS day, COUNT(id) AS nb
+	FROM glpi_tickets
+	WHERE glpi_tickets.closedate ".$datas."
+	AND glpi_tickets.closedate IS NOT NULL
+	".$entidade."
+	GROUP BY day";
+
+	$resultf = $DB->doQuery($queryf);
+	while ($row_result2 = $DB->fetchAssoc($resultf)) {
+		$closed_map[$row_result2['day']] = (int) $row_result2['nb'];
+	}
+
 	$DB->dataSeek($resultd, 0);
 	while ($row_result = $DB->fetchAssoc($resultd)) {
-	
-		$queryf = "
-		SELECT FROM_UNIXTIME(UNIX_TIMESTAMP(`closedate`),'%Y-%m-%d') AS day, COUNT(id) AS nb
-		FROM glpi_tickets
-		WHERE glpi_tickets.closedate ".$datas."
-		AND DATE_FORMAT( closedate, '%Y-%m-%d' ) = '".$row_result['day']."'
-		AND glpi_tickets.closedate IS NOT NULL
-		".$entidade."
-		GROUP BY day
-		ORDER BY day  ";
-		
-		$resultf = $DB->doQuery($queryf);
-		$row_result2 = $DB->fetchAssoc($resultf);
-	
 		$v_row_result = $row_result['day'];
-		if(($row_result2['nb'] ?? '') != '') {
-			$arr_grff[$v_row_result] = $row_result2['nb'];
-		}
-		else {
-			$arr_grff[$v_row_result] = 0;
-		}
+		$arr_grff[$v_row_result] = $closed_map[$v_row_result] ?? 0;
 	}
 }
 

@@ -127,7 +127,6 @@ FROM glpi_locations
 ORDER BY name ASC ";
 
 $result_loc = $DB->doQuery($sql_loc);
-$ent = $DB->fetchAssoc($result_loc);
 
 
 // lista de entidades
@@ -154,24 +153,34 @@ function dropdown( $name, array $options, $selected=null )
     return $dropdown;
 }
 
-$res_loc = $DB->doQuery($sql_loc);
 $arr_loc = array();
 $arr_loc[0] = "-- ". __('Select a location','dashboard') . " --" ;
 
-$DB->dataSeek($result_loc, 0);
+$loc_rows = array();
+while ($row_result = $DB->fetchAssoc($result_loc)) {
+	$loc_rows[] = $row_result;
+}
 
-while ($row_result = $DB->fetchAssoc($result_loc))
-{
-
+$ent_map = array();
+$ent_ids = array();
+foreach ($loc_rows as $row_result) {
+	$ent_ids[(int) $row_result['ent']] = true;
+}
+if(count($ent_ids) > 0) {
 	$sql_ent = "
-	SELECT name
+	SELECT id, name
 	FROM glpi_entities
-	WHERE id = ".$row_result['ent']." ";
+	WHERE id IN (".implode(',', array_keys($ent_ids)).")";
 
 	$result_ent = $DB->doQuery($sql_ent);
-	$ent_loc = $DB->result($result_ent,0,'name');
+	while ($row_ent = $DB->fetchAssoc($result_ent)) {
+		$ent_map[(int) $row_ent['id']] = $row_ent['name'];
+	}
+}
 
+foreach ($loc_rows as $row_result) {
 	$v_row_result = $row_result['id'];
+	$ent_loc = $ent_map[(int) $row_result['ent']] ?? '';
 	$arr_loc[$v_row_result] = $ent_loc ." > ".$row_result['name'] ;
 }
 
