@@ -235,7 +235,7 @@ while ($row_id = $DB->fetchAssoc($res_coo)) {
 	$row_cham = $DB->fetchAssoc($result_cham); 
  
   $id = $row['entities_id'];
-  $title = $row['location'];        	
+  $title = htmlescape($row['location']);        	
   $url = $CFG_GLPI['root_doc']."/front/ticket.php?is_deleted=0&criteria[0][field]=12&criteria[0][searchtype]=equals&criteria[0][value]=notold&criteria[1][link]=AND&criteria[1][field]=83&criteria[1][searchtype]=equals&criteria[1][value]=".$row_id['id']."&itemtype=Ticket&start=0";      	
   $host = "<a href=". $url ." target=_blank >" . $title . "</a>";  
   //$status = $row['conta'];  
