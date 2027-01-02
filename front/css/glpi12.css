@@ -511,6 +511,10 @@ body > .site-holder {
   .dashboard-home-page #widgets .widget-content.striped {
     height: 323px;
   }
+
+  .dashboard-home-page #widgets #grafcat {
+    height: 323px;
+  }
 }
 
 @media (max-width: 768px) {
