@@ -114,6 +114,13 @@ function openWidget(widget, widgetIdentifier, speed){
         closedWidgetCount.text( Number(closedWidgetCount.text()) - 1);
     }
 
+    // unhide the grid column wrapper first (if any) so the widget is back
+    // in the float flow before the card animation starts
+    var column = widget.parent('[class*="col-"]');
+    if (column.length) {
+        column.show(0);
+    }
+
     // unhide widget
     widget.show(500);
 
@@ -152,6 +159,16 @@ function hideWidget(widget, speed){
 
     // hide widget from DOM
     widget.hide(speed);
+
+    // hide the grid column wrapper as well: the home page lays the widgets
+    // out as Bootstrap float columns, so hiding only the card would leave an
+    // empty half-width column behind and the remaining widgets would not
+    // reflow into the freed space (acceptance feedback 2027-01-02). Widgets
+    // that sit directly in the grid have no column and keep the old behavior.
+    var column = widget.parent('[class*="col-"]');
+    if (column.length) {
+        column.hide(speed);
+    }
 
     // add to hidden list
     closedWidgets.append('<li><a href="#" class="open-widget" style="color:#000;" data-id="'+widgetIdentifier+'"><i class="fa fa-plus"></i> '+widgetName+'</a></li>');

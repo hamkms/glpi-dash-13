@@ -290,7 +290,14 @@ body > .site-holder {
   margin: 0 0.5rem 0 auto;
 }
 
+/* Date and clock stack as two right-aligned lines: the clock sits exactly
+   under the date instead of hanging at the left edge (acceptance feedback
+   2027-01-02). The old markup wrapped the clock in a stray block <p>, which
+   left-aligned it under the date. */
 .dashboard-header-meta #header-user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   margin: 0 !important;
   padding: 0 0.75rem;
   color: var(--glpi-mainmenu-fg, var(--dashboard-text)) !important;

@@ -363,7 +363,7 @@ else {
 				<!-- /NAVBAR LEFT -->					
 			<ul class="nav navbar-nav pull-right hidden-xs dashboard-header-meta">
 					<li id="header-user" style="color:#FFF; font-size:10pt; margin-top:8px; margin-right:15px;">										
-						<span class="username">		
+						<span class="username header-date">		
 							<script type="text/javascript">
 								var d_names = <?php echo '"'.$dia.'"' ; ?>;
 								var m_names = <?php echo '"'.$mes.'"' ; ?>;									
@@ -376,8 +376,8 @@ else {
 								out.innerHTML = "<i class='fa fa-calendar' style='color:#fff;'> </i><span style='font-size:14px;'>  " + d_names + ", " + curr_date + " " + m_names + " " + curr_year +"</span>" ;
 								if (document.currentScript) { document.currentScript.parentNode.insertBefore(out, document.currentScript); }
 							</script> 
-						</span><p>
-						<span id="clock" style="float:right;"></span>																				
+						</span>
+						<span id="clock" class="header-clock"></span>																				
 					</li>
 			</ul>
 			     <!-- /.navbar-collapse -->
