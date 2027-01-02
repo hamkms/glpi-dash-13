@@ -46,6 +46,8 @@ function plugin_dashboard_install(){
 
 	dashboard_migrate_schema($DB);
 
+	dashboard_ensure_public_links();
+
 	return true;
 }
 
@@ -64,6 +66,64 @@ function plugin_dashboard_update(){
 	global $DB;
 
 	dashboard_migrate_schema($DB);
+
+	dashboard_ensure_public_links();
+
+	return true;
+}
+
+
+/**
+ * Ensure the public/front/* symlinks exist so GLPI 12 can serve the plugin
+ * static assets.
+ *
+ * GLPI 12 (FrontEndAssetsListener + RequestRouterTrait::getTargetFile) maps
+ * /plugins/dashboard/front/css/x.css to plugins/dashboard/public/front/css/x.css.
+ * The repository ships public/front/* as git symlinks into front/*, but some
+ * distribution/install paths lose them: GitHub zip downloads flatten symlinks
+ * into plain files containing the link text, and manual copies may skip them
+ * entirely. Without these links every CSS/JS/icon of the plugin 404s and the
+ * whole UI renders unstyled (incident 2027-01-02).
+ *
+ * This function recreates any missing link and replaces plain-file lookalikes
+ * with real symlinks. It is idempotent: correct links are left untouched, and
+ * real directories (assets copied in place) are never removed. Failures are
+ * logged but do not abort the install, so a broken filesystem/permissions
+ * never bricks the plugin setup.
+ */
+function dashboard_ensure_public_links(){
+
+	$public_front = __DIR__ . '/public/front';
+	$dirs = array('assets','css','fonts','graphs','img','inc','js','less','lib','map','metrics','reports','sh','sounds','tickets');
+
+	if (!is_dir($public_front) && !@mkdir($public_front, 0755, true) && !is_dir($public_front)) {
+		Toolbox::logInFile('install', 'dashboard-13: cannot create ' . $public_front, true, false);
+		return false;
+	}
+
+	foreach ($dirs as $d) {
+		$link = $public_front . '/' . $d;
+		$target = '../../front/' . $d;
+
+		// Already a correct symlink - nothing to do.
+		if (is_link($link) && readlink($link) === $target) {
+			continue;
+		}
+
+		// A real directory (assets copied in place) - leave it alone.
+		if (is_dir($link) && !is_link($link)) {
+			continue;
+		}
+
+		// Missing, a plain file (GitHub zip flattens symlinks), or a wrong link.
+		if (is_link($link) || file_exists($link)) {
+			@unlink($link);
+		}
+
+		if (!@symlink($target, $link)) {
+			Toolbox::logInFile('install', 'dashboard-13: cannot create symlink ' . $link, true, false);
+		}
+	}
 
 	return true;
 }
