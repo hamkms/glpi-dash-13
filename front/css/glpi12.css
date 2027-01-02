@@ -497,6 +497,15 @@ body > .site-holder {
   overflow-y: auto;
 }
 
+/* Chart containers inside home widgets (#grafcat) get a plain fixed height
+   instead of .widget-content: the theme styles add padding to .widget-content,
+   which makes the ECharts canvas (sized from clientWidth/Height) overflow the
+   padded box and produce scrollbars. */
+.dashboard-home-page #widgets #grafcat {
+  height: 320px;
+  overflow: hidden;
+}
+
 @media (min-width: 992px) {
   .dashboard-home-page #widgets .widget-content,
   .dashboard-home-page #widgets .widget-content.striped {

@@ -143,7 +143,7 @@ function dashboard_stars_html($nota) {
 // every ?v= reference now calls this helper, so bumping the value here refreshes
 // all asset URLs together on the next deploy.
 function dashboard_asset_version() {
-    return '20270102.1';
+    return '20270103.1';
 }
 
 // JSON-encode a translated string for safe interpolation into JavaScript string

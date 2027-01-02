@@ -614,11 +614,11 @@ $(document).on('click', '.dashboard-control-close', function () {
       	      	 <span  class="fa fa-times hide-widget"></span>               
       </div> 
       <!-- /widget-header -->      
-	      <div id="grafcat" class="widget-content">
+	      <div id="grafcat">
 			<?php
 				include ("graphs/inc/index/grafcat_index.inc.php");
 			?>
-			</div> 
+			</div>
 		</div>
 	</div>
 
