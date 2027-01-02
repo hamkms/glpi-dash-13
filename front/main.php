@@ -610,11 +610,11 @@ $(document).on('click', '.dashboard-control-close', function () {
 	<div class="col-sm-12 col-md-12 align2" style="display:none;"> 	 				              
    <div id="tickets_category" class="widget widget-table action-table striped card1" >
       <div class="widget-header wred">
-	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets by Category','dashboard'); ?></h3>
-	      	 <span  class="fa fa-times hide-widget"></span>               
-	      </div> 
-	      <!-- /widget-header -->      
-	      <div id="grafcat">
+      	<h3><i class="fa fa-bar-chart-o" style="margin-left:7px;">&nbsp;&nbsp;&nbsp;</i><?php echo __('Tickets by Category','dashboard'); ?></h3>
+      	      	 <span  class="fa fa-times hide-widget"></span>               
+      </div> 
+      <!-- /widget-header -->      
+	      <div id="grafcat" class="widget-content">
 			</div> 
 		</div>
 	</div>
