@@ -4,8 +4,7 @@ require_once __DIR__ . '/inc/query_helpers.php';
 
 global $DB;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/inc/auth_gate.php';
 
 // Theme / chart-color catalogs (base name => stored value + label).
 $dashboard_themes = array(
@@ -90,8 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $theme_stored = $dashboard_themes[$theme_base];
         $save_config('theme', $theme_stored);
-        $_SESSION['theme'] = $theme_stored;
-        $_SESSION['style'] = $theme_stored;
+        dashboard_theme_store($theme_stored);
         $updated = true;
     }
 
@@ -185,7 +183,7 @@ function dashboard_parse_values($row) {
 <script src="./inc/select2/select2.js" type="text/javascript"></script>
 <link href="./inc/select2/select2.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="./css/style-'.dashboard_theme_current().'">'; ?>
 <link rel="stylesheet" type="text/css" href="./css/glpi12.css?v=<?php echo dashboard_asset_version(); ?>">
 <script src="./js/glpi12-bridge.js"></script>
 

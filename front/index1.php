@@ -7,8 +7,7 @@ global $DB;
 require_once __DIR__ . '/inc/sanitize_settings.php';
 require_once __DIR__ . '/inc/query_helpers.php';
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/inc/auth_gate.php';
 
 $userID = $_SESSION['glpiID'];
 
@@ -60,8 +59,7 @@ if($theme == '' || substr($theme,0,5) == 'skin-' ) {
 $theme = dashboard_allowed_theme($theme);
 $style = dashboard_allowed_theme($style);
 
-$_SESSION['theme'] = $theme;
-$_SESSION['style'] = $theme;
+dashboard_theme_store($theme);
 
     switch (date("m")) {
 	    case "01": $mes = __('January','dashboard'); break;
@@ -374,7 +372,9 @@ else {
 								var curr_date = d.getDate();
 								var curr_month = d.getMonth();
 								var curr_year = d.getFullYear();									
-								document.write("<i class='fa fa-calendar' style='color:#fff;'> </i><span style='font-size:14px;'>  " + d_names + ", " + curr_date + " " + m_names + " " + curr_year +"</span>" );							
+								var out = document.createElement('span');
+								out.innerHTML = "<i class='fa fa-calendar' style='color:#fff;'> </i><span style='font-size:14px;'>  " + d_names + ", " + curr_date + " " + m_names + " " + curr_year +"</span>" ;
+								if (document.currentScript) { document.currentScript.parentNode.insertBefore(out, document.currentScript); }
 							</script> 
 						</span><p>
 						<span id="clock" style="float:right;"></span>																				

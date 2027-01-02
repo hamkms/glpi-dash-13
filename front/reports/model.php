@@ -1,6 +1,5 @@
 <?php 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 header('Content-Type: text/xml; charset="utf-8"');
 print '<?xml version="1.0" encoding="utf-8"?>'; 

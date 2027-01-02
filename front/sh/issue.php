@@ -1,7 +1,6 @@
 <?php
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if(file_exists('/usr/bin/lsb_release')) {
 	echo substr(shell_exec('/usr/bin/lsb_release -ds'),0,21); //ubuntu - debian

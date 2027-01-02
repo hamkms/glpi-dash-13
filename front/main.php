@@ -60,8 +60,7 @@ if($theme == '' || substr($theme,0,5) == 'skin-' ) {
 }
 $theme = dashboard_allowed_theme($theme);
 $style = dashboard_allowed_theme($style);
-$_SESSION['theme'] = $theme;
-$_SESSION['style'] = $theme;
+dashboard_theme_store($theme);
 
 
     switch (date("m")) {

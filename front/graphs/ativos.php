@@ -1,10 +1,9 @@
 <?php
 
 
-Session::checkLoginUser();
+require_once __DIR__ . '/../inc/auth_gate.php';
 include_once "../inc/functions.php";
 require_once __DIR__ . '/../inc/query_helpers.php';
-Session::checkRight("profile", READ);
 
 ?>
 
@@ -44,7 +43,7 @@ window.dashboardPalette = [
 <link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 <script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 <style type="text/css">
 	#select2-chosen-1 { color: #555; }

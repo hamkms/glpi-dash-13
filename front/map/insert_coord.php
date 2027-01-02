@@ -1,8 +1,7 @@
 <?php
 
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 global $DB;
 global $CFG_GLPI;

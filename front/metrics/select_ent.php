@@ -6,8 +6,7 @@ require_once __DIR__ . '/../inc/dropdown.php';
 
 global $DB, $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 ?>
 
 <html> 
@@ -26,7 +25,7 @@ Session::checkRight("profile", READ);
 	<link href="../inc/select2/select2.css" rel="stylesheet" type="text/css">
 	<script src="../inc/select2/select2.js" type="text/javascript" language="javascript"></script>
 	
-	<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+	<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 </head>
 <body style="background-color: #e5e5e5; margin-left:0%;">

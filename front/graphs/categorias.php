@@ -1,10 +1,9 @@
 <?php
 
 
-Session::checkLoginUser();
+require_once __DIR__ . '/../inc/auth_gate.php';
 include_once "../inc/functions.php";
 require_once __DIR__ . '/../inc/query_helpers.php';
-Session::checkRight("profile", READ);
 
 ?>
 
@@ -42,7 +41,7 @@ window.dashboardPalette = [
 </script>
 <script src="../js/bootstrap-datepicker.js"></script>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>  
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>  
 </head>
 <body style="background-color:#e5e5e5; margin-left:0%;">
 

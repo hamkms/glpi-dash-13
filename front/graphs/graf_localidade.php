@@ -1,12 +1,11 @@
 <?php
 
 
-Session::checkLoginUser();
+require_once __DIR__ . '/../inc/auth_gate.php';
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 require_once __DIR__ . '/../inc/query_helpers.php';
 require_once __DIR__ . '/../inc/dropdown.php';
-Session::checkRight("profile", READ);
 
 global $DB;
 
@@ -65,7 +64,7 @@ window.dashboardPalette = [
 <script src="../js/bootstrap-datepicker.js"></script>
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 </head>
 <body style="background-color: #e5e5e5; margin-left:0%;">

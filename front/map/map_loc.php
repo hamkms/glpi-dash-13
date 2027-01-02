@@ -9,8 +9,7 @@ if (!defined('GLPI_ROOT')) {
 
 global $DB, $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 ?>
 
@@ -36,7 +35,7 @@ Session::checkRight("profile", READ);
 
 <script src="../js/bootstrap.min.js" type="text/javascript" ></script>  
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 <link rel="stylesheet" type="text/css" href="../css/glpi12.css?v=<?php echo dashboard_asset_version(); ?>">
 <script src="../js/glpi12-bridge.js"></script>
 

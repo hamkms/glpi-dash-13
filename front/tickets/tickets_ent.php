@@ -4,8 +4,7 @@ include "../inc/functions.php";
 require_once __DIR__ . '/../inc/query_helpers.php';
 global $DB, $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 ?>
 
 <html> 
@@ -52,7 +51,7 @@ Session::checkRight("profile", READ);
 		    
 		</style>
 		
-		<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  
+		<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  
 		
 		$res_status = dashboard_get_config('status');
 		

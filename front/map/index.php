@@ -6,8 +6,7 @@ require_once __DIR__ . '/../inc/query_helpers.php';
 global $DB;  
 global $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 ?>
 
 <html> 
@@ -31,7 +30,7 @@ Session::checkRight("profile", READ);
 
 <script src="../js/bootstrap.min.js" type="text/javascript" ></script>  
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?> 
 
   <link rel="stylesheet" href="css/leaflet.css" />
   <script src="js/leaflet.js"></script>

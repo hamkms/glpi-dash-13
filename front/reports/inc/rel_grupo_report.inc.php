@@ -114,7 +114,7 @@ else {
     a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 </head>
 

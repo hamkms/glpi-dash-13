@@ -6,8 +6,7 @@ include "../inc/functions.php";
 
 global $DB, $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if(!empty($_POST['submit']))
 {
@@ -111,7 +110,7 @@ $slaid = "AND glpi_tickets.slas_id_ttr = ".$id_sla."";
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 </head>
 

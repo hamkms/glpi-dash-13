@@ -1,7 +1,6 @@
 <?php
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 require_once __DIR__ . '/../inc/query_helpers.php';
 
 if(isset($_REQUEST['ent'])) {
@@ -236,7 +235,9 @@ else {
 							var curr_month = d.getMonth();
 							var curr_year = d.getFullYear();
 		
-							document.write("<span style='font-size:26px; margin-top: -6px !important;'>" + d_names + "</span><br> <span style='font-size:26px;'>" + curr_date + " " + m_names + " " + curr_year + "</span><br>" );		
+							var out = document.createElement('span');
+							out.innerHTML = "<span style='font-size:26px; margin-top: -6px !important;'>" + d_names + "</span><br> <span style='font-size:26px;'>" + curr_date + " " + m_names + " " + curr_year + "</span><br>" ;
+							if (document.currentScript) { document.currentScript.parentNode.insertBefore(out, document.currentScript); }
 						</script>
 						<span style="font-size:20px;"><?php echo __('Period'). ": ".$period_name ?></span>
 					</div>					

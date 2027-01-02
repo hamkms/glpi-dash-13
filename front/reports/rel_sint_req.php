@@ -5,8 +5,7 @@ require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $CFG_GLPI;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if(!empty($_REQUEST['submit']))
 {
@@ -87,7 +86,7 @@ else {
    a:link, a:visited, a:active { text-decoration: none;}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?> 
 </head>
 
 <body style="background-color: #e5e5e5;">

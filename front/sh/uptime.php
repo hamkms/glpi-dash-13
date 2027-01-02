@@ -1,7 +1,6 @@
 <?php
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 $uptime = shell_exec('uptime |cut -d" " -f4-8');
 

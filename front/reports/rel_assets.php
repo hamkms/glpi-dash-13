@@ -6,8 +6,7 @@ include "../inc/functions.php";
 
 global $DB, $CFG_GLPI, $row_count, $type;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if(!empty($_POST['submit']))
 {
@@ -90,7 +89,7 @@ else {
 		.sel_fab .sel_mod {display: block;}
 	</style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?>
 
 </head>
 

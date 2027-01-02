@@ -1,8 +1,7 @@
 <?php
 
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 require_once __DIR__ . '/../inc/sanitize_dates.php';
 require_once __DIR__ . '/../inc/sanitize_settings.php';
 require_once __DIR__ . '/../inc/query_helpers.php';
@@ -61,8 +60,8 @@ window.dashboardPalette = [
 
 <link href="../css/datepicker.css" rel="stylesheet" type="text/css">
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">'; ?>
-<?php if (basename((string) $_SESSION['style']) === 'default.css') { ?>
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">'; ?>
+<?php if (basename((string) dashboard_theme_current()) === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">
 <?php } ?>
 <link rel="stylesheet" type="text/css" href="../css/my-dashboard.css?v=<?php echo dashboard_asset_version(); ?>">

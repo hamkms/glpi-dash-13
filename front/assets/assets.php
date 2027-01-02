@@ -4,8 +4,7 @@ global $DB, $CFG_GLPI;
 require_once __DIR__ . "/../inc/functions.php";
 require_once __DIR__ . '/../inc/query_helpers.php';
 
-if (!Session::getLoginUserID()) { Session::checkLoginUser(); }
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 # entity
 $sel_ent = dashboard_get_config('entity');
@@ -207,7 +206,7 @@ foreach($arr_assets as $asset) {
 <script>window.jQuery && (window.$ = window.jQuery);</script>
 <script src="../js/echarts.min.js"></script>
 <script src="../js/dashboard-echarts.js?v=<?php echo dashboard_asset_version(); ?>"></script>
-<?php $styleName = dashboard_allowed_theme($_SESSION['style'] ?? ''); ?>
+<?php $styleName = dashboard_theme_current(); ?>
 <?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.$styleName.'">';  ?>
 <?php if ($styleName === 'default.css') { ?>
 <link rel="stylesheet" type="text/css" href="../css/style-default.css">

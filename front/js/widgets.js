@@ -1,3 +1,6 @@
+(function ($) {
+    'use strict';
+
 $(document).ready(function() {
     // keep widgets ordered
     keepWidgetOrdered();
@@ -84,7 +87,9 @@ $('.hide-widget').on('click',function(){
 });
 
 // unhide closed widget
-$(document).on('click','#open',function(){
+// Selected by class, not by id: hideWidget() appends one anchor per closed
+// widget, so an id would be duplicated in the document (Q8 fix).
+$(document).on('click','.open-widget',function(){
 		
     // cache DOM objects/data used in this function
     var widgetIdentifier = $(this).data('id');
@@ -149,7 +154,7 @@ function hideWidget(widget, speed){
     widget.hide(speed);
 
     // add to hidden list
-    closedWidgets.append('<li><a href="#" id="open" class="open-widget" style="color:#000;" data-id="'+widgetIdentifier+'"><i class="fa fa-plus"></i> '+widgetName+'</a></li>');
+    closedWidgets.append('<li><a href="#" class="open-widget" style="color:#000;" data-id="'+widgetIdentifier+'"><i class="fa fa-plus"></i> '+widgetName+'</a></li>');
 
     // add widget to localStorage (and create item if needed)
     var localData;
@@ -247,6 +252,8 @@ function isInArray(array, search)
 $('.dashboard-control-close').on('click', function () {
     setDashboardControls(false);
 });
+
+}(jQuery));
  	
     
     

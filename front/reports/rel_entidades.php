@@ -5,8 +5,7 @@ require_once __DIR__ . '/../inc/query_helpers.php';
 
 global $DB, $con;
 
-Session::checkLoginUser();
-Session::checkRight("profile", READ);
+require_once __DIR__ . '/../inc/auth_gate.php';
 
 if(!empty($_REQUEST['submit'])) {
    list($data_ini, $data_fin) = dashboard_sanitize_dates(
@@ -91,7 +90,7 @@ else {
 	}
 </style>
 
-<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_allowed_theme($_SESSION['style'] ?? '').'">';  ?> 
+<?php echo '<link rel="stylesheet" type="text/css" href="../css/style-'.dashboard_theme_current().'">';  ?> 
 
 </head>
 
