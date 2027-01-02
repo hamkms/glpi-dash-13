@@ -85,25 +85,44 @@ function plugin_dashboard_update(){
  * entirely. Without these links every CSS/JS/icon of the plugin 404s and the
  * whole UI renders unstyled (incident 2027-01-02).
  *
- * This function recreates any missing link and replaces plain-file lookalikes
- * with real symlinks. It is idempotent: correct links are left untouched, and
- * real directories (assets copied in place) are never removed. Failures are
- * logged but do not abort the install, so a broken filesystem/permissions
- * never bricks the plugin setup.
+ * The link set is derived dynamically from the front/ directory, so new
+ * subdirectories are picked up automatically on the next install/upgrade.
+ * This function recreates any missing link and replaces plain-file
+ * lookalikes with real symlinks. It is idempotent: correct links are left
+ * untouched, and real directories (assets copied in place) are never removed.
+ * Failures are logged but do not abort the install, so a broken
+ * filesystem/permissions never bricks the plugin setup.
  */
 function dashboard_ensure_public_links(){
 
+	$front_dir = __DIR__ . '/front';
 	$public_front = __DIR__ . '/public/front';
-	$dirs = array('assets','css','fonts','graphs','img','inc','js','less','lib','map','metrics','reports','sh','sounds','tickets');
+
+	if (!is_dir($front_dir)) {
+		return true;
+	}
+
+	$entries = scandir($front_dir);
+	if ($entries === false) {
+		Toolbox::logInFile('install', 'dashboard-13: cannot scan ' . $front_dir, true, false);
+		return false;
+	}
 
 	if (!is_dir($public_front) && !@mkdir($public_front, 0755, true) && !is_dir($public_front)) {
 		Toolbox::logInFile('install', 'dashboard-13: cannot create ' . $public_front, true, false);
 		return false;
 	}
 
-	foreach ($dirs as $d) {
-		$link = $public_front . '/' . $d;
-		$target = '../../front/' . $d;
+	foreach ($entries as $entry) {
+		if ($entry === '.' || $entry === '..') {
+			continue;
+		}
+		if (!is_dir($front_dir . '/' . $entry)) {
+			continue;
+		}
+
+		$link = $public_front . '/' . $entry;
+		$target = '../../front/' . $entry;
 
 		// Already a correct symlink - nothing to do.
 		if (is_link($link) && readlink($link) === $target) {
